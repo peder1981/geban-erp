@@ -958,8 +958,7 @@ async function loadProductGrid() {
   const grid = document.getElementById('product-grid');
   if (!grid) return;
   try {
-    const q = 'token=' + encodeURIComponent(S.token) + '&empresa=' + encodeURIComponent(S.empresa);
-    const r = await fetch('/api/produtos?' + q).then(x => x.json());
+    const r = await apiGet('/produtos');
     const dados = (r && r.dados) || [];
     S.produtos = dados.map(p => Array.isArray(p) ? {codigo: p[0], descricao: p[2] || p[0]} : p);
   } catch(e) { S.produtos = []; }

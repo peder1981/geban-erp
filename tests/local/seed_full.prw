@@ -180,7 +180,8 @@ Static Function SF_NUC()
         {"DEM_FIN", "Analista Financeiro", "DEM_FIN", "990101"}, ;
         {"DEM_COMPRAS", "Comprador Demo", "DEM_COMPRAS", "990103"}, ;
         {"DEM_CTB", "Contador Demo", "DEM_CTB", ""}}
-    Local aPerm := {{"DEM_GESTOR", "NUCLEO", "1"}, {"DEM_CAIXA", "LOJA", "1"}, ;
+    Local aPerm := {{"DEM_GESTOR", "NUCLEO", "1"}, {"DEM_GESTOR", "PDV", "01"}, ;
+        {"DEM_CAIXA", "LOJA", "1"}, {"DEM_CAIXA", "PDV", "01"}, {"DEM_CAIXA", "CONFIG", "01"}, ;
         {"DEM_FISCAL", "FISCAL", "1"}, {"DEM_FIN", "FINANCEIRO", "1"}, ;
         {"DEM_COMPRAS", "COMPRAS", "1"}, {"DEM_CTB", "CONTABIL", "1"}}
     For nI := 1 To Len(aFil)

@@ -247,6 +247,35 @@ User Function GEBPDVPRODUTBUSC(cUsuario, cCodigo)
 
 Return PDVRES(aR[1], aR[2], aR)
 
+/*/{Protheus.doc} GEBPDVPRODLST
+    Lista o catalogo de produtos para o grid de quick-pick do PDV.
+    Escopo PDV (nao exige permissao de cadastro/fiscal).
+    @type Consulta produto
+    @author Peder Munksgaard
+    @since 28/11/2026
+/*/
+User Function GEBPDVPRODLST(cUsuario)
+    Local aR   := {}
+    Local aHit := {}
+    Local nI   := 0
+
+    If !GEBSECRBAC(cUsuario, "PDV", "01")
+        Return PDVRES(.F., "sem_permissao", {})
+    EndIf
+
+    If !GEBDBTableExistsHere("GF1")
+        Return PDVRES(.F., "tabela_ausente", {})
+    EndIf
+
+    aHit := TCSqlQuery("SELECT GF1_COD AS C, GF1_NCM AS N, GF1_DESC AS D FROM GF1 " + ;
+        "WHERE GF1_FILIAL = " + GEBDBQuote(FWxFilial("GF1")) + " AND D_E_L_E_T_ = ' ' " + ;
+        "ORDER BY GF1_DESC, GF1_COD LIMIT 300")
+    For nI := 1 To Len(aHit)
+        AAdd(aR, {BOCOL(aHit[nI]:C), BOCOL(aHit[nI]:N), BOCOL(aHit[nI]:D)})
+    Next
+
+Return PDVRES(.T., "produtos_listados", aR)
+
 /*/{Protheus.doc} GEBPDVRELGER
     Relatorio gerencial da loja via API REST.
     @type Relatorio
@@ -1114,6 +1143,7 @@ Local aTab := {}
         {"POST",   "cupom/novo",            {|u, a| GEBPDVCUPOMNOV(u, a[1])}},;
         {"GET",    "cupom/{x}",             {|u, a| GEBPDVCUPOMGET(u, a[1])}},;
         {"POST",   "cupom/{x}/cancelar",    {|u, a| GEBPDVCUPCANC(u, a[1])}},;
+        {"GET",    "produtos",              {|u, a| GEBPDVPRODLST(u)}},;
         {"GET",    "produto/busca",         {|u, a| GEBPDVPRODUTBUSC(u, a[1])}},;
         {"GET",    "relatorio/gerencial",      {|u, a| GEBPDVRELGER(u, a[1])}},;
         {"GET",    "relatorio/gerencial/csv",  {|u, a| GEBPDVRELGERCSV(u, a[1])}},;

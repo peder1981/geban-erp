@@ -122,6 +122,7 @@ User Function GEBWEB(nPorta)
     oSrv:AddRoute("POST", "/api/pdv/cupom/novo", "U_GEBWAPI_PDVCUPOMNOV")
     oSrv:AddRoute("GET", "/api/pdv/cupom/{id}", "U_GEBWAPI_PDVCUPOMGET")
     oSrv:AddRoute("POST", "/api/pdv/cupom/{id}/cancelar", "U_GEBWAPI_PDVCUPCANC")
+    oSrv:AddRoute("GET", "/api/pdv/produtos", "U_GEBWAPI_PDVPRODLST")
     oSrv:AddRoute("GET", "/api/pdv/produto/busca", "U_GEBWAPI_PDVPRODUTBUSC")
     oSrv:AddRoute("GET", "/api/pdv/relatorio/gerencial", "U_GEBWAPI_PDVRELGER")
     oSrv:AddRoute("GET", "/api/pdv/relatorio/gerencial/csv", "U_GEBWAPI_PDVRELGERCSV")
@@ -417,6 +418,14 @@ User Function GEBWAPI_PDVCUPCANC(oReq)
         Return GEBWAPIDENY()
     EndIf
 Return GEBWAPIRESP(GEBREST("POST", "/pdv/cupom/{x}/cancelar", {oReq}, cUsu, "web:" + cUsu))
+
+User Function GEBWAPI_PDVPRODLST(oReq)
+    Local cUsu := GEBPDV_AUTH(oReq) as Character
+
+    If cUsu == ""
+        Return GEBWAPIDENY()
+    EndIf
+Return GEBWAPIRESP(GEBREST("GET", "/pdv/produtos", {}, cUsu, "web:" + cUsu))
 
 User Function GEBWAPI_PDVPRODUTBUSC(oReq)
     Local cUsu := GEBPDV_AUTH(oReq) as Character
