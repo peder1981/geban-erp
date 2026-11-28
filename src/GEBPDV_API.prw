@@ -6,6 +6,7 @@
 #include "GEBLOJ.prw"
 #include "GEBLOJ_OPE.prw"
 #include "GEBPERIF_MIG.prw"
+#include "GEBPIX.prw"
 
 /*/{Protheus.doc} GEBPDVCAIXALST
     Lista caixas cadastrados via API REST.
@@ -1065,6 +1066,36 @@ Return PDVRES(.T., "tef_config", {cProv, BOPARM("LOJ_CIELO_URL", ""), ;
     BOPARM("LOJ_CIELO_MERCHANTID", ""), BOPARM("LOJ_CIELO_MERCHANTKEY", ""), ;
     BOPARM("LOJ_CIELO_CARTAO", ""), BOPARM("LOJ_CIELO_BANDEIRA", "")})
 
+/*/{Protheus.doc} GEBPDVPIXPREV
+    Previa PIX (GET /api/pdv/pix/previa?valor=N): devolve o BR Code
+    (copia-e-cola) + chave + txid para o caixa exibir o QR — mesmo
+    papel de /crypto/previa. O QR e' renderizado no cliente.
+    @type Consulta PIX
+    @author Peder Munksgaard
+    @since 28/11/2026
+/*/
+User Function GEBPDVPIXPREV(cUsuario, nBRL)
+    Local cChave := ""
+    Local cTxid  := ""
+    Local aR     := {}
+
+    If !GEBSECRBAC(cUsuario, "PDV", "01")
+        Return PDVRES(.F., "sem_permissao", {})
+    EndIf
+    cChave := BOPARM("LOJ_PIX_CHAVE", "")
+    If cChave == ""
+        Return PDVRES(.F., "chave_pix_nao_configurada", {})
+    EndIf
+    If nBRL <= 0
+        Return PDVRES(.F., "valor_zerado", {})
+    EndIf
+    cTxid := "GEBAN" + DToS(Date()) + StrTran(Time(), ":", "")
+    aR := GEBPIXBRCODE(cChave, nBRL, cTxid)
+    If !aR[1]
+        Return PDVRES(.F., aR[2], {})
+    EndIf
+Return PDVRES(.T., "pix_previa", {aR[3], cChave, cTxid, BOVAL(nBRL)})
+
 /*/{Protheus.doc} GEBPDVTEFRES
     Desfaz transacao TEF pendente (POST /api/pdv/tef/desfazer).
     @type Operacao PDV
@@ -1195,6 +1226,7 @@ Local aTab := {}
         {"POST",   "cadastro/vendedor",     {|u, a| GEBPDVCADVEND(u, a[1])}},;
         {"GET",    "relatorio/vendas",      {|u, a| GEBPDVRELVENDAS(u, a[1], a[2])}},;
         {"GET",    "relatorio/tef",         {|u, a| GEBPDVRELTEF(u, a[1])}},;
+        {"GET",    "pix/previa",            {|u, a| GEBPDVPIXPREV(u, a[1])}},;
         {"GET",    "tef/config",            {|u, a| GEBPDVTEFCFGGET(u)}},;
         {"POST",   "tef/config",            {|u, a| GEBPDVTEFCFG(u, a[1])}},;
         {"POST",   "tef/desfazer",          {|u, a| GEBPDVTEFRES(u)}},;

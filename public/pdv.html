@@ -268,6 +268,12 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
           <label>Número do Vale</label>
           <input id="pay-vale-doc" placeholder="Documento do vale">
         </div>
+        <div class="field" id="fi-pix" style="display:none">
+          <label>QR Code PIX (BR Code / copia-e-cola)</label>
+          <button onclick="pixQr()" style="width:100%;margin-top:4px;padding:8px;background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer">Gerar QR Code PIX</button>
+          <div id="pix-info" style="font-size:.8rem;margin-top:6px;color:var(--text2)"></div>
+          <div id="pix-qr" style="margin-top:8px;text-align:center"></div>
+        </div>
         <div class="field" id="fi-crypto" style="display:none">
           <label>Moeda crypto</label>
           <select id="cry-moeda" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--bd);background:var(--surface2);color:var(--text)"></select>
@@ -3392,6 +3398,7 @@ function updatePaymentInputs() {
   document.getElementById('fi-vale').style.display = S.formaPag === 'VALE' ? '' : 'none';
   document.getElementById('fi-cliente').style.display = S.formaPag === 'FIADO' ? '' : 'none';
   if (S.formaPag === 'CRYPTO') cryptoInit();
+  if (S.formaPag === 'PIX') pixQr();
   calcTroco();
 }
 // ===== CRYPTO =====
@@ -4084,6 +4091,32 @@ async function relTef() {
 // ============================================================
 // ABA TEF / NFC-e
 // ============================================================
+// ===== PIX (BR Code / BACEN) =====
+async function pixQr() {
+  const info = document.getElementById('pix-info');
+  const qr = document.getElementById('pix-qr');
+  const subtotal = S.itens.reduce((s, i) => s + i.preco * i.qtd, 0);
+  const desconto = parseFloat(document.getElementById('cart-desconto').value) || 0;
+  const valor = Math.max(0, subtotal - desconto);
+  if (valor <= 0) { qr.innerHTML = ''; info.textContent = 'Total zerado — adicione itens ao carrinho.'; return; }
+  info.textContent = 'Gerando BR Code...';
+  try {
+    const r = await apiGet('/pix/previa?valor=' + valor.toFixed(2));
+    if (!r.ok) { qr.innerHTML = ''; info.textContent = r.erro || r.msg || 'Chave PIX não configurada'; return; }
+    const d = r.dados; // [brcode, chave, txid, valor]
+    info.innerHTML = 'Chave: <b>' + escapeHtml(d[1]) + '</b> — R$ ' + Number(d[3]).toLocaleString('pt-BR', {minimumFractionDigits:2}) +
+      '<br><span style="word-break:break-all;font-size:.72rem">' + escapeHtml(d[0]) + '</span>';
+    try {
+      const q = qrcode(0, 'M');
+      q.addData(d[0]);
+      q.make();
+      qr.innerHTML = '<div style="background:#fff;padding:10px;border-radius:8px;display:inline-block;line-height:0">' +
+        q.createSvgTag({cellSize: 4, margin: 0, scalable: true, title: 'PIX ' + d[1], alt: d[0]}) + '</div>';
+      const svgEl = qr.querySelector('svg');
+      if (svgEl) { svgEl.style.width = '220px'; svgEl.style.height = '220px'; }
+    } catch (qerr) { qr.innerHTML = ''; info.textContent += ' (QR falhou: ' + qerr.message + ')'; }
+  } catch(e) { qr.innerHTML = ''; info.textContent = 'Erro: ' + e.message; }
+}
 async function tefLoadConfig() {
   // Preenche a aba TEF com a config vigente (antes a pagina abria
   // sempre vazia — a configuracao so' era visivel no banco).

@@ -152,6 +152,7 @@ User Function GEBWEB(nPorta)
     oSrv:AddRoute("POST", "/api/pdv/cadastro/vendedor", "U_GEBWAPI_PDVCADVEND")
     oSrv:AddRoute("GET", "/api/pdv/relatorio/vendas", "U_GEBWAPI_PDVRELVEN")
     oSrv:AddRoute("GET", "/api/pdv/relatorio/tef", "U_GEBWAPI_PDVRELTEF")
+    oSrv:AddRoute("GET", "/api/pdv/pix/previa", "U_GEBWAPI_PDVPIXPREV")
     oSrv:AddRoute("GET", "/api/pdv/tef/config", "U_GEBWAPI_PDVTEFCFGGET")
     oSrv:AddRoute("POST", "/api/pdv/tef/config", "U_GEBWAPI_PDVTEFCFG")
     oSrv:AddRoute("POST", "/api/pdv/tef/desfazer", "U_GEBWAPI_PDVTEFRES")
@@ -635,6 +636,14 @@ User Function GEBWAPI_PDVRELTEF(oReq)
         Return GEBWAPIDENY()
     EndIf
 Return GEBWAPIRESP(GEBREST("GET", "/pdv/relatorio/tef", {GEBWAPIFIELD(oReq, "DATA")}, cUsu, "web:" + cUsu))
+
+User Function GEBWAPI_PDVPIXPREV(oReq)
+    Local cUsu := GEBPDV_AUTH(oReq) as Character
+
+    If cUsu == ""
+        Return GEBWAPIDENY()
+    EndIf
+Return GEBWAPIRESP(GEBREST("GET", "/pdv/pix/previa", {BOVAL(GEBWAPIFIELD(oReq, "VALOR"))}, cUsu, "web:" + cUsu))
 
 User Function GEBWAPI_PDVTEFCFGGET(oReq)
     Local cUsu := GEBPDV_AUTH(oReq) as Character

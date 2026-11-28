@@ -160,6 +160,11 @@ Static Function SF_PAR()
     lOk := SF_SET("LOJ_CIELO_MERCHANTKEY", "demo-local") .And. lOk
     lOk := SF_SET("LOJ_CIELO_CARTAO", "4024007153763191") .And. lOk
     lOk := SF_SET("LOJ_CIELO_BANDEIRA", "Visa") .And. lOk
+    // PIX: chave + recebedor exibidos no BR Code do PDV (campos 59/60
+    // exigem ASCII — nome/cidade sem acento).
+    lOk := SF_SET("LOJ_PIX_CHAVE", "geban@pix.demo") .And. lOk
+    lOk := SF_SET("LOJ_PIX_NOME", "GEBAN DEMO LTDA") .And. lOk
+    lOk := SF_SET("LOJ_PIX_CIDADE", "SAO PAULO") .And. lOk
     lOk := SF_SET("DFE_AMBIENTE", "2") .And. lOk
     For nI := 1 To Len(aServ)
         lOk := SF_SET("DFE_URL_" + aServ[nI], "https://127.0.0.1:18766/sefaz") .And. lOk
