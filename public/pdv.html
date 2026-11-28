@@ -3435,6 +3435,10 @@ async function cryptoQr() {
       q.make();
       qr.innerHTML = '<div style="background:#fff;padding:10px;border-radius:8px;display:inline-block;line-height:0">' +
         q.createSvgTag({cellSize: 4, margin: 0, scalable: true, title: 'QR ' + moeda, alt: d[0]}) + '</div>';
+      // scalable=true nao emite width/height no SVG — sem tamanho CSS
+      // ele colapsa para 0x0 (bug visto no primeiro teste ao vivo).
+      const svgEl = qr.querySelector('svg');
+      if (svgEl) { svgEl.style.width = '220px'; svgEl.style.height = '220px'; }
     } catch (qerr) {
       qr.innerHTML = '';
       info.textContent = 'Falha ao gerar QR local: ' + qerr.message;
