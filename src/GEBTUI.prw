@@ -12,6 +12,7 @@
 #include "GEBEXP_CTX.prw"
 #include "GEBEXP_MIG.prw"
 #include "GEBAUD.prw"
+#include "GEBI18N.prw"
 #include "GENUC_MNT.prw"
 #include "GENUC_CAD.prw"
 #include "GEBFIS_MIG.prw"
@@ -63,11 +64,11 @@ Static s_oTUIMenu := Nil
     @since 21/11/2026
 /*/
 User Function GEBTUI()
-    Local oApp := PoApp():New("GEBAN")
+    Local oApp := PoApp():New("Decomplexus")
 
-    ConOut("GEBAN - Gestao Empresarial Brasileira e Automacao em Nuvem")
+    ConOut("Decomplexus - Gestao Empresarial Brasileira e Automacao em Nuvem")
     If !GEBDBConecta() .Or. !GEBDBProvisionaCatalogo()
-        MsgStop("Banco ou catalogo indisponivel.", "GEBAN")
+        MsgStop(GEBT(oApp, "Banco ou catalogo indisponivel."), "Decomplexus")
         Return .F.
     EndIf
     TUILogin(oApp)
@@ -85,30 +86,29 @@ Return .T.
     @return {PoPageLogin}
 /*/
 Static Function TUILogin(oApp)
-    Local oPg  := PoPageLogin():New(oApp, "GEBAN")
-    Local oLit := JsonObject():New()
+    Local oPg  := PoPageLogin():New(oApp, "Decomplexus")
     Local cEnv := Upper(AllTrim(GetEnv("GEBAN_ENV")))
 
-    // Esconde o seletor de idioma (lista vazia = idioma do browser).
+    // Seletor pt/en/es no rodape: cada troca dispara OnLanguageChange e
+    // reaplica os literals; o idioma fica gravado na sessao (oApp:Language()).
     // GEBAN_ENV vira selo ao lado do nome do produto (ex.: "demo").
-    oPg:Set("languages", {})
+    oPg:Set("languages", GEBTUILANGS())
     If !(cEnv == "")
         oPg:Set("environment", cEnv)
     EndIf
-    oLit["title"] := "Acesso"
-    oLit["welcome"] := "Gestão Empresarial Brasileira e Automação em Nuvem"
-    oLit["highlightInfo"] := "Fiscal, financeiro, estoque, contábil, compras e frente de loja (PDV) — várias empresas e filiais numa única instalação."
-    oLit["loginPlaceholder"] := "Informe seu usuário"
-    oLit["passwordPlaceholder"] := "Informe sua senha"
-    oLit["loginLabel"] := "Usuário"
-    oLit["passwordLabel"] := "Senha"
-    oLit["rememberUser"] := "Login automático"
-    oLit["loginErrorPattern"] := "Usuário ou senha inválidos"
-    oLit["submitLabel"] := "Entrar"
-    oLit["submittedLabel"] := "Entrando..."
-    oPg:SetLiterals(oLit)
+    oPg:SetLiterals(GEBTUILIT(oApp))
+    oPg:OnLanguageChange({|oLg, jLang| TUILoginLang(oApp, oPg, jLang)})
     oPg:OnLogin({|oLg, cU, cS| TUIEntraLogin(oApp, cU, cS)})
 Return oPg
+
+/*/{Protheus.doc} TUILoginLang
+    Troca de idioma no seletor do login: grava na sessao (o bridge ja'
+    atualizou PoApp:Language()) e reaplica os literals na hora.
+    @type function
+/*/
+Static Function TUILoginLang(oApp, oPg, jLang)
+    oPg:SetLiterals(GEBTUILIT(oApp))
+Return
 
 /*/{Protheus.doc} TUIEntraLogin
     Handler sincrono do OnLogin: .T. autenticou (e ja navegou), .F. faz o
@@ -144,19 +144,19 @@ Return .T.
     @param bDepois, codeblock, roda apos trocar
 /*/
 Static Function TUISenhaPg(oApp, cUsu, cTitulo, bDepois)
-    Local oPg  := PoPage():New(oApp, cTitulo)
-    Local oReg := PoWidget():New(oPg, "Regras da senha")
-    Local oW   := PoWidget():New(oPg, "Nova senha de " + cUsu)
-    Local oS1  := PoPassword():New(oW, "Nova senha")
-    Local oS2  := PoPassword():New(oW, "Confirme a nova senha")
-    Local oBtn := PoButton():New(oW, "Trocar senha")
+    Local oPg  := PoPage():New(oApp, GEBT(oApp, cTitulo))
+    Local oReg := PoWidget():New(oPg, GEBT(oApp, "Regras da senha"))
+    Local oW   := PoWidget():New(oPg, GEBT(oApp, "Nova senha de ") + cUsu)
+    Local oS1  := PoPassword():New(oW, GEBT(oApp, "Nova senha"))
+    Local oS2  := PoPassword():New(oW, GEBT(oApp, "Confirme a nova senha"))
+    Local oBtn := PoButton():New(oW, GEBT(oApp, "Trocar senha"))
 
     // Duas colunas, como o login: regras a esquerda, formulario a direita.
     oReg:SetCols(7)
-    PoInfo():New(oReg, "Tamanho", "Minimo de 8 caracteres")
-    PoInfo():New(oReg, "Composicao", "Maiuscula, minuscula, digito e caractere especial")
-    PoInfo():New(oReg, "Evite", "Sequencias (abc, 123) e o mesmo caractere 3 vezes seguidas")
-    PoInfo():New(oReg, "Validade", "90 dias; vencida, o login pede a troca")
+    PoInfo():New(oReg, GEBT(oApp, "Tamanho"), GEBT(oApp, "Minimo de 8 caracteres"))
+    PoInfo():New(oReg, GEBT(oApp, "Composicao"), GEBT(oApp, "Maiuscula, minuscula, digito e caractere especial"))
+    PoInfo():New(oReg, GEBT(oApp, "Evite"), GEBT(oApp, "Sequencias (abc, 123) e o mesmo caractere 3 vezes seguidas"))
+    PoInfo():New(oReg, GEBT(oApp, "Validade"), GEBT(oApp, "90 dias; vencida, o login pede a troca"))
     oW:SetCols(5)
     oBtn:Set("kind", "primary")
     oBtn:OnClick({|| TUISenhaGrava(oApp, cUsu, BOSTR(oS1:GetValue()), BOSTR(oS2:GetValue()), bDepois)})
@@ -167,15 +167,15 @@ Static Function TUISenhaGrava(oApp, cUsu, cS1, cS2, bDepois)
     Local aRes := {} as Array
 
     If Empty(cS1) .Or. !(cS1 == cS2)
-        oApp:Notify("As senhas nao conferem.", "error")
+        oApp:Notify(GEBT(oApp, "As senhas nao conferem."), "error")
         Return
     EndIf
     aRes := GEBTUITROCASENHA(cUsu, "", cS1, "", "")
     If !aRes[1]
-        oApp:Notify("Senha recusada: " + BOSTR(aRes[2]), "error")
+        oApp:Notify(GEBT(oApp, "Senha recusada: " + BOSTR(aRes[2])), "error")
         Return
     EndIf
-    oApp:Notify("Senha alterada.", "success")
+    oApp:Notify(GEBT(oApp, "Senha alterada."), "success")
     If bDepois != Nil
         Eval(bDepois)
     EndIf
@@ -201,18 +201,18 @@ Static Function TUIEntraOk(oApp, cUsu)
 
     If Len(aEmps) == 0
         If !GEBSECISSUPER(cUsu)
-            oApp:Notify("Nenhuma empresa vinculada a este usuario. Peca ao administrador.", "error")
+            oApp:Notify(GEBT(oApp, "Nenhuma empresa vinculada a este usuario. Peca ao administrador."), "error")
             Return
         EndIf
-        oPg := PoPage():New(oApp, "Primeira empresa")
-        TUIAjuda(oPg, "Instalacao nova", {{"Empresa", "cada empresa tem os dados separados (um schema proprio)"}, ;
+        oPg := PoPage():New(oApp, GEBT(oApp, "Primeira empresa"))
+        TUIAjuda(oApp, oPg, "Instalacao nova", {{"Empresa", "cada empresa tem os dados separados (um schema proprio)"}, ;
             {"Codigo", "letras, digitos e _ (ex.: 01)"}, ;
             {"Depois", "no Nucleo: filiais, usuarios, vinculos e permissoes"}})
-        oW := PoWidget():New(oPg, "Catalogo vazio: crie a primeira empresa")
+        oW := PoWidget():New(oPg, GEBT(oApp, "Catalogo vazio: crie a primeira empresa"))
         oW:SetCols(5)
-        oCod := PoInput():New(oW, "Codigo (letras, digitos e _)")
-        oNome := PoInput():New(oW, "Nome")
-        oBtn := PoButton():New(oW, "Criar empresa")
+        oCod := PoInput():New(oW, GEBT(oApp, "Codigo (letras, digitos e _)"))
+        oNome := PoInput():New(oW, GEBT(oApp, "Nome"))
+        oBtn := PoButton():New(oW, GEBT(oApp, "Criar empresa"))
         oBtn:Set("kind", "primary")
         oBtn:OnClick({|| TUIPrimeira(oApp, cUsu, AllTrim(BOSTR(oCod:GetValue())), AllTrim(BOSTR(oNome:GetValue())))})
         oApp:Navigate(oPg)
@@ -225,13 +225,13 @@ Static Function TUIEntraOk(oApp, cUsu)
     For nI := 1 To Len(aEmps)
         aAdd(aOps, {AllTrim(aEmps[nI][1]) + " - " + AllTrim(aEmps[nI][2]), AllTrim(aEmps[nI][1])})
     Next nI
-    oPg := PoPage():New(oApp, "Empresa")
-    TUIAjuda(oPg, "Empresas", {{"Acesso", "voce esta vinculado a " + cValToChar(Len(aEmps)) + " empresas"}, ;
+    oPg := PoPage():New(oApp, GEBT(oApp, "Empresa"))
+    TUIAjuda(oApp, oPg, "Empresas", {{"Acesso", "voce esta vinculado a " + cValToChar(Len(aEmps)) + " empresas"}, ;
         {"Dados", "cada empresa tem os dados separados"}, {"Trocar depois", "Sair e entrar de novo"}})
-    oW := PoWidget():New(oPg, "Escolha a empresa")
+    oW := PoWidget():New(oPg, GEBT(oApp, "Escolha a empresa"))
     oW:SetCols(5)
-    oSel := PoSelect():New(oW, "Empresa", aOps, aOps[1][2])
-    oBtn := PoButton():New(oW, "Continuar")
+    oSel := PoSelect():New(oW, GEBT(oApp, "Empresa"), aOps, aOps[1][2])
+    oBtn := PoButton():New(oW, GEBT(oApp, "Continuar"))
     oBtn:Set("kind", "primary")
     oBtn:OnClick({|| TUIFilial(oApp, cUsu, BOSTR(oSel:GetValue()))})
     oApp:Navigate(oPg)
@@ -239,11 +239,11 @@ Return
 
 Static Function TUIPrimeira(oApp, cUsu, cCod, cNome)
     If Empty(cCod) .Or. Empty(cNome)
-        oApp:Notify("Informe codigo e nome.", "warning")
+        oApp:Notify(GEBT(oApp, "Informe codigo e nome."), "warning")
         Return
     EndIf
     If !GEBDBProvisionaEmpresa(cCod, cNome)
-        oApp:Notify("Falha ao criar a empresa. Confira o codigo (letras, digitos e _).", "error")
+        oApp:Notify(GEBT(oApp, "Falha ao criar a empresa. Confira o codigo (letras, digitos e _)."), "error")
         Return
     EndIf
     TUIEntraOk(oApp, cUsu)
@@ -263,21 +263,21 @@ Static Function TUIFilial(oApp, cUsu, cEmp)
     Local oBtn  := Nil
 
     If Len(aFils) == 0
-        oApp:Notify("Sem vinculo com esta empresa.", "error")
+        oApp:Notify(GEBT(oApp, "Sem vinculo com esta empresa."), "error")
         Return
     EndIf
     If Len(aFils) == 1
         TUIAbre(oApp, cEmp, aFils[1][2], cUsu)
         Return
     EndIf
-    oPg := PoPage():New(oApp, "Filial")
-    TUIAjuda(oPg, "Filiais", {{"Matriz", "a empresa sem filial"}, ;
+    oPg := PoPage():New(oApp, GEBT(oApp, "Filial"))
+    TUIAjuda(oApp, oPg, "Filiais", {{"Matriz", "a empresa sem filial"}, ;
         {"Dados", "as tabelas e os relatorios mostram os dados da filial escolhida"}, ;
         {"Trocar depois", "Sair e entrar de novo"}})
-    oW := PoWidget():New(oPg, "Escolha a filial")
+    oW := PoWidget():New(oPg, GEBT(oApp, "Escolha a filial"))
     oW:SetCols(5)
-    oSel := PoSelect():New(oW, "Filial", aFils, aFils[1][2])
-    oBtn := PoButton():New(oW, "Entrar")
+    oSel := PoSelect():New(oW, GEBT(oApp, "Filial"), aFils, aFils[1][2])
+    oBtn := PoButton():New(oW, GEBT(oApp, "Entrar"))
     oBtn:Set("kind", "primary")
     oBtn:OnClick({|| TUIAbre(oApp, cEmp, BOSTR(oSel:GetValue()), cUsu)})
     oApp:Navigate(oPg)
@@ -303,12 +303,12 @@ Static Function TUIAbre(oApp, cEmp, cFil, cUsu)
     Local nI    := 0 as Numeric
 
     If !GEBDBSetTenant(cEmp)
-        oApp:Notify("Empresa indisponivel.", "error")
+        oApp:Notify(GEBT(oApp, "Empresa indisponivel."), "error")
         Return
     EndIf
     GBAUDINIC()
     If !GEBEXPCONTEXTO(cEmp, cFil, cUsu)
-        oApp:Notify("Sessao recusada.", "error")
+        oApp:Notify(GEBT(oApp, "Sessao recusada."), "error")
         Return
     EndIf
     // Empresa 99 = demo local: acorda os emuladores sob demanda (watchdog
@@ -318,15 +318,15 @@ Static Function TUIAbre(oApp, cEmp, cFil, cUsu)
     EndIf
 
     // Resultado de relatorio/consulta (o que antes abria FWMBrowse).
-    oRes := PoPage():New(oApp, "Resultado")
-    oRes:AddAction("Voltar", {|| oApp:Navigate(aNav[1])})
+    oRes := PoPage():New(oApp, GEBT(oApp, "Resultado"))
+    oRes:AddAction(GEBT(oApp, "Voltar"), {|| oApp:Navigate(aNav[1])})
     oResT := PoTable():New(oRes)
-    GEBTUIBRWAPP({|cAlias, cTit| oRes:Set("title", cTit), TUICarrega(oResT, cAlias, Nil), oApp:Navigate(oRes), .T.})
+    GEBTUIBRWAPP({|cAlias, cTit| oRes:Set("title", GEBT(oApp, cTit)), TUICarrega(oApp, oResT, cAlias, Nil), oApp:Navigate(oRes), .T.})
 
     // So existe um PoMenu por aplicacao: no relogin (apos "Sair") reusa o
     // objeto esvaziando os itens em vez de criar outro.
     oMenu := TUIMenuRef(oApp, .T.)
-    oIni := PoPage():New(oApp, "Inicio")
+    oIni := PoPage():New(oApp, GEBT(oApp, "Inicio"))
     TUIMenuItem(oApp, oMenu, "Inicio", "an an-house", oIni, aNav)
     aMods := TUIModulos(cEmp, cFil, cUsu)
     aForms := TUIFormularios(cEmp, cFil)
@@ -348,30 +348,30 @@ Static Function TUIAbre(oApp, cEmp, cFil, cUsu)
             EndIf
         EndIf
     Next nI
-    oPg := PoPage():New(oApp, "Rastreabilidade")
+    oPg := PoPage():New(oApp, GEBT(oApp, "Rastreabilidade"))
     TUIRastreio(oApp, oPg)
     TUIMenuItem(oApp, oMenu, "Rastreabilidade", "an an-path", oPg, aNav)
-    oPg := PoPage():New(oApp, "Minha senha")
+    oPg := PoPage():New(oApp, GEBT(oApp, "Minha senha"))
     TUIMenuItem(oApp, oMenu, "Minha senha", "an an-key", oPg, aNav)
     TUISenhaForm(oApp, oPg, cUsu)
-    oMenu:AddItem("Sair", "an an-sign-out", {|| TUISair(oApp, oMenu)})
+    oMenu:AddItem(GEBT(oApp, "Sair"), "an an-sign-out", {|| TUISair(oApp, oMenu)})
     TUIInicio(oApp, oIni, cEmp, cFil, cUsu, aAtalhos, aNav)
     aNav[1] := oIni
-    oApp:Notify("Bem-vindo, " + cUsu + " (" + cEmp + ").", "success")
+    oApp:Notify(GEBT(oApp, "Bem-vindo, " + cUsu + " (" + cEmp + ")."), "success")
     oApp:Navigate(oIni)
 Return
 
 // Item de menu que lembra a pagina (Voltar do Resultado). Funcao propria para
 // o bloco capturar a pagina certa, nao a variavel do laco.
 Static Function TUIMenuItem(oApp, oMenu, cRot, cIcone, oPg, aNav)
-    oMenu:AddItem(cRot, cIcone, {|| aNav[1] := oPg, oApp:Navigate(oPg)})
+    oMenu:AddItem(GEBT(oApp, cRot), cIcone, {|| aNav[1] := oPg, oApp:Navigate(oPg)})
 Return
 
 // Item de menu de acao direta (modulo sem pagina, ex.: Frente de loja que
 // abre o PDV via FWOPENTAB). Funcao propria para o bloco capturar o bloco
 // certo, nao a variavel do laco.
 Static Function TUIMenuItemAcao(oApp, oMenu, cRot, cIcone, bAcao)
-    oMenu:AddItem(cRot, cIcone, {|| Eval(bAcao)})
+    oMenu:AddItem(GEBT(oApp, cRot), cIcone, {|| Eval(bAcao)})
 Return
 
 /*/{Protheus.doc} TUIMenuRef
@@ -403,10 +403,10 @@ Static Function TUISair(oApp, oMenu)
 Return
 
 Static Function TUISenhaForm(oApp, oPg, cUsu)
-    Local oW   := PoWidget():New(oPg, "Trocar minha senha")
-    Local oS1  := PoPassword():New(oW, "Nova senha")
-    Local oS2  := PoPassword():New(oW, "Confirme a nova senha")
-    Local oBtn := PoButton():New(oW, "Trocar senha")
+    Local oW   := PoWidget():New(oPg, GEBT(oApp, "Trocar minha senha"))
+    Local oS1  := PoPassword():New(oW, GEBT(oApp, "Nova senha"))
+    Local oS2  := PoPassword():New(oW, GEBT(oApp, "Confirme a nova senha"))
+    Local oBtn := PoButton():New(oW, GEBT(oApp, "Trocar senha"))
 
     oW:SetCols(4)
     oBtn:Set("kind", "primary")
@@ -452,7 +452,7 @@ Return { ;
     @since 21/11/2026
 /*/
 Static Function TUIModPg(oApp, aMod, aForms, cUsu)
-    Local oPg    := PoPage():New(oApp, aMod[1])
+    Local oPg    := PoPage():New(oApp, GEBT(oApp, aMod[1]))
     Local oTabs  := Nil
     Local aTabs  := {} as Array
     Local aLinks := {} as Array
@@ -464,11 +464,11 @@ Static Function TUIModPg(oApp, aMod, aForms, cUsu)
     Local oT     := Nil
     Local nI     := 0 as Numeric
 
-    bRel := {|| TUIRecarrega(aTabs)}
+    bRel := {|| TUIRecarrega(oApp, aTabs)}
     If Len(aMod[4]) > 0
         oTabs := PoTabs():New(oPg)
         For nI := 1 To Len(aMod[4])
-            oT := PoTable():New(PoTab():New(oTabs, aMod[4][nI][2]))
+            oT := PoTable():New(PoTab():New(oTabs, GEBT(oApp, aMod[4][nI][2])))
             aAdd(aTabs, {oT, aMod[4][nI][1], {}})
             TUISelecao(oT, aTabs[nI][3], aLinks)
         Next nI
@@ -482,21 +482,21 @@ Static Function TUIModPg(oApp, aMod, aForms, cUsu)
                 If oFTabs == Nil
                     oFTabs := PoTabs():New(oPg)
                 EndIf
-                aAdd(aGrp, {cGrp, PoTab():New(oFTabs, cGrp)})
+                aAdd(aGrp, {cGrp, PoTab():New(oFTabs, GEBT(oApp, cGrp))})
                 nG := Len(aGrp)
             EndIf
             TUIForm(oApp, aGrp[nG][2], aForms[nI], cUsu, aLinks, bRel)
         EndIf
     Next nI
-    oPg:AddAction("Atualizar", bRel)
-    TUIRecarrega(aTabs)
+    oPg:AddAction(GEBT(oApp, "Atualizar"), bRel)
+    TUIRecarrega(oApp, aTabs)
 Return oPg
 
-Static Function TUIRecarrega(aTabs)
+Static Function TUIRecarrega(oApp, aTabs)
     Local nI := 0 as Numeric
 
     For nI := 1 To Len(aTabs)
-        TUICarrega(aTabs[nI][1], aTabs[nI][2], aTabs[nI][3])
+        TUICarrega(oApp, aTabs[nI][1], aTabs[nI][2], aTabs[nI][3])
     Next nI
 Return
 
@@ -1255,7 +1255,7 @@ Return {.T., "", {{4, aC[3][1]}, {5, aC[3][3]}, {6, aC[3][4]}}}
     @since 21/11/2026
 /*/
 Static Function TUIForm(oApp, oPg, aF, cUsu, aLinks, bDepois)
-    Local oW     := PoWidget():New(oPg, aF[4])
+    Local oW     := PoWidget():New(oPg, GEBT(oApp, aF[4]))
     Local aCps   := {} as Array
     Local aIt    := Nil
     Local oB     := Nil
@@ -1271,16 +1271,16 @@ Static Function TUIForm(oApp, oPg, aF, cUsu, aLinks, bDepois)
         oW:SetCols(4)
     EndIf
     For nI := 1 To Len(aF[5])
-        aAdd(aCps, TUICampo(oW, aF[5][nI], aLinks, lItens))
+        aAdd(aCps, TUICampo(oApp, oW, aF[5][nI], aLinks, lItens))
     Next nI
     If lItens
         aIt := TUIFormItens(oApp, oW, aF[11])
     EndIf
-    oB := PoButton():New(oW, "Confirmar", {|| TUIExecuta(oApp, aF, aCps, cUsu, bDepois, aIt)})
+    oB := PoButton():New(oW, GEBT(oApp, "Confirmar"), {|| TUIExecuta(oApp, aF, aCps, cUsu, bDepois, aIt)})
     oB:Set("kind", "primary")
     If Len(aF) >= 10
         If aF[10] != Nil
-            oB := PoButton():New(oW, aF[10][1], {|| TUICalcula(oApp, aF[10][2], aCps)})
+            oB := PoButton():New(oW, GEBT(oApp, aF[10][1]), {|| TUICalcula(oApp, aF[10][2], aCps)})
             oB:Set("kind", "secondary")
         EndIf
     EndIf
@@ -1293,17 +1293,17 @@ Return
     @author Peder Munksgaard
     @since 21/11/2026
 /*/
-Static Function TUICampo(oPai, aC, aLinks, lLargo)
+Static Function TUICampo(oApp, oPai, aC, aLinks, lLargo)
     Local oC := Nil
 
     If ValType(aC[2]) == "A"
-        oC := PoSelect():New(oPai, aC[1], aC[2], aC[3])
+        oC := PoSelect():New(oPai, GEBT(oApp, aC[1]), GEBTOPTS(oApp, aC[2]), aC[3])
     ElseIf aC[2] == "N"
-        oC := PoNumber():New(oPai, aC[1], aC[3])
+        oC := PoNumber():New(oPai, GEBT(oApp, aC[1]), aC[3])
     ElseIf aC[2] == "P"
-        oC := PoPassword():New(oPai, aC[1])
+        oC := PoPassword():New(oPai, GEBT(oApp, aC[1]))
     Else
-        oC := PoInput():New(oPai, aC[1])
+        oC := PoInput():New(oPai, GEBT(oApp, aC[1]))
         If !Empty(aC[3])
             oC:SetValue(aC[3])
         EndIf
@@ -1329,19 +1329,19 @@ Static Function TUIFormItens(oApp, oW, aSpec)
     Local oB   := Nil
     Local nI   := 0 as Numeric
 
-    PoDivider():New(oW, "Itens")
+    PoDivider():New(oW, GEBT(oApp, "Itens"))
     For nI := 1 To Len(aSpec)
-        aAdd(aIt[3], TUICampo(oW, aSpec[nI], {}, .T.))
-        aAdd(aCol, {"c" + cValToChar(nI), aSpec[nI][1]})
+        aAdd(aIt[3], TUICampo(oApp, oW, aSpec[nI], {}, .T.))
+        aAdd(aCol, {"c" + cValToChar(nI), GEBT(oApp, aSpec[nI][1])})
     Next nI
-    oB := PoButton():New(oW, "Incluir item", {|| TUIItemInclui(oApp, aIt)})
+    oB := PoButton():New(oW, GEBT(oApp, "Incluir item"), {|| TUIItemInclui(oApp, aIt)})
     oB:Set("kind", "secondary")
     oB:Set("icon", "an an-plus")
     oB:SetCols(3)
     aIt[2] := PoTable():New(oW)
     aIt[2]:SetColumns(aCol)
     aIt[2]:OnSelect({|o, aLin| aIt[4] := Val(BOSTR(aLin[1]))})
-    oB := PoButton():New(oW, "Remover item selecionado", {|| TUIItemRemove(oApp, aIt)})
+    oB := PoButton():New(oW, GEBT(oApp, "Remover item selecionado"), {|| TUIItemRemove(oApp, aIt)})
     oB:Set("kind", "tertiary")
     oB:Set("icon", "an an-trash")
     oB:SetCols(4)
@@ -1352,7 +1352,7 @@ Static Function TUIItemInclui(oApp, aIt)
     Local nI   := 0 as Numeric
 
     If Empty(BOSTR(aVal[1]))
-        oApp:Notify("Preencha o item antes de incluir.", "warning")
+        oApp:Notify(GEBT(oApp, "Preencha o item antes de incluir."), "warning")
         Return
     EndIf
     aAdd(aIt[1], aVal)
@@ -1370,7 +1370,7 @@ Return
 
 Static Function TUIItemRemove(oApp, aIt)
     If aIt[4] < 1 .Or. aIt[4] > Len(aIt[1])
-        oApp:Notify("Selecione um item na tabela.", "warning")
+        oApp:Notify(GEBT(oApp, "Selecione um item na tabela."), "warning")
         Return
     EndIf
     aDel(aIt[1], aIt[4])
@@ -1417,7 +1417,7 @@ Static Function TUICalcula(oApp, bCalc, aCps)
     Local nI := 0 as Numeric
 
     If !aR[1]
-        oApp:Notify(BOSTR(aR[2]), "error")
+        oApp:Notify(GEBT(oApp, BOSTR(aR[2])), "error")
         Return
     EndIf
     For nI := 1 To Len(aR[3])
@@ -1433,7 +1433,7 @@ Static Function TUIExecuta(oApp, aF, aCps, cUsu, bDepois, aIt)
     If Len(aF) >= 9
         If aF[9] != Nil
             If !GEBSECRBAC(cUsu, aF[9][1], aF[9][2])
-                oApp:Notify("Sem permissao para " + aF[9][1] + "/" + aF[9][2] + ". Peca ao administrador.", "error")
+                oApp:Notify(GEBT(oApp, "Sem permissao para " + aF[9][1] + "/" + aF[9][2] + ". Peca ao administrador."), "error")
                 Return
             EndIf
         EndIf
@@ -1454,14 +1454,14 @@ Static Function TUIExecuta(oApp, aF, aCps, cUsu, bDepois, aIt)
         EndIf
     EndIf
     If !lOk
-        oApp:Notify(aF[4] + " recusado: " + cMsg, "error")
+        oApp:Notify(GEBT(oApp, aF[4] + " recusado: " + cMsg), "error")
         Return
     EndIf
     If aF[7] == "REL"
-        GEBTUIBRW("GBR1", aF[4])
+        GEBTUIBRW("GBR1", GEBT(oApp, aF[4]))
         Return
     EndIf
-    oApp:Notify(cMsg, "success")
+    oApp:Notify(GEBT(oApp, cMsg), "success")
     If aIt != Nil
         aSize(aIt[1], 0)
         TUIItemMostra(aIt)
@@ -1494,7 +1494,7 @@ Return aVal
     @author Peder Munksgaard
     @since 21/11/2026
 /*/
-Static Function TUICarrega(oTab, cAlias, aColOut)
+Static Function TUICarrega(oApp, oTab, cAlias, aColOut)
     Local aCol  := {} as Array
     Local aCols := {} as Array
     Local aLin  := {} as Array
@@ -1510,12 +1510,12 @@ Static Function TUICarrega(oTab, cAlias, aColOut)
         aSize(aColOut, 0)
     EndIf
     If !GEBDBTableExists(cAlias)
-        oTab:SetColumns({{"aviso", "Aviso"}})
-        oTab:SetItems({{"Tabela " + cAlias + " ainda nao existe nesta empresa."}})
+        oTab:SetColumns({{"aviso", GEBT(oApp, "Aviso")}})
+        oTab:SetItems({{GEBT(oApp, "Tabela " + cAlias + " ainda nao existe nesta empresa.")}})
         Return
     EndIf
     If cAlias == "GBR1"
-        Return TUIRelatorio(oTab)
+        Return TUIRelatorio(oApp, oTab)
     EndIf
     // ponytail: a primeira tabela com esse nome no search_path; GE1/GE2 so' existem em public
     aHit := TCSqlQuery("SELECT column_name AS C FROM information_schema.columns WHERE table_name = " + GEBDBQuote(Lower(cAlias)) + ;
@@ -1530,7 +1530,7 @@ Static Function TUICarrega(oTab, cAlias, aColOut)
             EndIf
         ElseIf !(cCol == "R_E_C_N_O_" .Or. cCol == "D_E_L_E_T_") .And. !TUISigilo(cAlias, cCol)
             aAdd(aCol, cCol)
-            aAdd(aCols, {Lower(cCol), TUIRotulo(SubStr(cCol, At("_", cCol) + 1))})
+            aAdd(aCols, {Lower(cCol), TUIRotulo(oApp, SubStr(cCol, At("_", cCol) + 1))})
             If aColOut != Nil
                 aAdd(aColOut, cCol)
             EndIf
@@ -1564,7 +1564,7 @@ Static Function TUISigilo(cAlias, cCol)
     EndIf
 Return "SALT" $ cCol .Or. "HASH" $ cCol .Or. "SENHA" $ cCol .Or. "TOKEN" $ cCol
 
-Static Function TUIRelatorio(oTab)
+Static Function TUIRelatorio(oApp, oTab)
     Local aHit  := TCSqlQuery("SELECT GBR1_C1 AS C1, GBR1_C2 AS C2, GBR1_C3 AS C3, GBR1_C4 AS C4, GBR1_C5 AS C5, GBR1_C6 AS C6, GBR1_C7 AS C7, GBR1_C8 AS C8" + ;
         " FROM GBR1 WHERE D_E_L_E_T_ = ' ' AND GBR1_FILIAL = " + GEBDBQuote(FWxFilial("GBR1")) + ;
         " AND GBR1_SESSAO = " + GEBDBQuote(BOSESSAO()) + " ORDER BY GBR1_ORDEM") as Array
@@ -1575,13 +1575,13 @@ Static Function TUIRelatorio(oTab)
     Local nJ    := 0 as Numeric
 
     If Len(aHit) == 0
-        oTab:SetColumns({{"aviso", "Aviso"}})
-        oTab:SetItems({{"Relatorio vazio."}})
+        oTab:SetColumns({{"aviso", GEBT(oApp, "Aviso")}})
+        oTab:SetItems({{GEBT(oApp, "Relatorio vazio.")}})
         Return
     EndIf
     For nJ := 1 To 8
         If !Empty(BOSTR(aHit[1]["C" + cValToChar(nJ)]))
-            aAdd(aCols, {"c" + cValToChar(nJ), TUIRotulo(StrTran(AllTrim(BOSTR(aHit[1]["C" + cValToChar(nJ)])), "_", " "))})
+            aAdd(aCols, {"c" + cValToChar(nJ), TUIRotulo(oApp, StrTran(AllTrim(BOSTR(aHit[1]["C" + cValToChar(nJ)])), "_", " "))})
         EndIf
     Next nJ
     For nI := 2 To Len(aHit)
@@ -1601,7 +1601,7 @@ Return
     @author Peder Munksgaard
     @since 21/11/2026
 /*/
-Static Function TUIRotulo(cSuf)
+Static Function TUIRotulo(oApp, cSuf)
     Local aMapa := {{"COD", "Codigo"}, {"DESC", "Descricao"}, {"NOME", "Nome"}, {"CONTA", "Conta"}, {"SALDO", "Saldo"}, ;
         {"VALOR", "Valor"}, {"TOTAL", "Total"}, {"STATUS", "Situacao"}, {"COMP", "Competencia"}, {"GUIA", "Guia"}, ;
         {"PROD", "Produto"}, {"QTD", "Quantidade"}, {"MIN", "Minimo"}, {"EMIS", "Emissao"}, {"FORN", "Fornecedor"}, ;
@@ -1610,12 +1610,12 @@ Static Function TUIRotulo(cSuf)
     Local nP := aScan(aMapa, {|x| x[1] == Upper(AllTrim(cSuf))}) as Numeric
 
     If nP > 0
-        Return aMapa[nP][2]
+        Return GEBT(oApp, aMapa[nP][2])
     EndIf
     If Upper(cSuf) == cSuf .And. Len(cSuf) <= 4
-        Return cSuf
+        Return GEBT(oApp, cSuf)
     EndIf
-Return Upper(Left(cSuf, 1)) + Lower(SubStr(cSuf, 2))
+Return GEBT(oApp, Upper(Left(cSuf, 1)) + Lower(SubStr(cSuf, 2)))
 
 // Valor em reais no formato brasileiro (R$ 1.234.567,50).
 Static Function TUIMoeda(nVal)
@@ -1631,55 +1631,55 @@ Return "R$ " + AllTrim(Transform(nVal, "@E 999,999,999,999.99"))
 /*/
 Static Function TUIInicio(oApp, oPg, cEmp, cFil, cUsu, aAtalhos, aNav)
     Local oSem := Nil
-    Local oWs   := PoWidget():New(oPg, "Sessao")
+    Local oWs   := PoWidget():New(oPg, GEBT(oApp, "Sessao"))
     Local aKpi  := {} as Array
     Local oWg   := Nil
     Local oCh   := Nil
     Local nI    := 0 as Numeric
 
     oWs:SetCols(12)
-    TUIInfo(oWs, "Empresa", cEmp, 3)
+    TUIInfo(oApp, oWs, "Empresa", cEmp, 3)
     If Empty(cFil)
-        TUIInfo(oWs, "Filial", "Matriz", 3)
+        TUIInfo(oApp, oWs, "Filial", GEBT(oApp, "Matriz"), 3)
     Else
-        TUIInfo(oWs, "Filial", cFil, 3)
+        TUIInfo(oApp, oWs, "Filial", cFil, 3)
     EndIf
-    TUIInfo(oWs, "Usuario", cUsu, 3)
-    TUIInfo(oWs, "Data", DToC(Date()), 3)
-    aAdd(aKpi, TUIKpi(oPg, "Saldo em contas"))
-    aAdd(aKpi, TUIKpi(oPg, "Titulos em aberto"))
-    aAdd(aKpi, TUIKpi(oPg, "Guias da Derrama"))
-    aAdd(aKpi, TUIKpi(oPg, "Estoque abaixo do minimo"))
-    oWg := PoWidget():New(oPg, "Saldo por conta")
+    TUIInfo(oApp, oWs, "Usuario", cUsu, 3)
+    TUIInfo(oApp, oWs, "Data", DToC(Date()), 3)
+    aAdd(aKpi, TUIKpi(oApp, oPg, "Saldo em contas"))
+    aAdd(aKpi, TUIKpi(oApp, oPg, "Titulos em aberto"))
+    aAdd(aKpi, TUIKpi(oApp, oPg, "Guias da Derrama"))
+    aAdd(aKpi, TUIKpi(oApp, oPg, "Estoque abaixo do minimo"))
+    oWg := PoWidget():New(oPg, GEBT(oApp, "Saldo por conta"))
     oWg:SetCols(12)
-    oCh := PoChart():New(oWg, "Saldo por conta", "bar")
-    oSem := PoInfo():New(oWg, "", "Nenhuma conta cadastrada. Crie em Financeiro > Nova conta.")
+    oCh := PoChart():New(oWg, GEBT(oApp, "Saldo por conta"), "bar")
+    oSem := PoInfo():New(oWg, "", GEBT(oApp, "Nenhuma conta cadastrada. Crie em Financeiro > Nova conta."))
     If Len(aAtalhos) > 0
-        PoDivider():New(oPg, "Acesso rapido")
+        PoDivider():New(oPg, GEBT(oApp, "Acesso rapido"))
         For nI := 1 To Len(aAtalhos)
             TUIAtalho(oApp, oPg, aAtalhos[nI], aNav)
         Next nI
     EndIf
-    TUIIndicadores(aKpi, oCh, oSem)
-    oPg:AddAction("Atualizar", {|| TUIIndicadores(aKpi, oCh, oSem)})
+    TUIIndicadores(oApp, aKpi, oCh, oSem)
+    oPg:AddAction(GEBT(oApp, "Atualizar"), {|| TUIIndicadores(oApp, aKpi, oCh, oSem)})
 Return
 
 // Coluna explicativa (7 de 12) ao lado do formulario das paginas de entrada.
-Static Function TUIAjuda(oPg, cTitulo, aLinhas)
-    Local oW := PoWidget():New(oPg, cTitulo)
+Static Function TUIAjuda(oApp, oPg, cTitulo, aLinhas)
+    Local oW := PoWidget():New(oPg, GEBT(oApp, cTitulo))
 
     oW:SetCols(7)
-    aEval(aLinhas, {|x| PoInfo():New(oW, x[1], x[2])})
+    aEval(aLinhas, {|x| PoInfo():New(oW, GEBT(oApp, x[1]), GEBT(oApp, x[2]))})
 Return oW
 
-Static Function TUIInfo(oPai, cRot, cVal, nCols)
-    Local oI := PoInfo():New(oPai, cRot, cVal)
+Static Function TUIInfo(oApp2, oPai, cRot, cVal, nCols)
+    Local oI := PoInfo():New(oPai, GEBT(oApp2, cRot), cVal)
 
     oI:SetCols(nCols)
 Return oI
 
-Static Function TUIKpi(oPg, cTitulo)
-    Local oW := PoWidget():New(oPg, cTitulo)
+Static Function TUIKpi(oApp, oPg, cTitulo)
+    Local oW := PoWidget():New(oPg, GEBT(oApp, cTitulo))
     Local oV := PoInfo():New(oW, "", "-")
     Local oD := PoInfo():New(oW, "", "")
 
@@ -1690,9 +1690,9 @@ Static Function TUIAtalho(oApp, oPg, aAt, aNav)
     Local oB := Nil
 
     If ValType(aAt[3]) == "B"
-        oB := PoButton():New(oPg, aAt[1], {|| Eval(aAt[3])})
+        oB := PoButton():New(oPg, GEBT(oApp, aAt[1]), {|| Eval(aAt[3])})
     Else
-        oB := PoButton():New(oPg, aAt[1], {|| aNav[1] := aAt[3], oApp:Navigate(aAt[3])})
+        oB := PoButton():New(oPg, GEBT(oApp, aAt[1]), {|| aNav[1] := aAt[3], oApp:Navigate(aAt[3])})
     EndIf
 
     oB:Set("icon", aAt[2])
@@ -1706,7 +1706,7 @@ Return
     @author Peder Munksgaard
     @since 21/11/2026
 /*/
-Static Function TUIIndicadores(aKpi, oCh, oSem)
+Static Function TUIIndicadores(oApp, aKpi, oCh, oSem)
     Local aHit := {} as Array
     Local aCat := {} as Array
     Local aVal := {} as Array
@@ -1721,25 +1721,25 @@ Static Function TUIIndicadores(aKpi, oCh, oSem)
             aAdd(aVal, BOVAL(aHit[nI]:S))
         Next nI
         aHit := TCSqlQuery("SELECT COALESCE(SUM(GFN1_SALDO), 0) AS T, COUNT(*) AS Q FROM GFN1 WHERE D_E_L_E_T_ = ' ' AND GFN1_FILIAL = " + GEBDBQuote(FWxFilial("GFN1")))
-        TUIKpiSet(aKpi[1], TUIMoeda(BOVAL(aHit[1]:T)), BOSTR(BOVAL(aHit[1]:Q)) + " conta(s)")
+        TUIKpiSet(aKpi[1], TUIMoeda(BOVAL(aHit[1]:T)), GEBT(oApp, BOSTR(BOVAL(aHit[1]:Q)) + " conta(s)"))
     EndIf
     oCh:SetCategories(aCat)
-    oCh:SetSeries({{"Saldo", aVal}})
+    oCh:SetSeries({{GEBT(oApp, "Saldo"), aVal}})
     oCh:SetVisible(Len(aCat) > 0)
     oSem:SetVisible(Len(aCat) == 0)
     If GEBDBTableExists("GFN3")
         aHit := TCSqlQuery("SELECT COUNT(*) AS Q, COALESCE(SUM(GFN3_SALDO), 0) AS T, COALESCE(SUM(CASE WHEN GFN3_VENC < " + GEBDBQuote(cHoje) + ;
             " THEN 1 ELSE 0 END), 0) AS V FROM GFN3 WHERE D_E_L_E_T_ = ' ' AND GFN3_SALDO > 0 AND GFN3_FILIAL = " + GEBDBQuote(FWxFilial("GFN3")))
-        TUIKpiSet(aKpi[2], BOSTR(BOVAL(aHit[1]:Q)) + " titulo(s)", TUIMoeda(BOVAL(aHit[1]:T)) + "; " + BOSTR(BOVAL(aHit[1]:V)) + " vencido(s)")
+        TUIKpiSet(aKpi[2], GEBT(oApp, BOSTR(BOVAL(aHit[1]:Q)) + " titulo(s)"), GEBT(oApp, TUIMoeda(BOVAL(aHit[1]:T)) + "; " + BOSTR(BOVAL(aHit[1]:V)) + " vencido(s)"))
     EndIf
     If GEBDBTableExists("GD1")
         aHit := TCSqlQuery("SELECT COUNT(*) AS Q, COALESCE(SUM(GD1_TOTAL), 0) AS T, COALESCE(SUM(CASE WHEN GD1_STATUS = 'VENCIDA' THEN 1 ELSE 0 END), 0) AS V" + ;
             " FROM GD1 WHERE D_E_L_E_T_ = ' ' AND GD1_STATUS IN ('ABERTA', 'VENCIDA') AND GD1_FILIAL = " + GEBDBQuote(FWxFilial("GD1")))
-        TUIKpiSet(aKpi[3], BOSTR(BOVAL(aHit[1]:Q)) + " em aberto", TUIMoeda(BOVAL(aHit[1]:T)) + "; " + BOSTR(BOVAL(aHit[1]:V)) + " vencida(s)")
+        TUIKpiSet(aKpi[3], GEBT(oApp, BOSTR(BOVAL(aHit[1]:Q)) + " em aberto"), GEBT(oApp, TUIMoeda(BOVAL(aHit[1]:T)) + "; " + BOSTR(BOVAL(aHit[1]:V)) + " vencida(s)"))
     EndIf
     If GEBDBTableExists("GV1")
         aHit := TCSqlQuery("SELECT COUNT(*) AS Q FROM GV1 WHERE D_E_L_E_T_ = ' ' AND GV1_SALDO < GV1_MIN AND GV1_FILIAL = " + GEBDBQuote(FWxFilial("GV1")))
-        TUIKpiSet(aKpi[4], BOSTR(BOVAL(aHit[1]:Q)) + " produto(s)", "saldo menor que o minimo")
+        TUIKpiSet(aKpi[4], GEBT(oApp, BOSTR(BOVAL(aHit[1]:Q)) + " produto(s)"), GEBT(oApp, "saldo menor que o minimo"))
     EndIf
 Return
 
@@ -1756,11 +1756,11 @@ Return
     @since 21/11/2026
 /*/
 Static Function TUIRastreio(oApp, oPg)
-    Local oW   := PoWidget():New(oPg, "Rastrear documento")
-    Local oTip := PoSelect():New(oW, "Origem", {{"Pedido de compra", "C"}, {"Venda", "V"}, {"Nota fiscal (chave)", "N"}, {"Guia da Derrama", "D"}}, "C")
-    Local oDoc := PoInput():New(oW, "Documento")
-    Local oB   := PoButton():New(oW, "Rastrear")
-    Local oWa  := PoWidget():New(oPg, "Caminho do documento")
+    Local oW   := PoWidget():New(oPg, GEBT(oApp, "Rastrear documento"))
+    Local oTip := PoSelect():New(oW, GEBT(oApp, "Origem"), GEBTOPTS(oApp, {{"Pedido de compra", "C"}, {"Venda", "V"}, {"Nota fiscal (chave)", "N"}, {"Guia da Derrama", "D"}}), "C")
+    Local oDoc := PoInput():New(oW, GEBT(oApp, "Documento"))
+    Local oB   := PoButton():New(oW, GEBT(oApp, "Rastrear"))
+    Local oWa  := PoWidget():New(oPg, GEBT(oApp, "Caminho do documento"))
     Local oArv := PoTree():New(oWa)
 
     oW:SetCols(4)
@@ -1779,21 +1779,25 @@ Static Function TUIRastreia(oApp, oArv, cTipo, cDoc)
     Local nJ     := 0 as Numeric
 
     If Empty(cDoc)
-        oApp:Notify("Informe o documento.", "warning")
+        oApp:Notify(GEBT(oApp, "Informe o documento."), "warning")
         Return
     EndIf
     If cTipo == "C"
         aRet := GEBTRAKCOMPRA(cDoc)
         aNomes := {"Pedido", "Itens", "Entrada", "Estoque", "Contas a pagar", "Lancamentos"}
+        aEval(aNomes, {|x, i| aNomes[i] := GEBT(oApp, x)})
     ElseIf cTipo == "V"
         aRet := GEBTRAKVENDA(cDoc)
         aNomes := {"Venda", "Itens", "Estoque", "Contas a receber", "Lancamentos"}
+        aEval(aNomes, {|x, i| aNomes[i] := GEBT(oApp, x)})
     ElseIf cTipo == "N"
         aRet := GEBTRAKNOTAFISCAL(cDoc)
         aNomes := {"Nota", "Itens", "Calculo", "Contas a receber", "Apuracao", "Guia"}
+        aEval(aNomes, {|x, i| aNomes[i] := GEBT(oApp, x)})
     Else
         aRet := GEBTRAKDERRAMA(cDoc)
         aNomes := {"Apuracao", "Guia", "Parcelas", "Cobranca", "Contas a pagar", "Baixa", "Lancamentos"}
+        aEval(aNomes, {|x, i| aNomes[i] := GEBT(oApp, x)})
     EndIf
     For nI := 1 To Min(Len(aRet), Len(aNomes))
         aFilho := {}
@@ -1919,7 +1923,7 @@ User Function GEBTUIBRW(cAlias, cTitle)
     EndIf
     If !GEBDBTableExists(cAlias)
         ConOut("GEBTUIBRW: tabela " + cAlias + " fora do search_path")
-        MsgStop("Tabela " + cAlias + " indisponivel.", "GEBAN")
+        MsgStop(GEBT(oApp, "Tabela " + cAlias + " indisponivel."), "Decomplexus")
         If Len(aArea) > 0
             RestArea(aArea)
         EndIf
@@ -2201,7 +2205,7 @@ User Function GEBTUIMODOK(cUsu, cMenu, lAvisa)
         EndIf
     Next nI
     If lAvisa != Nil .And. lAvisa
-        MsgStop("Sem permissao para " + cMenu + ". Peca ao super: Nucleo > Permissoes.", "GEBAN")
+        MsgStop(GEBT(oApp, "Sem permissao para " + cMenu + ". Peca ao super: Nucleo > Permissoes."), "Decomplexus")
     EndIf
 Return .F.
 

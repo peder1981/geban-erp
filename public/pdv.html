@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GEBAN PDV</title>
+<title>Decomplexus PDV</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#f2f6f5;--surface:#ffffff;--surface2:#eef3f2;--accent:#0f766e;--accent2:#0d9488;--bd:#d9e2e0;--text:#1d2330;--text2:#5d6677;--success:#18794e;--warn:#b7791f;--danger:#c0262d;--radius:8px;--pad:12px}
@@ -155,13 +155,16 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 <!-- LOGIN -->
 <div id="login-screen">
   <div class="login-box">
-    <h1>GEBAN PDV</h1>
+    <h1>Decomplexus PDV</h1>
     <div class="fields">
-      <div><label>Empresa</label><input id="l-emp" placeholder="Ex: 01"></div>
-      <div><label>Usuário</label><input id="l-user" placeholder="Usuário"></div>
-      <div><label>Senha</label><input id="l-pass" type="password" placeholder="Senha"></div>
+      <div><label data-i18n="Empresa">Empresa</label><input id="l-emp" data-i18n-ph="Ex: 01" placeholder="Ex: 01"></div>
+      <div><label data-i18n="Usuário">Usuário</label><input id="l-user" data-i18n-ph="Usuário" placeholder="Usuário"></div>
+      <div><label data-i18n="Senha">Senha</label><input id="l-pass" type="password" data-i18n-ph="Senha" placeholder="Senha"></div>
     </div>
-    <button onclick="doLogin()">Entrar</button>
+    <select id="lang-sel-login" onchange="setLang(this.value)" style="margin-bottom:10px;padding:8px;border-radius:6px;background:var(--surface2);color:var(--text);border:1px solid var(--bd)">
+      <option value="pt">Português</option><option value="en">English</option><option value="es">Español</option>
+    </select>
+    <button onclick="doLogin()" data-i18n="Entrar">Entrar</button>
     <div id="m-login" class="msg"></div>
   </div>
 </div>
@@ -169,7 +172,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 <!-- PDV -->
 <div id="pdv-screen">
   <div class="topbar">
-    <div class="brand">GEBAN PDV</div>
+    <div class="brand">Decomplexus PDV</div>
     <div class="info">
       <span id="t-empresa">Emp: --</span>
       <span id="t-caixa">Caixa: --</span>
@@ -178,21 +181,24 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
       <div class="perif-status" id="perif-status"></div>
     </div>
     <div style="display:flex;gap:8px">
-      <button onclick="showConfig()" style="padding:8px 16px;background:var(--surface2);color:var(--text)">Config</button>
-      <button onclick="abrirRelatorios()" style="padding:8px 16px;background:var(--surface2);color:var(--text)">Relatórios</button>
-      <button onclick="doLogout()" style="padding:8px 16px;background:var(--danger);color:#fff">Sair</button>
+      <select id="lang-sel" onchange="setLang(this.value)" style="padding:8px;border-radius:6px;background:var(--surface2);color:var(--text);border:1px solid var(--bd)">
+        <option value="pt">PT</option><option value="en">EN</option><option value="es">ES</option>
+      </select>
+      <button onclick="showConfig()" style="padding:8px 16px;background:var(--surface2);color:var(--text)" data-i18n="Config">Config</button>
+      <button onclick="abrirRelatorios()" style="padding:8px 16px;background:var(--surface2);color:var(--text)" data-i18n="Relatórios">Relatórios</button>
+      <button onclick="doLogout()" style="padding:8px 16px;background:var(--danger);color:#fff" data-i18n="Sair">Sair</button>
     </div>
   </div>
 
   <div class="pdv-nav">
-    <button class="active" data-pg="pg-venda" onclick="showPage('pg-venda',this)">Venda</button>
-    <button data-pg="pg-caixa" onclick="showPage('pg-caixa',this)">Caixa</button>
-    <button data-pg="pg-orc" onclick="showPage('pg-orc',this)">Orçamentos</button>
-    <button data-pg="pg-dev" onclick="showPage('pg-dev',this)">Devolução</button>
-    <button data-pg="pg-cons" onclick="showPage('pg-cons',this)">Consultas</button>
-    <button data-pg="pg-cad" onclick="showPage('pg-cad',this)">Cadastros</button>
-    <button data-pg="pg-rel" onclick="showPage('pg-rel',this)">Relatórios</button>
-    <button data-pg="pg-tef" onclick="showPage('pg-tef',this)">TEF / NFC-e</button>
+    <button class="active" data-pg="pg-venda" onclick="showPage('pg-venda',this)" data-i18n="Venda">Venda</button>
+    <button data-pg="pg-caixa" onclick="showPage('pg-caixa',this)" data-i18n="Caixa">Caixa</button>
+    <button data-pg="pg-orc" onclick="showPage('pg-orc',this)" data-i18n="Orçamentos">Orçamentos</button>
+    <button data-pg="pg-dev" onclick="showPage('pg-dev',this)" data-i18n="Devolução">Devolução</button>
+    <button data-pg="pg-cons" onclick="showPage('pg-cons',this)" data-i18n="Consultas">Consultas</button>
+    <button data-pg="pg-cad" onclick="showPage('pg-cad',this)" data-i18n="Cadastros">Cadastros</button>
+    <button data-pg="pg-rel" onclick="showPage('pg-rel',this)" data-i18n="Relatórios">Relatórios</button>
+    <button data-pg="pg-tef" onclick="showPage('pg-tef',this)" data-i18n="TEF / NFC-e">TEF / NFC-e</button>
   </div>
 
   <div class="pdv-page active" id="pg-venda">
@@ -200,16 +206,16 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
     <!-- LEFT -->
     <div class="left-panel">
       <div class="search-bar">
-        <input id="barcode-input" placeholder="Código de barras ou nome do produto..." autofocus autocomplete="off">
-        <button onclick="addFromBarcode()">Adicionar</button>
+        <input id="barcode-input" data-i18n-ph="Código de barras ou nome do produto..." placeholder="Código de barras ou nome do produto..." autofocus autocomplete="off">
+        <button onclick="addFromBarcode()" data-i18n="Adicionar">Adicionar</button>
       </div>
       <div class="product-grid" id="product-grid"></div>
       <div class="cart-panel">
-        <h3>Carrinho (<span id="cart-count">0</span>)</h3>
+        <h3><span data-i18n="Carrinho">Carrinho</span> (<span id="cart-count">0</span>)</h3>
         <div class="cart-items" id="cart-items"></div>
         <div class="cart-summary">
-          <div class="row"><span>Subtotal</span><span id="cart-subtotal">R$ 0,00</span></div>
-          <div class="row"><span>Desconto</span><span><input id="cart-desconto" type="number" value="0" min="0" step="0.01" style="width:80px;text-align:right" onchange="recalcCart()"></span></div>
+          <div class="row"><span data-i18n="Subtotal">Subtotal</span><span id="cart-subtotal">R$ 0,00</span></div>
+          <div class="row"><span data-i18n="Desconto">Desconto</span><span><input id="cart-desconto" type="number" value="0" min="0" step="0.01" style="width:80px;text-align:right" onchange="recalcCart()"></span></div>
           <div class="total"><span>TOTAL</span><span id="cart-total">R$ 0,00</span></div>
         </div>
       </div>
@@ -217,26 +223,21 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 
     <!-- RIGHT -->
     <div class="right-panel">
-      <h2>Forma de Pagamento</h2>
+      <h2 data-i18n="Forma de Pagamento">Forma de Pagamento</h2>
       <div class="payment-methods">
         <button class="pm-btn active" data-forma="DINHEIRO" onclick="selectPayment(this)">
-          <span class="pm-icon">&#9760;</span>DINHEIRO
-        </button>
+          <span class="pm-icon">&#9760;</span><span data-i18n="DINHEIRO">DINHEIRO</span></button>
         <button class="pm-btn" data-forma="PIX" onclick="selectPayment(this)">
           <span class="pm-icon">&#9776;</span>PIX
         </button>
         <button class="pm-btn" data-forma="DEBITO" onclick="selectPayment(this)">
-          <span class="pm-icon">&#9733;</span>DÉBITO
-        </button>
+          <span class="pm-icon">&#9733;</span><span data-i18n="DÉBITO">DÉBITO</span></button>
         <button class="pm-btn" data-forma="CREDITO" onclick="selectPayment(this)">
-          <span class="pm-icon">&#9733;</span>CRÉDITO
-        </button>
+          <span class="pm-icon">&#9733;</span><span data-i18n="CRÉDITO">CRÉDITO</span></button>
         <button class="pm-btn" data-forma="FIADO" onclick="selectPayment(this)">
-          <span class="pm-icon">&#9829;</span>FIADO
-        </button>
+          <span class="pm-icon">&#9829;</span><span data-i18n="FIADO">FIADO</span></button>
         <button class="pm-btn" data-forma="VALE" onclick="selectPayment(this)">
-          <span class="pm-icon">&#9733;</span>VALE
-        </button>
+          <span class="pm-icon">&#9733;</span><span data-i18n="VALE">VALE</span></button>
         <button class="pm-btn" data-forma="CRYPTO" onclick="selectPayment(this)">
           <span class="pm-icon">&#3647;</span>CRYPTO
         </button>
@@ -244,52 +245,52 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 
       <div class="payment-inputs" id="payment-inputs">
         <div class="field">
-          <label>Regime da venda</label>
+          <label data-i18n="Regime da venda">Regime da venda</label>
           <select id="regime-venda" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--bd);background:var(--surface2);color:var(--text)">
-            <option value="FISCAL">Fiscal (com documento)</option>
-            <option value="COMPROVANTE">Apenas comprovante</option>
+            <option value="FISCAL" data-i18n="Fiscal (com documento)">Fiscal (com documento)</option>
+            <option value="COMPROVANTE" data-i18n="Apenas comprovante">Apenas comprovante</option>
           </select>
         </div>
         <div class="field" id="fi-dinheiro">
-          <label>Valor recebido (R$)</label>
+          <label data-i18n="Valor recebido (R$)">Valor recebido (R$)</label>
           <input id="pay-valor" type="number" step="0.01" min="0" value="0" oninput="calcTroco()">
-          <div style="font-size:.85rem;color:var(--text2);margin-top:4px">Troco: <span id="pay-troco" style="color:var(--success);font-weight:700">R$ 0,00</span></div>
+          <div style="font-size:.85rem;color:var(--text2);margin-top:4px"><span data-i18n="Troco: ">Troco: </span><span id="pay-troco" style="color:var(--success);font-weight:700">R$ 0,00</span></div>
         </div>
         <div class="field" id="fi-cliente" style="display:none">
-          <label>Código do Cliente</label>
-          <input id="pay-cliente" placeholder="Apenas para fiado" oninput="checkFiadoLimite()">
+          <label data-i18n="Código do Cliente">Código do Cliente</label>
+          <input id="pay-cliente" data-i18n-ph="Apenas para fiado" placeholder="Apenas para fiado" oninput="checkFiadoLimite()">
           <div id="fiado-saldo-info" style="font-size:.8rem;margin-top:4px"></div>
         </div>
         <div class="field" id="fi-parcelas" style="display:none">
-          <label>Número de parcelas</label>
+          <label data-i18n="Número de parcelas">Número de parcelas</label>
           <input id="pay-parcelas" type="number" min="1" max="12" value="1">
         </div>
         <div class="field" id="fi-vale" style="display:none">
-          <label>Número do Vale</label>
-          <input id="pay-vale-doc" placeholder="Documento do vale">
+          <label data-i18n="Número do Vale">Número do Vale</label>
+          <input id="pay-vale-doc" data-i18n-ph="Documento do vale" placeholder="Documento do vale">
         </div>
         <div class="field" id="fi-pix" style="display:none">
-          <label>QR Code PIX (BR Code / copia-e-cola)</label>
-          <button onclick="pixQr()" style="width:100%;margin-top:4px;padding:8px;background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer">Gerar QR Code PIX</button>
+          <label data-i18n="QR Code PIX (BR Code / copia-e-cola)">QR Code PIX (BR Code / copia-e-cola)</label>
+          <button onclick="pixQr()" style="width:100%;margin-top:4px;padding:8px;background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer" data-i18n="Gerar QR Code PIX">Gerar QR Code PIX</button>
           <div id="pix-info" style="font-size:.8rem;margin-top:6px;color:var(--text2)"></div>
           <div id="pix-qr" style="margin-top:8px;text-align:center"></div>
         </div>
         <div class="field" id="fi-crypto" style="display:none">
-          <label>Moeda crypto</label>
+          <label data-i18n="Moeda crypto">Moeda crypto</label>
           <select id="cry-moeda" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--bd);background:var(--surface2);color:var(--text)"></select>
-          <button onclick="cryptoQr()" style="width:100%;margin-top:8px;padding:8px;background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer">Gerar QR Code</button>
+          <button onclick="cryptoQr()" style="width:100%;margin-top:8px;padding:8px;background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer" data-i18n="Gerar QR Code">Gerar QR Code</button>
           <div id="cry-info" style="font-size:.8rem;margin-top:6px;color:var(--text2)"></div>
           <div id="cry-qr" style="margin-top:8px;text-align:center"></div>
         </div>
       </div>
 
       <div class="action-buttons">
-        <button class="btn-finalizar" onclick="finalizarVenda()" id="btn-finalizar">FINALIZAR VENDA</button>
+        <button class="btn-finalizar" onclick="finalizarVenda()" id="btn-finalizar" data-i18n="FINALIZAR VENDA">FINALIZAR VENDA</button>
         <div style="display:flex;gap:8px">
-          <button class="btn-cancelar" onclick="cancelarCupom()" style="flex:1">CANCELAR CUPOM</button>
-          <button class="btn-sangria" onclick="abrirSangria()" style="flex:1">SANGRIA</button>
+          <button class="btn-cancelar" onclick="cancelarCupom()" style="flex:1" data-i18n="CANCELAR CUPOM">CANCELAR CUPOM</button>
+          <button class="btn-sangria" onclick="abrirSangria()" style="flex:1" data-i18n="SANGRIA">SANGRIA</button>
         </div>
-        <button onclick="abrirCaixaModal()" style="padding:10px;background:var(--surface2);color:var(--text);font-size:.9rem">Outras Ações</button>
+        <button onclick="abrirCaixaModal()" style="padding:10px;background:var(--surface2);color:var(--text);font-size:.9rem" data-i18n="Outras Ações">Outras Ações</button>
       </div>
     </div>
   </div>
@@ -299,41 +300,41 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
   <div class="pdv-page" id="pg-caixa">
     <div class="pg-grid">
       <div class="pg-card">
-        <h3>Abrir Caixa</h3>
+        <h3 data-i18n="Abrir Caixa">Abrir Caixa</h3>
         <div class="form-row">
-          <div><label>Caixa</label><input id="pcx-caixa" placeholder="Código"></div>
-          <div><label>Operador</label><input id="pcx-oper" placeholder="(usuário logado)"></div>
-          <div><label>Fundo de troco</label><input id="pcx-fundo" type="number" value="100" min="0" step="10"></div>
+          <div><label data-i18n="Caixa">Caixa</label><input id="pcx-caixa" data-i18n-ph="Código" placeholder="Código"></div>
+          <div><label data-i18n="Operador">Operador</label><input id="pcx-oper" data-i18n-ph="(usuário logado)" placeholder="(usuário logado)"></div>
+          <div><label data-i18n="Fundo de troco">Fundo de troco</label><input id="pcx-fundo" type="number" value="100" min="0" step="10"></div>
         </div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cxAbrir()">Abrir</button>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cxAbrir()" data-i18n="Abrir">Abrir</button>
       </div>
       <div class="pg-card">
-        <h3>Fechar Caixa</h3>
+        <h3 data-i18n="Fechar Caixa">Fechar Caixa</h3>
         <div class="form-row">
-          <div><label>Dinheiro contado (R$)</label><input id="pcx-contado" type="number" min="0" step="0.01"></div>
+          <div><label data-i18n="Dinheiro contado (R$)">Dinheiro contado (R$)</label><input id="pcx-contado" type="number" min="0" step="0.01"></div>
         </div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cxFechar()">Fechar sessão</button>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cxFechar()" data-i18n="Fechar sessão">Fechar sessão</button>
       </div>
       <div class="pg-card">
-        <h3>Sangria / Suprimento</h3>
+        <h3 data-i18n="Sangria / Suprimento">Sangria / Suprimento</h3>
         <div class="form-row">
-          <div><label>Tipo</label>
+          <div><label data-i18n="Tipo">Tipo</label>
             <select id="pcx-tipo"><option value="SANGRIA">Sangria</option><option value="SUPRIMENTO">Suprimento</option></select></div>
-          <div><label>Valor (R$)</label><input id="pcx-valor" type="number" min="0.01" step="0.01"></div>
-          <div><label>Motivo</label><input id="pcx-motivo"></div>
+          <div><label data-i18n="Valor (R$)">Valor (R$)</label><input id="pcx-valor" type="number" min="0.01" step="0.01"></div>
+          <div><label data-i18n="Motivo">Motivo</label><input id="pcx-motivo"></div>
         </div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cxSangria()">Registrar</button>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cxSangria()" data-i18n="Registrar">Registrar</button>
       </div>
       <div class="pg-card">
-        <h3>Cancelar Cupom</h3>
+        <h3 data-i18n="Cancelar Cupom">Cancelar Cupom</h3>
         <div class="form-row">
-          <div><label>Cupom</label><input id="pcx-cupom" placeholder="CP00000001"></div>
-          <div><label>Motivo</label><input id="pcx-cmotivo"></div>
+          <div><label data-i18n="Cupom">Cupom</label><input id="pcx-cupom" placeholder="CP00000001"></div>
+          <div><label data-i18n="Motivo">Motivo</label><input id="pcx-cmotivo"></div>
         </div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--danger);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cxCancelar()">Cancelar cupom</button>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--danger);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cxCancelar()" data-i18n="Cancelar cupom">Cancelar cupom</button>
       </div>
       <div class="pg-card" style="grid-column:1/-1">
-        <h3>Resumo da Sessão <button style="padding:4px 12px;font-size:.8rem" onclick="cxResumo()">Atualizar</button></h3>
+        <h3>Resumo da Sessão <button style="padding:4px 12px;font-size:.8rem" onclick="cxResumo()" data-i18n="Atualizar">Atualizar</button></h3>
         <div id="pcx-resumo" class="rel-scroll"><i style="color:var(--text2)">Sem dados</i></div>
       </div>
     </div>
@@ -342,13 +343,13 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
   <!-- PAGE: Orcamentos -->
   <div class="pdv-page" id="pg-orc">
     <div class="pg-card">
-      <h3>Salvar carrinho como orçamento</h3>
+      <h3 data-i18n="Salvar carrinho como orçamento">Salvar carrinho como orçamento</h3>
       <div class="form-row">
-        <div><label>Cliente</label><input id="po-cli" placeholder="(opcional)"></div>
-        <div><label>Vendedor</label><input id="po-vend" placeholder="(opcional)"></div>
-        <div><label>Desconto (R$)</label><input id="po-desc" type="number" value="0" min="0" step="0.01"></div>
+        <div><label data-i18n="Cliente">Cliente</label><input id="po-cli" data-i18n-ph="(opcional)" placeholder="(opcional)"></div>
+        <div><label data-i18n="Vendedor">Vendedor</label><input id="po-vend" data-i18n-ph="(opcional)" placeholder="(opcional)"></div>
+        <div><label data-i18n="Desconto (R$)">Desconto (R$)</label><input id="po-desc" type="number" value="0" min="0" step="0.01"></div>
       </div>
-      <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="orcSalvar()">Salvar orçamento</button>
+      <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="orcSalvar()" data-i18n="Salvar orçamento">Salvar orçamento</button>
       <span style="font-size:.8rem;color:var(--text2);margin-left:8px">Usa os itens do carrinho da aba Venda</span>
     </div>
     <div class="pg-card">
@@ -359,7 +360,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
           <option value="FINALIZADO">Finalizados</option>
           <option value="CANCELADO">Cancelados</option>
         </select>
-        <button style="padding:4px 12px;font-size:.8rem" onclick="orcListar()">Atualizar</button>
+        <button style="padding:4px 12px;font-size:.8rem" onclick="orcListar()" data-i18n="Atualizar">Atualizar</button>
       </h3>
       <div class="rel-scroll"><table class="rel-table" id="po-table"></table></div>
     </div>
@@ -368,34 +369,34 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
   <!-- PAGE: Devolucao -->
   <div class="pdv-page" id="pg-dev">
     <div class="pg-card">
-      <h3>Devolução / Troca</h3>
+      <h3 data-i18n="Devolução / Troca">Devolução / Troca</h3>
       <div class="form-row">
-        <div><label>Cupom</label><input id="pd-cupom" placeholder="CP00000001"></div>
-        <div><label>Modo</label>
+        <div><label data-i18n="Cupom">Cupom</label><input id="pd-cupom" placeholder="CP00000001"></div>
+        <div><label data-i18n="Modo">Modo</label>
           <select id="pd-modo"><option value="VALE">Vale-troca</option><option value="DINHEIRO">Dinheiro</option></select></div>
-        <div><label>Motivo</label><input id="pd-motivo"></div>
+        <div><label data-i18n="Motivo">Motivo</label><input id="pd-motivo"></div>
       </div>
       <h3 style="margin-top:8px">Itens devolvidos</h3>
       <div id="pd-itens"></div>
-      <button style="padding:6px 14px;font-size:.85rem" onclick="devAddItem()">+ Item</button>
+      <button style="padding:6px 14px;font-size:.85rem" onclick="devAddItem()" data-i18n="+ Item">+ Item</button>
       <h3 style="margin-top:12px">Consumidor (só se o cupom teve NFC-e)</h3>
       <div class="form-row">
-        <div><label>CPF/CNPJ</label><input id="pd-cdoc"></div>
-        <div><label>Nome</label><input id="pd-cnome"></div>
-        <div><label>Fone</label><input id="pd-cfone"></div>
+        <div><label data-i18n="CPF/CNPJ">CPF/CNPJ</label><input id="pd-cdoc"></div>
+        <div><label data-i18n="Nome">Nome</label><input id="pd-cnome"></div>
+        <div><label data-i18n="Fone">Fone</label><input id="pd-cfone"></div>
       </div>
       <div class="form-row">
-        <div><label>Logradouro</label><input id="pd-clogr"></div>
-        <div><label>Número</label><input id="pd-cnum"></div>
-        <div><label>Compl.</label><input id="pd-ccpl"></div>
-        <div><label>Bairro</label><input id="pd-cbairro"></div>
+        <div><label data-i18n="Logradouro">Logradouro</label><input id="pd-clogr"></div>
+        <div><label data-i18n="Número">Número</label><input id="pd-cnum"></div>
+        <div><label data-i18n="Compl.">Compl.</label><input id="pd-ccpl"></div>
+        <div><label data-i18n="Bairro">Bairro</label><input id="pd-cbairro"></div>
       </div>
       <div class="form-row">
-        <div><label>UF</label><input id="pd-cuf" maxlength="2" style="width:60px"></div>
-        <div><label>Município (nome ou IBGE)</label><input id="pd-cmun"></div>
+        <div><label data-i18n="UF">UF</label><input id="pd-cuf" maxlength="2" style="width:60px"></div>
+        <div><label data-i18n="Município (nome ou IBGE)">Município (nome ou IBGE)</label><input id="pd-cmun"></div>
         <div><label>CEP</label><input id="pd-ccep"></div>
       </div>
-      <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="devEnviar()">Registrar devolução</button>
+      <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="devEnviar()" data-i18n="Registrar devolução">Registrar devolução</button>
       <div id="pd-result" style="margin-top:10px;font-size:.85rem"></div>
     </div>
   </div>
@@ -404,28 +405,28 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
   <div class="pdv-page" id="pg-cons">
     <div class="pg-grid">
       <div class="pg-card">
-        <h3>Consulta de Preço</h3>
-        <div class="form-row"><div><label>Código / barras</label><input id="q-cod" onkeydown="if(event.key==='Enter')consPreco()"></div></div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="consPreco()">Consultar</button>
+        <h3 data-i18n="Consulta de Preço">Consulta de Preço</h3>
+        <div class="form-row"><div><label data-i18n="Código / barras">Código / barras</label><input id="q-cod" onkeydown="if(event.key==='Enter')consPreco()"></div></div>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="consPreco()" data-i18n="Consultar">Consultar</button>
         <div id="q-preco" class="rel-scroll" style="margin-top:10px"></div>
       </div>
       <div class="pg-card">
-        <h3>Saldo de Vale-Troca</h3>
-        <div class="form-row"><div><label>Número do vale</label><input id="q-vale"></div></div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="consVale()">Consultar</button>
+        <h3 data-i18n="Saldo de Vale-Troca">Saldo de Vale-Troca</h3>
+        <div class="form-row"><div><label data-i18n="Número do vale">Número do vale</label><input id="q-vale"></div></div>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="consVale()" data-i18n="Consultar">Consultar</button>
         <div id="q-vale-r" class="rel-scroll" style="margin-top:10px"></div>
       </div>
       <div class="pg-card">
-        <h3>Saldo de Fiado</h3>
-        <div class="form-row"><div><label>Código do cliente</label><input id="q-cli"></div></div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="consFiado()">Consultar</button>
+        <h3 data-i18n="Saldo de Fiado">Saldo de Fiado</h3>
+        <div class="form-row"><div><label data-i18n="Código do cliente">Código do cliente</label><input id="q-cli"></div></div>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="consFiado()" data-i18n="Consultar">Consultar</button>
         <div id="q-fiado-r" class="rel-scroll" style="margin-top:10px"></div>
       </div>
       <div class="pg-card">
-        <h3>Segunda Via / DANFE</h3>
-        <div class="form-row"><div><label>Cupom</label><input id="q-cupom" placeholder="CP00000001"></div></div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="consCupom()">2ª via</button>
-        <button style="padding:8px 16px;background:var(--surface2);color:var(--text);border:none;border-radius:6px;cursor:pointer" onclick="consDanfe()">DANFE NFC-e</button>
+        <h3 data-i18n="Segunda Via / DANFE">Segunda Via / DANFE</h3>
+        <div class="form-row"><div><label data-i18n="Cupom">Cupom</label><input id="q-cupom" placeholder="CP00000001"></div></div>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="consCupom()" data-i18n="2ª via">2ª via</button>
+        <button style="padding:8px 16px;background:var(--surface2);color:var(--text);border:none;border-radius:6px;cursor:pointer" onclick="consDanfe()" data-i18n="DANFE NFC-e">DANFE NFC-e</button>
         <pre id="q-cupom-txt" style="margin-top:10px;font-size:.75rem;white-space:pre-wrap;background:var(--surface2);padding:10px;border-radius:8px;max-height:50vh;overflow-y:auto"></pre>
       </div>
     </div>
@@ -435,50 +436,50 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
   <div class="pdv-page" id="pg-cad">
     <div class="pg-grid">
       <div class="pg-card">
-        <h3>Caixa</h3>
+        <h3 data-i18n="Caixa">Caixa</h3>
         <div class="form-row">
-          <div><label>Código</label><input id="cc-cod"></div>
-          <div><label>Nome</label><input id="cc-nome"></div>
-          <div><label>Conta contábil</label><input id="cc-conta"></div>
-          <div><label>Local</label><input id="cc-local"></div>
-          <div><label>C. custo</label><input id="cc-cc"></div>
+          <div><label data-i18n="Código">Código</label><input id="cc-cod"></div>
+          <div><label data-i18n="Nome">Nome</label><input id="cc-nome"></div>
+          <div><label data-i18n="Conta contábil">Conta contábil</label><input id="cc-conta"></div>
+          <div><label data-i18n="Local">Local</label><input id="cc-local"></div>
+          <div><label data-i18n="C. custo">C. custo</label><input id="cc-cc"></div>
         </div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadCaixa()">Salvar</button>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadCaixa()" data-i18n="Salvar">Salvar</button>
       </div>
       <div class="pg-card">
-        <h3>Código de Barras / PLU Balança</h3>
+        <h3 data-i18n="Código de Barras / PLU Balança">Código de Barras / PLU Balança</h3>
         <div class="form-row">
-          <div><label>Código (barras/PLU)</label><input id="cb-cod"></div>
+          <div><label data-i18n="Código (barras/PLU)">Código (barras/PLU)</label><input id="cb-cod"></div>
           <div><label>Produto</label><input id="cb-prod"></div>
           <div><label>Fator</label><input id="cb-fator" type="number" value="1" step="0.001"></div>
         </div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadBarra()">Salvar</button>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadBarra()" data-i18n="Salvar">Salvar</button>
       </div>
       <div class="pg-card">
-        <h3>Promoção</h3>
+        <h3 data-i18n="Promoção">Promoção</h3>
         <div class="form-row">
-          <div><label>Código</label><input id="cp-cod"></div>
+          <div><label data-i18n="Código">Código</label><input id="cp-cod"></div>
           <div><label>Produto</label><input id="cp-prod"></div>
-          <div><label>Tipo</label>
+          <div><label data-i18n="Tipo">Tipo</label>
             <select id="cp-tipo"><option value="PRECO">Preço promocional</option><option value="LEVE">Leve N pague N-1</option><option value="QTD">Desconto por quantidade</option></select></div>
           <div><label>N (leve/qtd)</label><input id="cp-n" type="number" value="0" min="0"></div>
           <div><label>Valor</label><input id="cp-valor" type="number" value="0" min="0" step="0.01"></div>
           <div><label>Início</label><input id="cp-ini" type="date"></div>
           <div><label>Fim</label><input id="cp-fim" type="date"></div>
         </div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadPromo()">Salvar</button>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadPromo()" data-i18n="Salvar">Salvar</button>
       </div>
       <div class="pg-card">
-        <h3>Vendedor</h3>
+        <h3 data-i18n="Vendedor">Vendedor</h3>
         <div class="form-row">
-          <div><label>Código</label><input id="cv-cod"></div>
-          <div><label>Nome</label><input id="cv-nome"></div>
+          <div><label data-i18n="Código">Código</label><input id="cv-cod"></div>
+          <div><label data-i18n="Nome">Nome</label><input id="cv-nome"></div>
           <div><label>Comissão (%)</label><input id="cv-comis" type="number" value="0" min="0" step="0.1"></div>
         </div>
-        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadVend()">Salvar</button>
+        <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadVend()" data-i18n="Salvar">Salvar</button>
       </div>
       <div class="pg-card">
-        <h3>Periféricos cadastrados</h3>
+        <h3 data-i18n="Periféricos cadastrados">Periféricos cadastrados</h3>
         <p style="font-size:.8rem;color:var(--text2);margin-bottom:8px">Cadastro no ERP — gerenciar/drivers no botão <b>Config</b> (topo). Estado ao vivo via WebSocket.</p>
         <table class="config-table">
           <thead><tr><th>ID</th><th>Tipo</th><th>Driver</th><th>Nome</th><th>Status</th></tr></thead>
@@ -491,24 +492,24 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
   <!-- PAGE: Relatorios -->
   <div class="pdv-page" id="pg-rel">
     <div class="pg-card">
-      <h3>Vendas do Dia</h3>
+      <h3 data-i18n="Vendas do Dia">Vendas do Dia</h3>
       <div class="form-row">
         <div><label>Data</label><input id="rl-data" type="date"></div>
-        <div><label>Caixa</label><input id="rl-caixa" placeholder="(todos)"></div>
+        <div><label data-i18n="Caixa">Caixa</label><input id="rl-caixa" placeholder="(todos)"></div>
       </div>
       <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="relVendas()">Gerar</button>
     </div>
     <div class="pg-card">
-      <h3>Transações TEF</h3>
+      <h3 data-i18n="Transações TEF">Transações TEF</h3>
       <div class="form-row"><div><label>Data</label><input id="rl-tef-data" type="date"></div></div>
       <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="relTef()">Gerar</button>
     </div>
     <div class="pg-card">
-      <h3>Gerencial / Comissão</h3>
+      <h3 data-i18n="Gerencial / Comissão">Gerencial / Comissão</h3>
       <button style="padding:8px 16px" onclick="abrirRelatorios()">Abrir relatórios gerenciais (CSV)</button>
     </div>
     <div class="pg-card">
-      <h3>Resultado</h3>
+      <h3 data-i18n="Resultado">Resultado</h3>
       <div class="rel-scroll"><table class="rel-table" id="rl-table"></table></div>
     </div>
   </div>
@@ -517,7 +518,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
   <div class="pdv-page" id="pg-tef">
     <div class="pg-grid">
       <div class="pg-card">
-        <h3>Configuração TEF</h3>
+        <h3 data-i18n="Configuração TEF">Configuração TEF</h3>
         <div class="form-row">
           <div><label>Provedor</label><input id="tf-prov" placeholder="CIELO, REDE, STONE..."></div>
           <div><label>URL</label><input id="tf-url"></div>
@@ -531,7 +532,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
           <div><label>Bandeira padrão</label><input id="tf-band"></div>
         </div>
         <hr style="border-color:var(--bd);margin:12px 0">
-        <h3>PIX (QR Code / BR Code)</h3>
+        <h3 data-i18n="PIX (QR Code / BR Code)">PIX (QR Code / BR Code)</h3>
         <div class="form-row">
           <div><label>Chave PIX</label><input id="tf-pixchave" placeholder="CNPJ, e-mail, telefone ou EVP"></div>
         </div>
@@ -542,7 +543,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
         <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="tefConfig()">Salvar configuração</button>
       </div>
       <div class="pg-card">
-        <h3>Operações</h3>
+        <h3 data-i18n="Operações">Operações</h3>
         <p style="font-size:.85rem;color:var(--text2)">Desfaz a última transação TEF pendente (queda de energia/comunicação).</p>
         <button class="btn-primary" style="padding:8px 16px;background:var(--danger);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="tefDesfazer()">Desfazer TEF pendente</button>
         <hr style="border-color:var(--bd);margin:12px 0">
@@ -557,7 +558,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 <!-- MODAL: Caixa -->
 <div class="modal-overlay" id="modal-caixa">
   <div class="modal" style="width:520px">
-    <h2>Caixa</h2>
+    <h2 data-i18n="Caixa">Caixa</h2>
     <div id="caixa-resumo" style="background:var(--surface2);border-radius:var(--radius);padding:12px;margin-bottom:12px;font-size:.85rem;display:none">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <div><span style="color:var(--text2)">Cupons:</span> <b id="cr-cupons">0</b></div>
@@ -569,8 +570,8 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
       </div>
     </div>
     <div class="fields">
-      <div><label>Abrir Caixa</label><input id="mc-caixa-abrir" placeholder="Código do caixa"></div>
-      <div><label>Operador</label><input id="mc-operador" placeholder="Nome do operador"></div>
+      <div><label data-i18n="Abrir Caixa">Abrir Caixa</label><input id="mc-caixa-abrir" placeholder="Código do caixa"></div>
+      <div><label data-i18n="Operador">Operador</label><input id="mc-operador" placeholder="Nome do operador"></div>
       <div><label>Fundo de troco (R$)</label><input id="mc-fundo" type="number" value="100" min="0" step="10"></div>
       <hr style="border-color:var(--bd);margin:8px 0">
       <div><label>Fechar Caixa — Dinheiro Contado (R$)</label><input id="mc-contado" type="number" value="0" min="0" step="0.01" placeholder="Valor contado na gaveta"></div>
@@ -587,9 +588,9 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 <!-- MODAL: Fiado cliente -->
 <div class="modal-overlay" id="modal-fiado">
   <div class="modal">
-    <h2>Fiado — Verificar Limite</h2>
+    <h2 data-i18n="Fiado — Verificar Limite">Fiado — Verificar Limite</h2>
     <div class="fields">
-      <div><label>Código do Cliente</label><input id="mf-cliente" placeholder="Código"></div>
+      <div><label data-i18n="Código do Cliente">Código do Cliente</label><input id="mf-cliente" data-i18n-ph="Código" placeholder="Código"></div>
       <div id="mf-saldo-info" style="padding:12px;background:var(--surface2);border-radius:var(--radius);font-size:.9rem"></div>
     </div>
     <div class="btn-row">
@@ -602,11 +603,11 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 <!-- MODAL: Configuração -->
 <div id="config-panel">
   <div class="config-header">
-    <h2>Configuração de Periféricos</h2>
+    <h2 data-i18n="Configuração de Periféricos">Configuração de Periféricos</h2>
     <button onclick="closeConfig()" style="padding:10px 20px;background:var(--accent);color:#fff">Fechar</button>
   </div>
   <div class="config-section">
-    <h3>Dispositivos Conectados</h3>
+    <h3 data-i18n="Dispositivos Conectados">Dispositivos Conectados</h3>
     <button onclick="discoverDevices()" style="padding:8px 16px;background:var(--surface2);color:var(--text);margin-bottom:12px">Descobrir Dispositivos</button>
     <table class="config-table">
       <thead><tr><th>ID</th><th>Tipo</th><th>Driver</th><th>Nome</th><th>Status</th><th>Ações</th></tr></thead>
@@ -614,9 +615,9 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
     </table>
   </div>
   <div class="config-section">
-    <h3>Adicionar Periférico</h3>
+    <h3 data-i18n="Adicionar Periférico">Adicionar Periférico</h3>
     <div class="perif-form">
-      <div><label>Tipo</label>
+      <div><label data-i18n="Tipo">Tipo</label>
         <select id="cf-tipo">
           <option value="IMPRESSORA">Impressora</option>
           <option value="TEF">Terminal de Cartão</option>
@@ -628,9 +629,9 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
       <div><label>Driver</label>
         <select id="cf-driver"></select>
       </div>
-      <div><label>Nome</label><input id="cf-nome" placeholder="Ex: Impressora Caixa 1"></div>
+      <div><label data-i18n="Nome">Nome</label><input id="cf-nome" placeholder="Ex: Impressora Caixa 1"></div>
       <div><label>Config JSON</label><textarea id="cf-config" rows="4" style="width:100%;background:var(--surface2);border:1px solid var(--bd);color:var(--text);border-radius:var(--radius);padding:10px;font-family:monospace;font-size:.85rem"></textarea></div>
-      <button onclick="registerPeriferico()">Registrar</button>
+      <button onclick="registerPeriferico()" data-i18n="Registrar">Registrar</button>
     </div>
   </div>
 </div>
@@ -638,16 +639,16 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 <!-- MODAL: Sangria / Suprimento -->
 <div class="modal-overlay" id="modal-sangria">
   <div class="modal">
-    <h2>Sangria / Suprimento</h2>
+    <h2 data-i18n="Sangria / Suprimento">Sangria / Suprimento</h2>
     <div class="fields">
-      <div><label>Tipo</label>
+      <div><label data-i18n="Tipo">Tipo</label>
         <select id="ms-tipo">
           <option value="SANGRIA">Sangria (caixa → cofre)</option>
           <option value="SUPRIMENTO">Suprimento (cofre → caixa)</option>
         </select>
       </div>
-      <div><label>Valor (R$)</label><input id="ms-valor" type="number" min="0.01" step="0.01" placeholder="0,00"></div>
-      <div><label>Motivo</label><input id="ms-motivo" placeholder="Ex: Reforço de troco"></div>
+      <div><label data-i18n="Valor (R$)">Valor (R$)</label><input id="ms-valor" type="number" min="0.01" step="0.01" placeholder="0,00"></div>
+      <div><label data-i18n="Motivo">Motivo</label><input id="ms-motivo" placeholder="Ex: Reforço de troco"></div>
     </div>
     <div class="btn-row">
       <button class="btn-secondary" onclick="closeModal('modal-sangria')">Cancelar</button>
@@ -659,7 +660,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 <!-- MODAL: Relatórios -->
 <div class="modal-overlay" id="modal-relatorios">
   <div class="modal" style="width:460px">
-    <h2>Relatórios</h2>
+    <h2 data-i18n="Relatórios">Relatórios</h2>
     <div class="fields">
       <div><label>De (AAAA-MM-DD)</label><input id="mr-data-ini" type="date"></div>
       <div><label>Até (AAAA-MM-DD)</label><input id="mr-data-fim" type="date"></div>
@@ -686,7 +687,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
 <!-- MODAL: Cupom cancelado / sucessso -->
 <div class="modal-overlay" id="modal-result">
   <div class="modal">
-    <h2 id="mr-title">Resultado</h2>
+    <h2 id="mr-title" data-i18n="Resultado">Resultado</h2>
     <div id="mr-body" style="margin-bottom:16px;font-size:.9rem;line-height:1.6"></div>
     <div id="mr-receipt" class="receipt-preview" style="display:none"></div>
     <div class="btn-row">
@@ -710,7 +711,7 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
           <option value="FIADO">Fiado</option>
           <option value="VALE">Vale</option>
         </select></div>
-      <div><label>Valor (R$)</label><input id="of-valor" type="number" min="0" step="0.01"></div>
+      <div><label data-i18n="Valor (R$)">Valor (R$)</label><input id="of-valor" type="number" min="0" step="0.01"></div>
       <div><label>Parcelas</label><input id="of-parc" type="number" min="1" value="1"></div>
       <div><label>Documento (vale/fiado)</label><input id="of-doc"></div>
       <div><label>CPF na nota</label><input id="of-cpf"></div>
@@ -3030,6 +3031,33 @@ var qrcode = function() {
 </script>
 
 <script>
+
+// ---------- i18n (pt/en/es) ----------
+// Idioma: seletor no topo e no login; persiste em localStorage e cai no
+// idioma do navegador na primeira visita. t() devolve a traducao ou o
+// proprio texto (fallback pt — cobertura incremental nunca quebra a tela).
+const I18N = {"Empresa": ["Company", "Empresa"], "Usuário": ["User", "Usuario"], "Senha": ["Password", "Contraseña"], "Entrar": ["Sign in", "Entrar"], "Config": ["Settings", "Config"], "Relatórios": ["Reports", "Informes"], "Sair": ["Log out", "Salir"], "Credenciais inválidas": ["Invalid credentials", "Credenciales inválidas"], "Emp: ": ["Co: ", "Emp: "], "Op: ": ["Op: ", "Op: "], "Caixa: ": ["Register: ", "Caja: "], "Sessão: ": ["Session: ", "Sesión: "], "Venda": ["Sale", "Venta"], "Caixa": ["Register", "Caja"], "Orçamentos": ["Quotes", "Presupuestos"], "Devolução": ["Return", "Devolución"], "Consultas": ["Queries", "Consultas"], "Cadastros": ["Registers", "Registros"], "TEF / NFC-e": ["TEF / NFC-e", "TEF / NFC-e"], "Código de barras ou nome do produto...": ["Barcode or product name...", "Código de barras o nombre del producto..."], "Adicionar": ["Add", "Agregar"], "Carrinho": ["Cart", "Carrito"], "Subtotal": ["Subtotal", "Subtotal"], "Desconto": ["Discount", "Descuento"], "Forma de Pagamento": ["Payment Method", "Forma de Pago"], "DINHEIRO": ["CASH", "EFECTIVO"], "DÉBITO": ["DEBIT", "DÉBITO"], "CRÉDITO": ["CREDIT", "CRÉDITO"], "FIADO": ["ON CREDIT", "FIADO"], "VALE": ["VOUCHER", "VALE"], "Regime da venda": ["Sale regime", "Régimen de la venta"], "Fiscal (com documento)": ["Fiscal (with document)", "Fiscal (con documento)"], "Apenas comprovante": ["Receipt only", "Solo comprobante"], "Valor recebido (R$)": ["Amount received (R$)", "Valor recibido (R$)"], "Troco: ": ["Change: ", "Cambio: "], "Código do Cliente": ["Customer Code", "Código del Cliente"], "Apenas para fiado": ["Only for credit sale", "Solo para fiado"], "Número de parcelas": ["Number of installments", "Número de parcelas"], "Número do Vale": ["Voucher number", "Número del Vale"], "Documento do vale": ["Voucher document", "Documento del vale"], "QR Code PIX (BR Code / copia-e-cola)": ["PIX QR Code (BR Code / copy-and-paste)", "QR Code PIX (BR Code / copia y pega)"], "Gerar QR Code PIX": ["Generate PIX QR Code", "Generar QR Code PIX"], "Moeda crypto": ["Crypto currency", "Moneda cripto"], "Gerar QR Code": ["Generate QR Code", "Generar QR Code"], "FINALIZAR VENDA": ["FINISH SALE", "FINALIZAR VENTA"], "CANCELAR CUPOM": ["VOID RECEIPT", "ANULAR CUPÓN"], "SANGRIA": ["CASH PICKUP", "RETIRO"], "Outras Ações": ["More Actions", "Otras Acciones"], "Abrir Caixa": ["Open Register", "Abrir Caja"], "Fechar Caixa": ["Close Register", "Cerrar Caja"], "Sangria / Suprimento": ["Cash pickup / Supply", "Retiro / Refuerzo"], "Cancelar Cupom": ["Void Receipt", "Anular Cupón"], "Resumo da Sessão": ["Session Summary", "Resumen de la Sesión"], "Atualizar": ["Refresh", "Actualizar"], "Operador": ["Operator", "Operador"], "Fundo de troco": ["Change fund", "Fondo de cambio"], "Abrir": ["Open", "Abrir"], "Dinheiro contado (R$)": ["Counted cash (R$)", "Efectivo contado (R$)"], "Fechar sessão": ["Close session", "Cerrar sesión"], "Tipo": ["Type", "Tipo"], "Valor (R$)": ["Amount (R$)", "Valor (R$)"], "Motivo": ["Reason", "Motivo"], "Registrar": ["Register", "Registrar"], "Cupom": ["Receipt", "Cupón"], "Cancelar cupom": ["Void receipt", "Anular cupón"], "Código": ["Code", "Código"], "(usuário logado)": ["(logged user)", "(usuario logueado)"], "Salvar carrinho como orçamento": ["Save cart as quote", "Guardar carrito como presupuesto"], "Salvar orçamento": ["Save quote", "Guardar presupuesto"], "Cliente": ["Customer", "Cliente"], "Vendedor": ["Salesperson", "Vendedor"], "Desconto (R$)": ["Discount (R$)", "Descuento (R$)"], "(opcional)": ["(optional)", "(opcional)"], "Devolução / Troca": ["Return / Exchange", "Devolución / Cambio"], "Modo": ["Mode", "Modo"], "+ Item": ["+ Item", "+ Ítem"], "CPF/CNPJ": ["ID/Tax number", "CPF/CNPJ"], "Nome": ["Name", "Nombre"], "Fone": ["Phone", "Teléfono"], "Logradouro": ["Street", "Dirección"], "Número": ["Number", "Número"], "Compl.": ["Apt.", "Compl."], "Bairro": ["District", "Barrio"], "UF": ["State", "UF"], "Município (nome ou IBGE)": ["City (name or IBGE)", "Municipio (nombre o IBGE)"], "Registrar devolução": ["Register return", "Registrar devolución"], "Consulta de Preço": ["Price Query", "Consulta de Precio"], "Saldo de Vale-Troca": ["Exchange Voucher Balance", "Saldo de Vale-Cambio"], "Saldo de Fiado": ["Credit Balance", "Saldo de Fiado"], "Segunda Via / DANFE": ["Duplicate / DANFE", "Segunda Vía / DANFE"], "Código / barras": ["Code / barcode", "Código / barras"], "Consultar": ["Query", "Consultar"], "Número do vale": ["Voucher number", "Número del vale"], "Código do cliente": ["Customer code", "Código del cliente"], "2ª via": ["Duplicate", "2ª vía"], "DANFE NFC-e": ["DANFE NFC-e", "DANFE NFC-e"], "Código de Barras / PLU Balança": ["Barcode / Scale PLU", "Código de Barras / PLU Balanza"], "Promoção": ["Promotion", "Promoción"], "Periféricos cadastrados": ["Registered peripherals", "Periféricos registrados"], "Conta contábil": ["GL account", "Cuenta contable"], "Local": ["Location", "Ubicación"], "C. custo": ["Cost ctr.", "C. costo"], "Salvar": ["Save", "Guardar"], "Código (barras/PLU)": ["Code (barcode/PLU)", "Código (barras/PLU)"], "Vendas do Dia": ["Today's Sales", "Ventas del Día"], "Transações TEF": ["TEF Transactions", "Transacciones TEF"], "Gerencial / Comissão": ["Management / Commission", "Gerencial / Comisión"], "Resultado": ["Result", "Resultado"], "Configuração TEF": ["TEF Settings", "Configuración TEF"], "PIX (QR Code / BR Code)": ["PIX (QR Code / BR Code)", "PIX (QR Code / BR Code)"], "Operações": ["Operations", "Operaciones"], "Fiado — Verificar Limite": ["Credit — Check Limit", "Fiado — Verificar Límite"], "Configuração de Periféricos": ["Peripheral Settings", "Configuración de Periféricos"], "Dispositivos Conectados": ["Connected Devices", "Dispositivos Conectados"], "Adicionar Periférico": ["Add Peripheral", "Agregar Periférico"], "Finalizar Orçamento": ["Finish Quote", "Finalizar Presupuesto"], "Caixa Fechado": ["Register Closed", "Caja Cerrada"], "Adicione pelo menos um item": ["Add at least one item", "Agregue al menos un ítem"], "Buscando dispositivos...": ["Searching devices...", "Buscando dispositivos..."], "Caixa aberto": ["Register open", "Caja abierta"], "Caixa fechado": ["Register closed", "Caja cerrada"], "Carrinho vazio!": ["Empty cart!", "¡Carrito vacío!"], "Carrinho vazio — adicione itens na aba Venda": ["Empty cart — add items in the Sale tab", "Carrito vacío — agregue ítems en la pestaña Venta"], "Cupom cancelado": ["Receipt voided", "Cupón anulado"], "Cupom enviado para impressão": ["Receipt sent to printer", "Cupón enviado a imprimir"], "Cupom impresso!": ["Receipt printed!", "¡Cupón impreso!"], "Devolução registrada": ["Return registered", "Devolución registrada"], "Erro ao buscar segundo via": ["Error fetching duplicate", "Error al buscar la segunda vía"], "Erro ao gerar relatório": ["Error generating report", "Error al generar el informe"], "Falha ao imprimir": ["Print failed", "Error al imprimir"], "Gere o QR Code da moeda antes de finalizar": ["Generate the currency QR Code before finishing", "Genere el QR Code de la moneda antes de finalizar"], "Informe o caixa": ["Enter the register", "Informe la caja"], "Informe o cupom": ["Enter the receipt", "Informe el cupón"], "Informe o período": ["Enter the period", "Informe el período"], "Informe um nome": ["Enter a name", "Informe un nombre"], "Informe um valor": ["Enter an amount", "Informe un valor"], "Informe um valor válido": ["Enter a valid amount", "Informe un valor válido"], "JSON de configuração inválido": ["Invalid configuration JSON", "JSON de configuración inválido"], "Nenhuma impressora configurada": ["No printer configured", "Ninguna impresora configurada"], "Nenhuma sessão aberta": ["No open session", "Ninguna sesión abierta"], "Nenhuma sessão de caixa aberta!": ["No open register session!", "¡Ninguna sesión de caja abierta!"], "Nenhuma sessão de caixa aberta": ["No open register session", "Ninguna sesión de caja abierta"], "Nenhum cupom para cancelar": ["No receipt to void", "Ningún cupón para anular"], "Orçamento cancelado": ["Quote canceled", "Presupuesto cancelado"], "Processando venda...": ["Processing sale...", "Procesando venta..."], "Serviço de periféricos não conectado": ["Peripheral service not connected", "Servicio de periféricos no conectado"], "WebSocket desconectado": ["WebSocket disconnected", "WebSocket desconectado"], "Teste de periférico ": ["Peripheral test ", "Prueba de periférico "], "Periférico registrado! ID: ": ["Peripheral registered! ID: ", "¡Periférico registrado! ID: "], "Periférico removido": ["Peripheral removed", "Periférico eliminado"], "Produto não encontrado: ": ["Product not found: ", "Producto no encontrado: "], "Erro de comunicação: ": ["Communication error: ", "Error de comunicación: "], "Falha ao conectar: ID ": ["Failed to connect: ID ", "Error al conectar: ID "], "Dispositivos descobertos: ": ["Devices found: ", "Dispositivos encontrados: "], "Download: ": ["Download: ", "Descarga: "], "Periférico conectado: ID ": ["Peripheral connected: ID ", "Periférico conectado: ID "], "Periférico desconectado: ID ": ["Peripheral disconnected: ID ", "Periférico desconectado: ID "], "Orçamento salvo: ": ["Quote saved: ", "Presupuesto guardado: "], "Orçamento finalizado — cupom ": ["Quote finished — receipt ", "Presupuesto finalizado — cupón "], "Caixa aberto — sessão ": ["Register open — session ", "Caja abierta — sesión "], "Caixa fechado — diferença R$ ": ["Register closed — difference R$ ", "Caja cerrada — diferencia R$ "], "Limite de fiado excedido! Disponível: R$ ": ["Credit limit exceeded! Available: R$ ", "¡Límite de fiado excedido! Disponible: R$ "], "Ex: 01": ["Ex: 01", "Ej: 01"]};
+let LANG = (localStorage.getItem('pdv-lang') || (navigator.language||'pt').slice(0,2));
+if (!['pt','en','es'].includes(LANG)) LANG = 'pt';
+function t(k) {
+  if (LANG === 'pt' || !k) return k;
+  const e = I18N[k];
+  if (e && e[LANG]) return e[LANG];
+  for (const f in I18N) {
+    if (f.length >= 8 && k.startsWith(f) && I18N[f][LANG]) return I18N[f][LANG] + k.slice(f.length);
+  }
+  return k;
+}
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+  document.querySelectorAll('#lang-sel, #lang-sel-login').forEach(s => { if (s.value !== LANG) s.value = LANG; });
+}
+function setLang(l) {
+  LANG = ['pt','en','es'].includes(l) ? l : 'pt';
+  localStorage.setItem('pdv-lang', LANG);
+  applyLang();
+}
 // ============================================================
 // STATE
 // ============================================================
@@ -3085,7 +3113,7 @@ async function doLogin() {
       document.getElementById('t-operador').textContent = 'Op: ' + user;
       initPDV();
     } else {
-      msg.textContent = d.erro || 'Credenciais inválidas'; msg.className='msg err';
+      msg.textContent = t(d.erro || 'Credenciais inválidas'); msg.className='msg err';
     }
   } catch(e) { msg.textContent='Sem comunicação com o servidor'; msg.className='msg err'; }
 }
@@ -3804,7 +3832,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('show'); 
 function toast(msg, type) {
   const t = document.createElement('div');
   t.className = 'toast ' + (type || 'info');
-  t.textContent = msg;
+  t.textContent = t(msg);
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 3000);
 }
@@ -4187,6 +4215,8 @@ async function nfceTransmitir() {
   document.getElementById('t-operador').textContent = 'Op: ' + S.usuario;
   initPDV();
 })();
+
+applyLang();
 </script>
 </body>
 </html>
