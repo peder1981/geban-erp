@@ -1,4 +1,4 @@
-# GEBAN — Gestão Empresarial Brasileira Automação Nuvem
+# GEBAN — Gestão Empresarial Brasileira e Automação em Nuvem
 
 **GEBAN** (sigla oficial: **G**estão **E**mpresarial **B**rasileira **A**utomação **N**uvem) — ERP de gestão empresarial completo, com fiscal, financeiro, contábil, estoque e loja, para várias empresas em uma única instalação.
 

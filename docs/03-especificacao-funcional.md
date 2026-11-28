@@ -1,4 +1,4 @@
-# 03 — Especificação Funcional — ERP GEBAN (Gestão Empresarial Brasileira Automação Nuvem)
+# 03 — Especificação Funcional — ERP GEBAN (Gestão Empresarial Brasileira e Automação em Nuvem)
 
 > **Data:** 23/09/2026 · **Idioma:** PT-BR · **Autor:** Peder Munksgaard
 > **Base real:** `src/*.prw` (84 fontes) + `documentacao interna` + `documentacao interna`

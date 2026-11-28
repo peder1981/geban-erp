@@ -1,4 +1,4 @@
-# Roteiro de apresentação — ambiente demo GEBAN (Gestão Empresarial Brasileira Automação Nuvem)
+# Roteiro de apresentação — ambiente demo GEBAN (Gestão Empresarial Brasileira e Automação em Nuvem)
 
 Massa real semeada por `tests/local/seed_full.prw` na empresa **99**
 ("Empresa Demo Completa", schema `emp_99` do `geban_test`). Todos os

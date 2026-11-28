@@ -7,7 +7,7 @@
 > Linguagem simples, sem jargão escondido. Toda palavra difícil vem com explicação na hora.
 > Público: você que vende banana (ou qualquer produto) e precisa emitir nota, pagar imposto e fechar o mês sem dor de cabeça.
 
-**O que é o GEBAN?** **GEBAN** é a sigla de **Gestão Empresarial Brasileira Automação Nuvem** — a nomenclatura oficial e formal do produto: um programinha de gestão ("ERP", que é só um nome chique para "sistema que junta vendas + estoque + imposto + contas"). Ele roda no seu computador usando dois programas: **AdvPP** (o motor que entende a linguagem) e **advplc** (o comando que você digita para rodar, conferir e abrir o sistema).
+**O que é o GEBAN?** **GEBAN** é a sigla de **Gestão Empresarial Brasileira e Automação em Nuvem** — a nomenclatura oficial e formal do produto: um programinha de gestão ("ERP", que é só um nome chique para "sistema que junta vendas + estoque + imposto + contas"). Ele roda no seu computador usando dois programas: **AdvPP** (o motor que entende a linguagem) e **advplc** (o comando que você digita para rodar, conferir e abrir o sistema).
 
 **Atualização:** o sistema agora suporta **múltiplas empresas** (você pode ter a banquinha da esquina E o mercadão no mesmo banco, isolados) e uma **interface web com dashboard** (além do menu terminal clássico).
 

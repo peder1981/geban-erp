@@ -1,4 +1,4 @@
-# GEBAN — Gestão Empresarial Brasileira Automação Nuvem — Pacote Windows all-in-one
+# GEBAN — Gestão Empresarial Brasileira e Automação em Nuvem — Pacote Windows all-in-one
 
 Instalador único para Windows 10/11 que leva **tudo** para a máquina
 do estabelecimento: runtime AdvPP, interface web, API REST, PostgreSQL

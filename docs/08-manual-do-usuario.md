@@ -1,6 +1,6 @@
-# GEBAN — Gestão Empresarial Brasileira Automação Nuvem — Manual do Usuário
+# GEBAN — Gestão Empresarial Brasileira e Automação em Nuvem — Manual do Usuário
 
-> Passo a passo de todas as telas do GEBAN (**Gestão Empresarial Brasileira Automação Nuvem**, nomenclatura oficial): instalação nova, rotina do dia a dia e referência de cada formulário de cada módulo.
+> Passo a passo de todas as telas do GEBAN (**Gestão Empresarial Brasileira e Automação em Nuvem**, nomenclatura oficial): instalação nova, rotina do dia a dia e referência de cada formulário de cada módulo.
 
 ## Como ler este manual
 

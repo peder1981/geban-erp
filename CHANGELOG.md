@@ -19,7 +19,7 @@ Mudanças desde a última tag (`v0.9`) estão em **Não lançado**, agrupadas po
 - **Seed `emp_99` ampliado** (`seed_full.prw`, idempotente): promoção `PROMO-DEM` (DEM-P30 a R$ 9,90), fiado `ABERTA` em `DEM-C005`/`DEM-C010`, vale-troca com saldo, consumidor (`SF_CONS`) nas devoluções de cupom com NFC-e e conferência da EFD incluindo as NFC-e/NF-e emitidas pelo caixa (docs `CP*`).
 
 ### Documentação
-- **Nomenclatura oficial:** `GEBAN` passa a ser a sigla de **Gestão Empresarial Brasileira Automação Nuvem** — nome formal do ERP em todos os documentos (README, manuais, guias, deploy, pacote Windows).
+- **Nomenclatura oficial:** `GEBAN` passa a ser a sigla de **Gestão Empresarial Brasileira e Automação em Nuvem** — nome formal do ERP em todos os documentos (README, manuais, guias, deploy, pacote Windows).
 - **Manual do usuário** (`docs/08-manual-do-usuario.md` e PDF): passo a passo de todas as telas, com capturas reais anotadas (moldura numerada e balão no menu, campo ou botão a usar), a rotina executada numa empresa de demonstração e a referência dos 153 formulários dos 9 módulos.
 
 ### Interface (AdvPP 4.8.5, X-Polio)

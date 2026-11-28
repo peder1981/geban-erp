@@ -1,4 +1,4 @@
-; GEBAN ERP — Gestão Empresarial Brasileira Automação Nuvem — instalador Windows all-in-one (NSIS)
+; GEBAN ERP — Gestão Empresarial Brasileira e Automação em Nuvem — instalador Windows all-in-one (NSIS)
 ; Instala por usuário em %LOCALAPPDATA%\GEBAN (não exige administrador).
 ; O geban-launcher.exe sobe o PostgreSQL embarcado, a interface web
 ; (advplc serve :8081), a API (:8090) e o agendador, e abre o navegador.
