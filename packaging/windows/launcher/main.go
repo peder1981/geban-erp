@@ -3,10 +3,12 @@
 // Sobe, nesta ordem, sem exigir terminal nem administrador:
 //  1. PostgreSQL embarcado (pg/bin do instalador): initdb na primeira
 //     execução, pg_ctl start nas demais;
-//  2. `advplc.exe serve src/GEBTUI.prw` (interface web local :8081);
-//  3. `advplc.exe run src/GEBWEB.prw` (API REST :8090);
-//  4. tarefa agendada "GEBAN Scheduler" (GEBSCHJOB a cada minuto);
-//  5. navegador em http://127.0.0.1:8081.
+//  2. `advplc.exe serve src/GEBTUI.prw` (interface web local :8082);
+//  3. `advplc.exe run src/GEBWEB.prw` (API REST + PDV :8090);
+//  4. `geban-periferico.exe` (agente PDV :9100), se presente no pacote;
+//  5. `geban-proxy.exe` (porta única :8081 — ERP + /pdv + /api/* + /pdv/ws);
+//  6. tarefa agendada "GEBAN Scheduler" (GEBSCHJOB a cada minuto);
+//  7. navegador em http://127.0.0.1:8081.
 //
 // Dados e configuração ficam em <instalacao>\data e geban.env —
 // instalação por-usuário (%LocalAppData%\GEBAN), sem serviço Windows.
@@ -283,15 +285,33 @@ func childEnv(cfg *config) []string {
 
 func startChildren(cfg *config) error {
 	advplc := filepath.Join(cfg.Dir, "advplc.exe")
-	for _, p := range []struct{ name, entry string }{
-		{"geban-ui", "src\\GEBTUI.prw"},
-		{"geban-api", "src\\GEBWEB.prw"},
-	} {
-		args := []string{"serve", p.entry, "--port", "8081"}
-		if p.name == "geban-api" {
-			args = []string{"run", p.entry}
-		}
-		cmd := exec.Command(advplc, args...)
+	// Ordem importa: o proxy (:8081) é a porta de entrada e só sobe depois
+	// dos backends. O agente de periféricos é opcional — sem ele o PDV
+	// abre normalmente, só sem impressão/leitor/balança.
+	type proc struct {
+		name string
+		path string
+		args []string
+	}
+	procs := []proc{
+		{"geban-ui", advplc, []string{"serve", `src\GEBTUI.prw`, "--port", "8082"}},
+		{"geban-api", advplc, []string{"run", `src\GEBWEB.prw`}},
+	}
+	perifExe := filepath.Join(cfg.Dir, "geban-periferico.exe")
+	if _, err := os.Stat(perifExe); err == nil {
+		procs = append(procs, proc{"geban-periferico", perifExe,
+			[]string{"--config", `periferico\config\perifericos.json`, "--port", "9100"}})
+	} else {
+		logf("geban-periferico.exe ausente — PDV sem periféricos locais")
+	}
+	procs = append(procs, proc{"geban-proxy", filepath.Join(cfg.Dir, "geban-proxy.exe"),
+		[]string{"-listen", ":8081",
+			"-erp", "http://127.0.0.1:8082",
+			"-web", "http://127.0.0.1:8090",
+			"-perif", "http://127.0.0.1:9100"}})
+
+	for _, p := range procs {
+		cmd := exec.Command(p.path, p.args...)
 		cmd.Dir = cfg.Dir
 		cmd.Env = childEnv(cfg)
 		cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWindow}

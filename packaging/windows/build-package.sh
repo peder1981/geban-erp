@@ -28,12 +28,14 @@ cp -a "$GEBAN_SRC/src" "$PAYLOAD/src"
 cp -a "$GEBAN_SRC/public" "$PAYLOAD/public"
 mkdir -p "$PAYLOAD/periferico"
 cp "$GEBAN_SRC/periferico/periferico_service.py" "$GEBAN_SRC/periferico/requirements.txt" "$PAYLOAD/periferico/" 2>/dev/null || true
+mkdir -p "$PAYLOAD/periferico/config"
+cp "$GEBAN_SRC/periferico/config/perifericos.json" "$PAYLOAD/periferico/config/" 2>/dev/null || true
 
 log "2/6 advplc.exe (Windows)"
 if [ -n "${ADVPLC_WIN:-}" ]; then
     cp "$ADVPLC_WIN" "$PAYLOAD/advplc.exe"
 else
-    # O GEBAN exige AdvPP >= 4.8.4 (Nil como "", passagem por referencia @var).
+    # O GEBAN exige AdvPP >= 4.11.0 (FWOPENTAB p/ PDV interno + open-tab same-origin).
     ADVPP_VER=$(cd "$ADVPP_SRC" && git describe --tags --abbrev=0 --match 'v[0-9]*')
     log "    AdvPP $ADVPP_VER"
     (cd "$ADVPP_SRC" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 \
@@ -41,9 +43,11 @@ else
         -o "$PAYLOAD/advplc.exe" ./cmd/advplc)
 fi
 
-log "3/6 geban-launcher.exe (Windows)"
+log "3/6 geban-launcher.exe + geban-proxy.exe (Windows)"
 (cd "$HERE/launcher" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 \
     go build -trimpath -ldflags "-s -w" -o "$PAYLOAD/geban-launcher.exe" .)
+(cd "$GEBAN_SRC/scripts/geban-proxy" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 \
+    go build -trimpath -ldflags "-s -w" -o "$PAYLOAD/geban-proxy.exe" .)
 
 log "4/6 PostgreSQL embarcado"
 if [ ! -f "$PG_ZIP" ]; then
@@ -61,7 +65,7 @@ cp -a "$WORK/pg-extract/pgsql/." "$PAYLOAD/pg/"
 cp "$HERE/redist/vc/"*.dll "$PAYLOAD/pg/bin/"
 
 log "5/6 verificações do payload"
-for f in advplc.exe geban-launcher.exe src/GEBTUI.prw src/GEBWEB.prw src/GEBSCHJOB.prw \
+for f in advplc.exe geban-launcher.exe geban-proxy.exe src/GEBTUI.prw src/GEBWEB.prw src/GEBSCHJOB.prw \
          public/pdv.html pg/bin/initdb.exe pg/bin/pg_ctl.exe pg/bin/psql.exe \
          pg/bin/vcruntime140.dll pg/bin/msvcp140.dll pg/bin/vcruntime140_1.dll; do
     [ -f "$PAYLOAD/$f" ] || { echo "FALTA: $f"; exit 1; }

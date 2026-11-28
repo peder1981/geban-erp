@@ -61,4 +61,3 @@ func main() {
 	log.Printf("geban-proxy escutando em %s (erp=%s web=%s perif=%s)", *listen, *erp, *web, *perif)
 	log.Fatal(http.ListenAndServe(*listen, mux))
 }
-
