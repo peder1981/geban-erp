@@ -64,71 +64,77 @@ Static s_oTUIMenu := Nil
 /*/
 User Function GEBTUI()
     Local oApp := PoApp():New("GEBAN")
-    Local oPg  := Nil
 
-    ConOut("GEBAN - Sistema de Gestao Empresarial")
+    ConOut("GEBAN - Gestao Empresarial Brasileira e Automacao em Nuvem")
     If !GEBDBConecta() .Or. !GEBDBProvisionaCatalogo()
         MsgStop("Banco ou catalogo indisponivel.", "GEBAN")
         Return .F.
     EndIf
-    oPg := PoPage():New(oApp, "GEBAN - Entrar")
-    TUILogin(oApp, oPg)
+    TUILogin(oApp)
     oApp:Activate()
 Return .T.
 
 /*/{Protheus.doc} TUILogin
-    Formulario de acesso.
+    Tela de acesso: o po-page-login nativo (cabecalho de produto, painel
+    de destaque, cartao de credenciais) com a marca oficial — antes era
+    um PoWidget improvisado ("GEBAN - gestao empresarial").
+    OnLogin e' sincrono: .F. mostra loginErrorPattern na propria tela.
     @type function
     @author Peder Munksgaard
     @since 21/11/2026
+    @return {PoPageLogin}
 /*/
-Static Function TUILogin(oApp, oPg)
-    Local oApr := PoWidget():New(oPg, "GEBAN - gestao empresarial")
-    Local oW   := PoWidget():New(oPg, "Acesso")
-    Local oUsu := PoInput():New(oW, "Usuario")
-    Local oSen := PoPassword():New(oW, "Senha")
-    Local oBtn := PoButton():New(oW, "Entrar")
-    Local aMod := {"Fiscal e NF-e", "Financeiro", "Estoque", "Contabil", "Compras", "Faturamento", "Simples Nacional"} as Array
-    Local nI   := 0 as Numeric
+Static Function TUILogin(oApp)
+    Local oPg  := PoPageLogin():New(oApp, "GEBAN")
+    Local oLit := JsonObject():New()
+    Local cEnv := Upper(AllTrim(GetEnv("GEBAN_ENV")))
 
-    // Duas colunas: apresentacao a esquerda, acesso a direita (grade de 12).
-    oApr:SetCols(7)
-    PoInfo():New(oApr, "", "Varias empresas e filiais numa unica instalacao, com permissao por usuario, empresa e modulo, e trilha de auditoria.")
-    For nI := 1 To Len(aMod)
-        PoTag():New(oApr, aMod[nI], "info"):SetCols(3)
-    Next nI
-    oW:SetCols(5)
-    oBtn:Set("kind", "primary")
-    oBtn:Set("icon", "an an-sign-in")
-    oBtn:OnClick({|| TUIEntra(oApp, AllTrim(BOSTR(oUsu:GetValue())), AllTrim(BOSTR(oSen:GetValue())))})
-Return
+    // Esconde o seletor de idioma (lista vazia = idioma do browser).
+    // GEBAN_ENV vira selo ao lado do nome do produto (ex.: "demo").
+    oPg:Set("languages", {})
+    If !(cEnv == "")
+        oPg:Set("environment", cEnv)
+    EndIf
+    oLit["title"] := "Acesso"
+    oLit["welcome"] := "Gestão Empresarial Brasileira e Automação em Nuvem"
+    oLit["highlightInfo"] := "Fiscal, financeiro, estoque, contábil, compras e frente de loja (PDV) — várias empresas e filiais numa única instalação."
+    oLit["loginPlaceholder"] := "Informe seu usuário"
+    oLit["passwordPlaceholder"] := "Informe sua senha"
+    oLit["loginLabel"] := "Usuário"
+    oLit["passwordLabel"] := "Senha"
+    oLit["rememberUser"] := "Login automático"
+    oLit["loginErrorPattern"] := "Usuário ou senha inválidos"
+    oLit["submitLabel"] := "Entrar"
+    oLit["submittedLabel"] := "Entrando..."
+    oPg:SetLiterals(oLit)
+    oPg:OnLogin({|oLg, cU, cS| TUIEntraLogin(oApp, cU, cS)})
+Return oPg
 
-/*/{Protheus.doc} TUIEntra
-    Autentica. Senha certa com troca obrigatoria ou vencida leva a troca de
-    senha (antes a tela dizia "credenciais invalidas" e o usuario ficava
-    preso ate um admin mexer no cadastro).
+/*/{Protheus.doc} TUIEntraLogin
+    Handler sincrono do OnLogin: .T. autenticou (e ja navegou), .F. faz o
+    po-page-login exibir loginErrorPattern. Senha certa com troca
+    obrigatoria ou vencida leva a troca de senha.
     @type function
     @author Peder Munksgaard
     @since 21/11/2026
+    @return {lOk}
 /*/
-Static Function TUIEntra(oApp, cUsu, cSen)
+Static Function TUIEntraLogin(oApp, cUsu, cSen)
     Local cRes := "" as Character
 
     If Empty(cUsu) .Or. Empty(cSen)
-        oApp:Notify("Informe usuario e senha.", "warning")
-        Return
+        Return .F.
     EndIf
     cRes := GEBSECLOGIN(cUsu, cSen, "tui")
     If cRes == "TROCA_OBRIGATORIA" .Or. cRes == "SENHA_EXP"
         TUISenhaPg(oApp, cUsu, "Defina uma nova senha para continuar", {|| TUIEntraOk(oApp, cUsu)})
-        Return
+        Return .T.
     EndIf
     If cRes != "OK"
-        oApp:Notify("Credenciais invalidas.", "error")
-        Return
+        Return .F.
     EndIf
     TUIEntraOk(oApp, cUsu)
-Return
+Return .T.
 
 /*/{Protheus.doc} TUISenhaPg
     Pagina de troca da propria senha (politica aplicada por GEBTUITROCASENHA).
@@ -391,9 +397,8 @@ Return s_oTUIMenu
     @since 27/11/2026
 /*/
 Static Function TUISair(oApp, oMenu)
-    Local oPg := PoPage():New(oApp, "GEBAN - Entrar")
+    Local oPg := TUILogin(oApp)
     oMenu:ClearItems()
-    TUILogin(oApp, oPg)
     oApp:Navigate(oPg)
 Return
 
