@@ -1040,6 +1040,31 @@ User Function GEBPDVTEFCFG(cUsuario, aBody)
         BOCOL(aBody:MERCHANTKEY), BOCOL(aBody:CARTAO), BOCOL(aBody:BANDEIRA))
 Return PDVRES(aR[1], aR[2], aR)
 
+/*/{Protheus.doc} GEBPDVTEFCFGGET
+    Le a configuracao TEF vigente (GET /api/pdv/tef/config) para a tela
+    abrir preenchida — antes so' existia POST e os campos apareciam
+    vazios mesmo com TEF configurado (achado demo emp_99).
+    Retorna [provedor, url, merchant_id, merchant_key, cartao, bandeira].
+    @type Configuracao PDV
+    @author Peder Munksgaard
+    @since 28/11/2026
+/*/
+User Function GEBPDVTEFCFGGET(cUsuario)
+    Local cProv := ""
+    If !GEBSECRBAC(cUsuario, "PDV", "01")
+        Return PDVRES(.F., "sem_permissao", {})
+    EndIf
+    cProv := Upper(BOPARM("LOJ_TEF_PROVEDOR", "SIMULADOR"))
+    If cProv == "HTTP"
+        // provedor generico usa LOJ_TEF_URL/TOKEN em vez do par CIELO
+        Return PDVRES(.T., "tef_config", {cProv, BOPARM("LOJ_TEF_URL", ""), ;
+            BOPARM("LOJ_CIELO_MERCHANTID", ""), BOPARM("LOJ_TEF_TOKEN", ""), ;
+            BOPARM("LOJ_CIELO_CARTAO", ""), BOPARM("LOJ_CIELO_BANDEIRA", "")})
+    EndIf
+Return PDVRES(.T., "tef_config", {cProv, BOPARM("LOJ_CIELO_URL", ""), ;
+    BOPARM("LOJ_CIELO_MERCHANTID", ""), BOPARM("LOJ_CIELO_MERCHANTKEY", ""), ;
+    BOPARM("LOJ_CIELO_CARTAO", ""), BOPARM("LOJ_CIELO_BANDEIRA", "")})
+
 /*/{Protheus.doc} GEBPDVTEFRES
     Desfaz transacao TEF pendente (POST /api/pdv/tef/desfazer).
     @type Operacao PDV
@@ -1170,6 +1195,7 @@ Local aTab := {}
         {"POST",   "cadastro/vendedor",     {|u, a| GEBPDVCADVEND(u, a[1])}},;
         {"GET",    "relatorio/vendas",      {|u, a| GEBPDVRELVENDAS(u, a[1], a[2])}},;
         {"GET",    "relatorio/tef",         {|u, a| GEBPDVRELTEF(u, a[1])}},;
+        {"GET",    "tef/config",            {|u, a| GEBPDVTEFCFGGET(u)}},;
         {"POST",   "tef/config",            {|u, a| GEBPDVTEFCFG(u, a[1])}},;
         {"POST",   "tef/desfazer",          {|u, a| GEBPDVTEFRES(u)}},;
         {"POST",   "nfce/transmitir",       {|u, a| GEBPDVNFETRANSMITE(u)}}

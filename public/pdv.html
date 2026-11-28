@@ -471,6 +471,14 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
         </div>
         <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="cadVend()">Salvar</button>
       </div>
+      <div class="pg-card">
+        <h3>Periféricos cadastrados</h3>
+        <p style="font-size:.8rem;color:var(--text2);margin-bottom:8px">Cadastro no ERP — gerenciar/drivers no botão <b>Config</b> (topo). Estado ao vivo via WebSocket.</p>
+        <table class="config-table">
+          <thead><tr><th>ID</th><th>Tipo</th><th>Driver</th><th>Nome</th><th>Status</th></tr></thead>
+          <tbody id="cad-perif-table"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -3727,6 +3735,22 @@ async function loadPerifericos() {
     });
   }
 }
+async function cadPerifListar() {
+  // Lista read-only dos perifericos na aba Cadastros (o cadastro em si
+  // ja existia — so' faltava ser visivel fora do painel Config).
+  const tbody = document.getElementById('cad-perif-table');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  try {
+    const r = await apiGet('/perifericos');
+    if (!r.ok || !r.dados) { tbody.innerHTML = '<tr><td colspan="5">sem periféricos cadastrados</td></tr>'; return; }
+    r.dados.forEach(p => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + p[0] + '</td><td>' + p[1] + '</td><td>' + p[2] + '</td><td>' + p[3] + '</td><td class="' + (p[6]==='ONLINE'?'status-ok':'status-no') + '">' + p[6] + '</td>';
+      tbody.appendChild(tr);
+    });
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="5">falha ao consultar</td></tr>'; }
+}
 async function testPeriferico(id) {
   // Simular teste
   toast('Teste de periférico ' + id + ' — em desenvolvimento', 'info');
@@ -3794,6 +3818,8 @@ function showPage(id, btn) {
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.pdv-nav button').forEach(b => b.classList.toggle('active', b === btn));
   if (id === 'pg-orc') orcListar();
+  if (id === 'pg-tef') tefLoadConfig();
+  if (id === 'pg-cad') cadPerifListar();
   if (id === 'pg-rel' && !document.getElementById('rl-data').value) {
     document.getElementById('rl-data').value = new Date().toISOString().slice(0,10);
     document.getElementById('rl-tef-data').value = new Date().toISOString().slice(0,10);
@@ -4058,6 +4084,21 @@ async function relTef() {
 // ============================================================
 // ABA TEF / NFC-e
 // ============================================================
+async function tefLoadConfig() {
+  // Preenche a aba TEF com a config vigente (antes a pagina abria
+  // sempre vazia — a configuracao so' era visivel no banco).
+  try {
+    const r = await apiGet('/tef/config');
+    if (!r.ok || !r.dados || !r.dados.length) return;
+    const d = r.dados; // [provedor, url, merchant_id, merchant_key, cartao, bandeira]
+    document.getElementById('tf-prov').value = d[0] || '';
+    document.getElementById('tf-url').value = d[1] || '';
+    document.getElementById('tf-mid').value = d[2] || '';
+    document.getElementById('tf-mkey').value = d[3] || '';
+    document.getElementById('tf-cartao').value = d[4] || '';
+    document.getElementById('tf-band').value = d[5] || '';
+  } catch(e) { /* sem config carregada: campos permanecem vazios */ }
+}
 async function tefConfig() {
   const r = await apiPost('/tef/config', {provedor: val('tf-prov'), url: val('tf-url'),
     merchantid: val('tf-mid'), merchantkey: val('tf-mkey'), cartao: val('tf-cartao'), bandeira: val('tf-band')});
