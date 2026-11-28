@@ -1300,6 +1300,7 @@ function connectWebSocket() {
     console.log('WebSocket conectado');
     updatePerifStatus();
     S.ws.send(JSON.stringify({type:'list_drivers'}));
+    S.ws.send(JSON.stringify({type:'list_perifericos'}));
   };
   S.ws.onmessage = (evt) => {
     try {
@@ -1319,6 +1320,15 @@ function handleWsMessage(msg) {
     case 'drivers_list':
       S.drivers = msg.drivers || [];
       populateDriverSelect();
+      break;
+    case 'perifericos_list':
+      // Mapeia tipo -> id da instancia conectada (primeira encontrada)
+      S.periféricos = {};
+      (msg.perifericos || []).forEach(p => {
+        const key = (p.tipo || '').toLowerCase();
+        if (key && p.connected && !S.periféricos[key]) S.periféricos[key] = p.id;
+      });
+      updatePerifStatus();
       break;
     case 'connected':
       if (msg.ok) toast('Periférico conectado: ID ' + msg.id, 'ok');
@@ -1347,7 +1357,7 @@ function handleWsMessage(msg) {
 function updatePerifStatus() {
   const el = document.getElementById('perif-status');
   if (!el) return;
-  const impressoraOk = S.ws && S.ws.readyState === WebSocket.OPEN;
+  const impressoraOk = S.ws && S.ws.readyState === WebSocket.OPEN && !!S.periféricos.impressora;
   el.innerHTML = '<span class="perif-dot ' + (impressoraOk ? 'ok' : 'no') + '" title="Serviço de periféricos"></span>';
 }
 function populateDriverSelect() {

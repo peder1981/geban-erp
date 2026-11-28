@@ -38,12 +38,18 @@ func main() {
 	listen := flag.String("listen", ":8081", "endereco de escuta do proxy")
 	erp := flag.String("erp", "http://127.0.0.1:8082", "backend do ERP (advplc serve GEBTUI)")
 	web := flag.String("web", "http://127.0.0.1:8090", "backend do PDV/API (advplc run GEBWEB)")
+	perif := flag.String("perif", "http://127.0.0.1:9100", "backend do servico de perifericos (WebSocket)")
 	flag.Parse()
 
 	pERP := proxyTo(*erp)
 	pWEB := proxyTo(*web)
+	pPER := proxyTo(*perif)
 
 	mux := http.NewServeMux()
+	// /pdv/ws e' o WebSocket dos perifericos (o GEBWEB so' devolve JSON de
+	// status nessa rota) — vai direto para o servico :9100, que aceita
+	// qualquer path. O padrao exato tem precedencia sobre a subarvore /pdv/.
+	mux.Handle("/pdv/ws", pPER)
 	// PDV e API sao do GEBWEB; todo o resto e' do ERP.
 	for _, prefix := range []string{"/pdv", "/pdv/", "/api/"} {
 		mux.Handle(prefix, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -52,7 +58,7 @@ func main() {
 	}
 	mux.Handle("/", pERP)
 
-	log.Printf("geban-proxy escutando em %s (erp=%s web=%s)", *listen, *erp, *web)
+	log.Printf("geban-proxy escutando em %s (erp=%s web=%s perif=%s)", *listen, *erp, *web, *perif)
 	log.Fatal(http.ListenAndServe(*listen, mux))
 }
 
