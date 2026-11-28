@@ -67,8 +67,10 @@
 /*/
 User Function SEED_FULL()
     Local lOk := .T.
-    If GetEnv("GEBAN_PG_DB") != "geban_test"
-        ConOut("SEED_FULL FAIL (use GEBAN_PG_DB=geban_test)")
+    // Guard: so' roda em base de demo. geban_test (laptop) ou qualquer
+    // base quando GEBAN_SEED_DEMO=1 (deploy de demo, ex.: LXC106 "geban").
+    If GetEnv("GEBAN_PG_DB") != "geban_test" .And. GetEnv("GEBAN_SEED_DEMO") != "1"
+        ConOut("SEED_FULL FAIL (use GEBAN_PG_DB=geban_test ou GEBAN_SEED_DEMO=1)")
         Return .F.
     EndIf
     If !GEBDBConecta()
