@@ -152,6 +152,9 @@ User Function GEBDBProvisionaEmpresa(cCod, cNome)
     lOk := (lOk .And. GEBFMIG())
     lOk := (lOk .And. GEFFILMIG())
     lOk := (lOk .And. GEUNIMIG())
+    // Dados importados com R_E_C_N_O_ explicito deixam as sequences
+    // atras do MAX; ressincroniza antes de qualquer carga no schema.
+    lOk := (lOk .And. GEBDBSeqFix())
 
     If lOk
         aChk := TCSqlQuery("SELECT GE1_COD FROM public.GE1 WHERE GE1_FILIAL = '" + cFil + ;

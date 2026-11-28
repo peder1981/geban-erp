@@ -133,6 +133,7 @@ Static Function SF_MIG()
     lOk := GEBBCOMIG() .And. lOk
     lOk := GEBDFECADMIG() .And. lOk
     lOk := GEBDFENFEMIG() .And. lOk
+    lOk := GEBDBSeqFix() .And. lOk
     lOk := GEBDFEDISTMIG() .And. lOk
     lOk := GEBDFEEFDMIG() .And. lOk
     lOk := GEBDFENFSEMIG() .And. lOk
@@ -1290,6 +1291,23 @@ Static Function SF_DER()
             aR := GEBRETAPL(cDoc, cForn, nBase, aR[3], dHoje, aTit)
             lOk := aR[1] .And. lOk
             ConOut("SEED_FULL DER retencao " + cDoc + " " + aR[2])
+        EndIf
+    Next
+
+    // Reensure das guias RET-*: a retencao pode existir (GRT2) sem a guia
+    // em GD1 (run interrompido ou INSERT silencioso, ex.: sequence
+    // dessincronizada em base importada). Regenera pelo somatorio do GRT2.
+    For nI := 1 To Len(aRegs)
+        cDoc := "RET-" + aRegs[nI][2] + "-" + cComp
+        If !SF_HAS("GD1", "GD1_GUIA", cDoc, " AND GD1_FILIAL = " + cFilQ)
+            aH := TCSqlQuery("SELECT COALESCE(SUM(GRT2_VALOR), 0) AS V FROM GRT2 WHERE GRT2_FILIAL = " + cFilQ + ;
+                " AND GRT2_TRIB = " + GEBDBQuote(aRegs[nI][2]) + " AND GRT2_COMP = " + GEBDBQuote(cComp) + " AND D_E_L_E_T_ = ' '")
+            If Len(aH) > 0 .And. BOVAL(aH[1]:V) > 0
+                aR := GEBDERGUIA(cDoc, "RET_" + aRegs[nI][2], cComp, BOVAL(aH[1]:V), ;
+                    GEBSNVENC(cComp, Val(BOPARM("RET_DIA_" + aRegs[nI][2], "20"))), "2.01.005", "FISCO")
+                lOk := aR[1] .And. lOk
+                ConOut("SEED_FULL DER reguia " + cDoc + " " + aR[2])
+            EndIf
         EndIf
     Next
 

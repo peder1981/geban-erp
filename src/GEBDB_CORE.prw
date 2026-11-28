@@ -85,6 +85,37 @@ User Function GEBDBTableEnsure(cTabela, cDDL, aColsObrigatorias)
     Next nIdx
 Return lOk
 
+// GEBDBSeqFix() -> .T./.F. -- ressincroniza TODAS as sequences de
+// identity R_E_C_N_O_ do schema corrente (primeiro do search_path) com
+// o MAX(R_E_C_N_O_) real. Necessario quando dados foram importados
+// inserindo R_E_C_N_O_ explicito (restore, carga manual): a sequence
+// fica atras do conteudo e todo INSERT sem R_E_C_N_O_ explode em
+// "duplicate key value violates <tabela>_pkey" -- falha silenciosa em
+// TCSqlExec. Idempotente e seguro: setval(seq, MAX, true) so' move a
+// sequence para frente; tabela vazia fica com nextval=2 (recno 1 fica
+// livre, sem impacto funcional).
+User Function GEBDBSeqFix()
+    Local lOk  := .T.
+    Local aSeq := {}
+    Local nI   := 0
+    Local cTab := ""
+    Local cSeq := ""
+    aSeq := TCSqlQuery( ;
+        "SELECT format('%I.%I', n.nspname, c.relname) AS T, " + ;
+        "pg_get_serial_sequence(format('%I.%I', n.nspname, c.relname), 'r_e_c_n_o_') AS S " + ;
+        "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace " + ;
+        "WHERE n.nspname = (current_schemas(false))[1] AND c.relkind = 'r' " + ;
+        "AND pg_get_serial_sequence(format('%I.%I', n.nspname, c.relname), 'r_e_c_n_o_') IS NOT NULL")
+    For nI := 1 To Len(aSeq)
+        cTab := BOCOL(aSeq[nI]:T)
+        cSeq := BOCOL(aSeq[nI]:S)
+        If !TCSqlExec("SELECT setval(" + GEBDBQuote(cSeq) + ", GREATEST(COALESCE((SELECT MAX(R_E_C_N_O_) FROM " + cTab + "), 0), 1))")
+            ConOut("GEBDBSeqFix: FALHA em " + cTab + " (" + cValToChar(TCSqlError()) + ")")
+            lOk := .F.
+        EndIf
+    Next nI
+Return lOk
+
 // GEBDBMoedaFix() -> converte as colunas REAL (float de 4 bytes, ~6
 // digitos: perdia centavos acima de 100 mil) do schema corrente para
 // NUMERIC exato: quantidades (sufixo _QTD, GV1_SALDO, GV1_MIN) com 4
