@@ -1039,32 +1039,53 @@ User Function GEBPDVTEFCFG(cUsuario, aBody)
     EndIf
     aR := GEBTEFCFG(BOCOL(aBody:PROVEDOR), BOCOL(aBody:URL), BOCOL(aBody:MERCHANTID), ;
         BOCOL(aBody:MERCHANTKEY), BOCOL(aBody:CARTAO), BOCOL(aBody:BANDEIRA))
+    // PIX (BR Code): mesma tela de pagamentos — sem isso a chave so'
+    // existia via seed e o QR morria em instalacao limpa (all-in-one).
+    If aR[1]
+        If !(BOCOL(aBody:PIXCHAVE) == "")
+            BOSETPARM("LOJ_PIX_CHAVE", BOCOL(aBody:PIXCHAVE))
+        EndIf
+        If !(BOCOL(aBody:PIXNOME) == "")
+            BOSETPARM("LOJ_PIX_NOME", BOCOL(aBody:PIXNOME))
+        EndIf
+        If !(BOCOL(aBody:PIXCIDADE) == "")
+            BOSETPARM("LOJ_PIX_CIDADE", BOCOL(aBody:PIXCIDADE))
+        EndIf
+    EndIf
 Return PDVRES(aR[1], aR[2], aR)
 
 /*/{Protheus.doc} GEBPDVTEFCFGGET
     Le a configuracao TEF vigente (GET /api/pdv/tef/config) para a tela
     abrir preenchida — antes so' existia POST e os campos apareciam
     vazios mesmo com TEF configurado (achado demo emp_99).
-    Retorna [provedor, url, merchant_id, merchant_key, cartao, bandeira].
+    Retorna [provedor, url, merchant_id, merchant_key, cartao, bandeira,
+    pix_chave, pix_nome, pix_cidade].
     @type Configuracao PDV
     @author Peder Munksgaard
     @since 28/11/2026
 /*/
 User Function GEBPDVTEFCFGGET(cUsuario)
     Local cProv := ""
+    Local aPix := {}
     If !GEBSECRBAC(cUsuario, "PDV", "01")
         Return PDVRES(.F., "sem_permissao", {})
     EndIf
+    // indices 6-8: config PIX (BR Code) — a tela de pagamentos edita
+    // TEF e PIX numa tacada so'.
+    aPix := {BOPARM("LOJ_PIX_CHAVE", ""), BOPARM("LOJ_PIX_NOME", ""), ;
+        BOPARM("LOJ_PIX_CIDADE", "")}
     cProv := Upper(BOPARM("LOJ_TEF_PROVEDOR", "SIMULADOR"))
     If cProv == "HTTP"
         // provedor generico usa LOJ_TEF_URL/TOKEN em vez do par CIELO
         Return PDVRES(.T., "tef_config", {cProv, BOPARM("LOJ_TEF_URL", ""), ;
             BOPARM("LOJ_CIELO_MERCHANTID", ""), BOPARM("LOJ_TEF_TOKEN", ""), ;
-            BOPARM("LOJ_CIELO_CARTAO", ""), BOPARM("LOJ_CIELO_BANDEIRA", "")})
+            BOPARM("LOJ_CIELO_CARTAO", ""), BOPARM("LOJ_CIELO_BANDEIRA", ""), ;
+            aPix[1], aPix[2], aPix[3]})
     EndIf
 Return PDVRES(.T., "tef_config", {cProv, BOPARM("LOJ_CIELO_URL", ""), ;
     BOPARM("LOJ_CIELO_MERCHANTID", ""), BOPARM("LOJ_CIELO_MERCHANTKEY", ""), ;
-    BOPARM("LOJ_CIELO_CARTAO", ""), BOPARM("LOJ_CIELO_BANDEIRA", "")})
+    BOPARM("LOJ_CIELO_CARTAO", ""), BOPARM("LOJ_CIELO_BANDEIRA", ""), ;
+    aPix[1], aPix[2], aPix[3]})
 
 /*/{Protheus.doc} GEBPDVPIXPREV
     Previa PIX (GET /api/pdv/pix/previa?valor=N): devolve o BR Code

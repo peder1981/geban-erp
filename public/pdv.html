@@ -530,6 +530,15 @@ label{font-size:.8rem;color:var(--text2);margin-bottom:4px;display:block}
           <div><label>Cartão padrão</label><input id="tf-cartao"></div>
           <div><label>Bandeira padrão</label><input id="tf-band"></div>
         </div>
+        <hr style="border-color:var(--bd);margin:12px 0">
+        <h3>PIX (QR Code / BR Code)</h3>
+        <div class="form-row">
+          <div><label>Chave PIX</label><input id="tf-pixchave" placeholder="CNPJ, e-mail, telefone ou EVP"></div>
+        </div>
+        <div class="form-row">
+          <div><label>Nome do recebedor (máx. 25, sem acento)</label><input id="tf-pixnome" maxlength="25"></div>
+          <div><label>Cidade (máx. 15, sem acento)</label><input id="tf-pixcidade" maxlength="15"></div>
+        </div>
         <button class="btn-primary" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="tefConfig()">Salvar configuração</button>
       </div>
       <div class="pg-card">
@@ -4123,19 +4132,23 @@ async function tefLoadConfig() {
   try {
     const r = await apiGet('/tef/config');
     if (!r.ok || !r.dados || !r.dados.length) return;
-    const d = r.dados; // [provedor, url, merchant_id, merchant_key, cartao, bandeira]
+    const d = r.dados; // [provedor, url, merchant_id, merchant_key, cartao, bandeira, pix_chave, pix_nome, pix_cidade]
     document.getElementById('tf-prov').value = d[0] || '';
     document.getElementById('tf-url').value = d[1] || '';
     document.getElementById('tf-mid').value = d[2] || '';
     document.getElementById('tf-mkey').value = d[3] || '';
     document.getElementById('tf-cartao').value = d[4] || '';
     document.getElementById('tf-band').value = d[5] || '';
+    document.getElementById('tf-pixchave').value = d[6] || '';
+    document.getElementById('tf-pixnome').value = d[7] || '';
+    document.getElementById('tf-pixcidade').value = d[8] || '';
   } catch(e) { /* sem config carregada: campos permanecem vazios */ }
 }
 async function tefConfig() {
   const r = await apiPost('/tef/config', {provedor: val('tf-prov'), url: val('tf-url'),
-    merchantid: val('tf-mid'), merchantkey: val('tf-mkey'), cartao: val('tf-cartao'), bandeira: val('tf-band')});
-  toast(r.ok ? 'TEF configurado' : (r.erro || 'Erro'), r.ok ? 'ok' : 'err');
+    merchantid: val('tf-mid'), merchantkey: val('tf-mkey'), cartao: val('tf-cartao'), bandeira: val('tf-band'),
+    pixchave: val('tf-pixchave'), pixnome: val('tf-pixnome'), pixcidade: val('tf-pixcidade')});
+  toast(r.ok ? 'Configuração salva' : (r.erro || 'Erro'), r.ok ? 'ok' : 'err');
 }
 async function tefDesfazer() {
   if (!confirm('Desfazer a última transação TEF pendente?')) return;
