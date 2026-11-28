@@ -1,4 +1,4 @@
-# 05 — Referência Técnica Completa do ERP GEBAN
+# 05 — Referência Técnica Completa do ERP GEBAN (Gestão Empresarial Brasileira Automação Nuvem)
 
 > **Autor:** Peder Munksgaard · **Data:** 26/09/2026 · **Idioma:** PT-BR
 > **Fontes primárias:** `src/*.prw` (83 arquivos, 635 `User Function` — todas catalogadas na seção 8,

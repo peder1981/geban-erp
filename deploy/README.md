@@ -1,6 +1,6 @@
 # Instalação do GEBAN — Servidor (modelo central + web)
 
-Leva o GEBAN ERP para um servidor Linux (Debian/Ubuntu) com PostgreSQL.
+Leva o GEBAN (**Gestão Empresarial Brasileira Automação Nuvem**) — o ERP — para um servidor Linux (Debian/Ubuntu) com PostgreSQL.
 O varejista final não instala nada: acessa pelo navegador.
 
 ## Pré-requisitos

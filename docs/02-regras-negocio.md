@@ -1,4 +1,4 @@
-# 02 — Regras de Negócio do ERP GEBAN
+# 02 — Regras de Negócio do ERP GEBAN (Gestão Empresarial Brasileira Automação Nuvem)
 
 > República das Bananias · vigente em 23/09/2026 · fontes: `documentacao interna`, planos `documentacao interna`, `src/*.prw`.
 > Tom: bem-humorado, porém preciso. Se a piada e o código discordarem, o código vence — e a piada vai para a fila GE5.
