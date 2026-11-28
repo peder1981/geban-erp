@@ -1305,7 +1305,8 @@ Static Function SF_DER()
             If Len(aH) > 0 .And. BOVAL(aH[1]:V) > 0
                 aR := GEBDERGUIA(cDoc, "RET_" + aRegs[nI][2], cComp, BOVAL(aH[1]:V), ;
                     GEBSNVENC(cComp, Val(BOPARM("RET_DIA_" + aRegs[nI][2], "20"))), "2.01.005", "FISCO")
-                lOk := aR[1] .And. lOk
+                // titulo_duplicado: guia/titulo ja existem de run parcial — estado final correto.
+                lOk := (aR[1] .Or. Left(aR[2], 16) == "titulo_duplicado") .And. lOk
                 ConOut("SEED_FULL DER reguia " + cDoc + " " + aR[2])
             EndIf
         EndIf
