@@ -974,6 +974,12 @@ Static Function SF_LOJ()
                 // NFC-e: a devolucao exige consumidor (NF-e de entrada).
                 cCup := aR[3][1]
                 aR := GEBLOJDEV(cSes, cCup, {{"DEM-P02", 1}}, "DINHEIRO", "defeito", SF_CONS())
+                // NFC-e pode ter ficado em contingencia (SEFAZ lenta/fora):
+                // transmite as pendencias e tenta uma vez mais.
+                If !aR[1] .And. At("nfce_nao_autorizada", BOCOL(aR[2])) > 0
+                    GEBDFETRANSMITE()
+                    aR := GEBLOJDEV(cSes, cCup, {{"DEM-P02", 1}}, "DINHEIRO", "defeito", SF_CONS())
+                EndIf
                 If !aR[1]
                     ConOut("SEED_FULL LOJ devolucao dinheiro " + aR[2])
                 EndIf
@@ -983,6 +989,10 @@ Static Function SF_LOJ()
                 // Devolucao em vale-troca de 1 item da venda 15.
                 cCup := aR[3][1]
                 aR := GEBLOJDEV(cSes, cCup, {{"DEM-P03", 1}}, "VALE", "trocou", SF_CONS())
+                If !aR[1] .And. At("nfce_nao_autorizada", BOCOL(aR[2])) > 0
+                    GEBDFETRANSMITE()
+                    aR := GEBLOJDEV(cSes, cCup, {{"DEM-P03", 1}}, "VALE", "trocou", SF_CONS())
+                EndIf
                 If !aR[1]
                     ConOut("SEED_FULL LOJ devolucao vale " + aR[2])
                 EndIf
@@ -993,8 +1003,13 @@ Static Function SF_LOJ()
                 EndIf
             EndIf
             If nI == 16
-                // Cancelamento da venda 16 (sessao ainda aberta).
+                // Cancelamento da venda 16 (sessao ainda aberta). NFC-e em
+                // contingencia bloqueia o cancelamento: transmite antes.
                 aR := GEBLOJCAN(aR[3][1], "desistencia no balcao")
+                If !aR[1] .And. At("contingencia", BOCOL(aR[2])) > 0
+                    GEBDFETRANSMITE()
+                    aR := GEBLOJCAN(aR[3][1], "desistencia no balcao")
+                EndIf
                 lOk := aR[1] .And. lOk
             EndIf
         Next
