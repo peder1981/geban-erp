@@ -351,7 +351,7 @@ User Function GEBDFENFE(oP)
     oNF["IDDEST"] := cIdDest
     oNF["INDFINAL"] := cIndFinal
     oNF["INDPRES"] := BOPARM("DFE_NFE_INDPRES", "9")
-    oNF["VERPROC"] := "GEBAN 1.0"
+    oNF["VERPROC"] := "Decomplexus 1.0"
     oNF["EMIT"] := oE
     oNF["DEST"] := oD
     oNF["ITENS"] := aIt

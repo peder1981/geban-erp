@@ -1,10 +1,10 @@
-# GEBAN — Gestão Empresarial Brasileira e Automação em Nuvem — Manual do Usuário
+# Decomplexus — Gestão empresarial, desembaraçada — Manual do Usuário
 
-> Passo a passo de todas as telas do GEBAN (**Gestão Empresarial Brasileira e Automação em Nuvem**, nomenclatura oficial): instalação nova, rotina do dia a dia e referência de cada formulário de cada módulo.
+> Passo a passo de todas as telas do Decomplexus (nomenclatura oficial): instalação nova, rotina do dia a dia e referência de cada formulário de cada módulo.
 
 ## Como ler este manual
 
-Todas as figuras são telas reais do GEBAN, capturadas numa empresa de
+Todas as figuras são telas reais do Decomplexus, capturadas numa empresa de
 demonstração (Comercial Banana Ltda) em que os fluxos deste manual foram
 executados de verdade.
 
@@ -15,7 +15,7 @@ executados de verdade.
 
 Datas aparecem no formato `AAAAMMDD` (22/11/2026 = `20261122`) e
 competências no formato `AAAAMM` (`202611`). Valores usam ponto decimal no
-campo (`5.90`); o GEBAN mostra `5,90` nas tabelas.
+campo (`5.90`); o Decomplexus mostra `5,90` nas tabelas.
 
 > **Quer treinar sem montar nada?** Existe um ambiente de demonstração pronto
 > na **empresa 99** ("Empresa Demo Completa"), com notas, títulos, pedidos,
@@ -35,7 +35,7 @@ campo (`5.90`); o GEBAN mostra `5,90` nas tabelas.
 
 ## 1.1 Entrar pela primeira vez
 
-Numa instalação nova, o GEBAN cria o usuário `super` com uma senha inicial
+Numa instalação nova, o Decomplexus cria o usuário `super` com uma senha inicial
 (a do arquivo de primeiro acesso do instalador, ou a definida em
 `GEBAN_SUPER_SENHA` no servidor).
 
@@ -51,20 +51,20 @@ Numa instalação nova, o GEBAN cria o usuário `super` com uma senha inicial
 
 1. **Nova senha**: no mínimo 8 caracteres, com maiúscula, minúscula, dígito e
    caractere especial; sem sequências (`abc`, `123`) e sem o mesmo caractere 3
-   vezes seguidas. A senha vale 90 dias; vencida, o GEBAN pede a troca no login.
+   vezes seguidas. A senha vale 90 dias; vencida, o Decomplexus pede a troca no login.
 2. **Confirme a nova senha**.
 3. Clique em **Trocar senha**.
 
 ## 1.3 Criar a primeira empresa
 
-Com o catálogo vazio, o GEBAN pede a primeira empresa. Cada empresa tem os
+Com o catálogo vazio, o Decomplexus pede a primeira empresa. Cada empresa tem os
 dados totalmente separados.
 
 ![Primeira empresa](img/manual/g03-primeira-empresa.png)
 
 1. **Código**: letras, dígitos e `_` (ex.: `01`).
 2. **Nome** da empresa.
-3. Clique em **Criar empresa**. O GEBAN cria a empresa, a filial matriz e abre
+3. Clique em **Criar empresa**. O Decomplexus cria a empresa, a filial matriz e abre
    a tela Início. Filiais, usuários e permissões ficam no módulo Núcleo
    (seção 3.9).
 
@@ -110,7 +110,7 @@ uma página de resultado; clique em **Voltar** para retornar ao módulo.
 # Parte 2 — A rotina, passo a passo
 
 Os passos abaixo foram executados nesta ordem na empresa de demonstração.
-Siga a mesma ordem ao implantar o GEBAN.
+Siga a mesma ordem ao implantar o Decomplexus.
 
 ## 2.1 Cadastrar os produtos
 
@@ -137,7 +137,7 @@ empresa emite NF-e ou NFC-e.
 2. **Armazém** (ex.: `01`).
 3. **Tipo**: Entrada.
 4. **Quantidade**.
-5. **Custo unitário** da entrada (o GEBAN recalcula o custo médio).
+5. **Custo unitário** da entrada (o Decomplexus recalcula o custo médio).
 6. **Documento**: um número para identificar o movimento (ex.: `ENT001`).
 7. **Data** (`AAAAMMDD`).
 8. a 10. **Lote/série**, **validade** e **endereço**: só para produtos com
@@ -234,7 +234,7 @@ saida)** (seção 3.7). Pedido bloqueado por crédito ou estoque é liberado em
 ![Dar entrada](img/manual/s11-dar-entrada.png)
 
 **Dar entrada**: 1. número da **Nota fiscal** do fornecedor, 2. **Pedido**,
-3. **Confirmar**. Aviso: *Entrada registrada.* O GEBAN dá entrada no estoque
+3. **Confirmar**. Aviso: *Entrada registrada.* O Decomplexus dá entrada no estoque
 (recalculando o custo médio), gera o título a pagar e faz os lançamentos
 contábeis.
 
@@ -316,7 +316,7 @@ Depois, todo mês:
 
 ## 2.10 Lançamento contábil direto
 
-O GEBAN lança a contabilidade sozinho (vendas, compras, títulos, guias). O
+O Decomplexus lança a contabilidade sozinho (vendas, compras, títulos, guias). O
 lançamento manual é exceção e vem **desligado**.
 
 ![Lançamento contábil](img/manual/s18-lancamento.png)
@@ -635,14 +635,14 @@ Marca uma nota como exportação, que no Simples tem tratamento próprio.
 
 #### Simples: folha e receita externa do mes
 
-Informa a folha de pagamento do mês (para o Fator R) e receitas que não passaram pelo GEBAN.
+Informa a folha de pagamento do mês (para o Fator R) e receitas que não passaram pelo Decomplexus.
 
 
 ![Simples: folha e receita externa do mes](img/manual/f01205.png)
 
 1. **Competencia (AAAAMM)**
 2. **Folha do mes (salarios + pro-labore + encargos)**
-3. **Receita do mes fora do GEBAN**
+3. **Receita do mes fora do Decomplexus**
 4. **Atividade da receita (vazio = anexo padrao)**
 5. **Confirmar**: executa a operação.
 
@@ -1216,7 +1216,7 @@ Projeta o saldo diário a partir dos títulos em aberto.
 
 #### Relatorio: conciliacao bancaria
 
-Mostra o que está e o que não está conciliado entre o extrato do banco e o GEBAN.
+Mostra o que está e o que não está conciliado entre o extrato do banco e o Decomplexus.
 
 
 ![Relatorio: conciliacao bancaria](img/manual/f02204.png)
@@ -1302,7 +1302,7 @@ Importa o extrato bancário em OFX para conciliar.
 
 #### Banco: conciliar automatico
 
-Concilia automaticamente as linhas do extrato com os movimentos do GEBAN.
+Concilia automaticamente as linhas do extrato com os movimentos do Decomplexus.
 
 
 ![Banco: conciliar automatico](img/manual/f02306.png)
@@ -1326,7 +1326,7 @@ Concilia manualmente uma linha do extrato com um movimento (0 desfaz).
 
 #### Banco: lancar linha do extrato (tarifa)
 
-Lança no GEBAN uma linha do extrato que não tem movimento (tarifa, juros).
+Lança no Decomplexus uma linha do extrato que não tem movimento (tarifa, juros).
 
 
 ![Banco: lancar linha do extrato (tarifa)](img/manual/f02308.png)
@@ -1519,7 +1519,7 @@ Dá entrada ou saída de estoque com custo unitário (a entrada recalcula o cust
 
 #### Inventario (contagem)
 
-Registra a contagem física; o GEBAN ajusta a diferença.
+Registra a contagem física; o Decomplexus ajusta a diferença.
 
 
 ![Inventario (contagem)](img/manual/f04108.png)
@@ -2012,17 +2012,17 @@ Manifesta o destinatário sobre uma NF-e recebida (ciência, confirmação, desc
 4. **Confirmar**: executa a operação.
 
 
-#### NF-e: produto do fornecedor = produto do GEBAN
+#### NF-e: produto do fornecedor = produto do Decomplexus
 
-Diz qual produto do GEBAN corresponde ao código do fornecedor na nota, com o fator de conversão.
+Diz qual produto do Decomplexus corresponde ao código do fornecedor na nota, com o fator de conversão.
 
 
-![NF-e: produto do fornecedor = produto do GEBAN](img/manual/f06203.png)
+![NF-e: produto do fornecedor = produto do Decomplexus](img/manual/f06203.png)
 
-1. **Fornecedor (codigo no GEBAN)**
+1. **Fornecedor (codigo no Decomplexus)**
 2. **Codigo do produto na nota**
-3. **Produto no GEBAN**
-4. **Fator (unidades do GEBAN por unidade da nota)**
+3. **Produto no Decomplexus**
+4. **Fator (unidades do Decomplexus por unidade da nota)**
 5. **Confirmar**: executa a operação.
 
 
@@ -2200,14 +2200,14 @@ Fatura o pedido (total ou parcial): emite a nota, baixa o estoque e gera os tít
 
 #### Devolucao de venda
 
-Registra a devolução de um cliente (o GEBAN emite a nota de devolução quando o cliente não é contribuinte).
+Registra a devolução de um cliente (o Decomplexus emite a nota de devolução quando o cliente não é contribuinte).
 
 
 ![Devolucao de venda](img/manual/f07107.png)
 
 1. **Nota**
 2. **Data (AAAAMMDD)**
-3. **Chave da NF-e de devolucao do cliente (so' contribuinte; vazio = o GEBAN emite)**
+3. **Chave da NF-e de devolucao do cliente (so' contribuinte; vazio = o Decomplexus emite)**
 4. **Produto devolvido**
 5. **Quantidade**
 6. **Incluir item**: inclui o item na lista do quadro (repita para cada item).
@@ -2326,7 +2326,7 @@ Cancela um cupom do caixa aberto.
 
 #### Fechar caixa
 
-Fecha o caixa informando o dinheiro contado; o GEBAN mostra sobra ou falta.
+Fecha o caixa informando o dinheiro contado; o Decomplexus mostra sobra ou falta.
 
 
 ![Fechar caixa](img/manual/f08205.png)

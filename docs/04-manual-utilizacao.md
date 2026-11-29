@@ -1,4 +1,4 @@
-# GEBAN — Manual de Utilização (para MEI)
+# Decomplexus — Manual de Utilização (para MEI)
 
 > **Para operar pela interface web, use o [Manual do usuário](08-manual-do-usuario.md)**
 > (também em PDF), com o passo a passo de todas as telas e capturas anotadas.
@@ -7,20 +7,20 @@
 > Linguagem simples, sem jargão escondido. Toda palavra difícil vem com explicação na hora.
 > Público: você que vende banana (ou qualquer produto) e precisa emitir nota, pagar imposto e fechar o mês sem dor de cabeça.
 
-**O que é o GEBAN?** **GEBAN** é a sigla de **Gestão Empresarial Brasileira e Automação em Nuvem** — a nomenclatura oficial e formal do produto: um programinha de gestão ("ERP", que é só um nome chique para "sistema que junta vendas + estoque + imposto + contas"). Ele roda no seu computador usando dois programas: **AdvPP** (o motor que entende a linguagem) e **advplc** (o comando que você digita para rodar, conferir e abrir o sistema).
+**O que é o Decomplexus?** **Decomplexus** é a nomenclatura oficial e formal do produto: um programinha de gestão ("ERP", que é só um nome chique para "sistema que junta vendas + estoque + imposto + contas"). Ele roda no seu computador usando dois programas: **AdvPP** (o motor que entende a linguagem) e **advplc** (o comando que você digita para rodar, conferir e abrir o sistema).
 
 **Atualização:** o sistema agora suporta **múltiplas empresas** (você pode ter a banquinha da esquina E o mercadão no mesmo banco, isolados) e uma **interface web com dashboard** (além do menu terminal clássico).
 
 **Palavras que vão aparecer muito (cola aqui):**
 
 - **AdvPP / advplc** — AdvPP é o motor; advplc é o comando que você digita no terminal (aquela tela preta).
-- **serve** — modo que abre o GEBAN no navegador (como um site, mas rodando na sua máquina).
+- **serve** — modo que abre o Decomplexus no navegador (como um site, mas rodando na sua máquina).
 - **NCM** — código de 8 números que diz o que o produto é para o imposto. Ex.: banana tem um NCM, sabão tem outro. Você cadastra uma vez.
 - **NF-e** — Nota Fiscal eletrônica (o recibo oficial da venda, que vai para o governo).
 - **SEFAZ** — o computador do governo que autoriza a nota. Se ele está "fora do ar", a nota não autoriza na hora.
 - **IBS + CBS** — os dois impostos novos que somem na nota. O sistema calcula sozinho: `IBS = base x alíquota / 100`.
 - **Apurar o mês** — somar todo o imposto do mês para saber quanto pagar.
-- **Guia / DARF** — o boleto do imposto. No GEBAN a guia se chama `GD + mês` (ex.: `GD202609`).
+- **Guia / DARF** — o boleto do imposto. No Decomplexus a guia se chama `GD + mês` (ex.: `GD202609`).
 - **Mentor** — um guardião dentro do sistema. Ele avisa ou trava uma ação perigosa (ex.: vender sem pensar, lançar direto no contas). Quando ele "avisa", você decide.
 - **Fila (GE5)** — caderninho de "pendências". Quando a internet cai ou a SEFAZ trava, a nota entra na fila como `PENDENTE` e você resolve depois. Nada se perde.
 - **Competência (AAAAMM)** — o mês no formato ano+mês. Ex.: setembro de 2026 = `202609`.
@@ -63,7 +63,7 @@ Passo a passo:
    ```
    Se não mostrar erro, está tudo certo.
 
-**Onde fica o banco?** O GEBAN guarda tudo num banco **Postgres** (não é mais um arquivinho único tipo SQLite). Cada empresa tem seu próprio "compartimento" isolado dentro do mesmo banco (chamado de "schema"). Quem configura a conexão é o técnico, através de 5 variáveis de ambiente: `GEBAN_PG_HOST` (endereço do servidor), `GEBAN_PG_PORT` (porta), `GEBAN_PG_DB` (nome do banco), `GEBAN_PG_USER` e `GEBAN_PG_PASSWORD` (usuário e senha de acesso ao Postgres — não confundir com o seu usuário/senha de login no GEBAN, capítulo 18). Você não precisa mexer nisso no dia a dia; só precisa saber que não existe mais `geban.db` nem a flag `--db-path`.
+**Onde fica o banco?** O Decomplexus guarda tudo num banco **Postgres** (não é mais um arquivinho único tipo SQLite). Cada empresa tem seu próprio "compartimento" isolado dentro do mesmo banco (chamado de "schema"). Quem configura a conexão é o técnico, através de 5 variáveis de ambiente: `GEBAN_PG_HOST` (endereço do servidor), `GEBAN_PG_PORT` (porta), `GEBAN_PG_DB` (nome do banco), `GEBAN_PG_USER` e `GEBAN_PG_PASSWORD` (usuário e senha de acesso ao Postgres — não confundir com o seu usuário/senha de login no Decomplexus, capítulo 18). Você não precisa mexer nisso no dia a dia; só precisa saber que não existe mais `geban.db` nem a flag `--db-path`.
 
 ---
 
@@ -90,13 +90,13 @@ advplc serve src/GEBTUI.prw --port 8081 --watch
 - `run` = "roda agora no terminal e mostra o resultado".
 - `serve` = "abre como site no navegador para clicar".
 
-> Dica: `--include src` (no `check`) diz onde estão os outros arquivos. `--watch` faz recarregar sozinho quando o técnico muda algo. `--port 8081` escolhe a porta (a "porta" é só o número do endereço local). As 5 variáveis `GEBAN_PG_*` (capítulo 1) precisam estar configuradas no ambiente **antes** de rodar `run`/`serve` — sem elas, o GEBAN não consegue conectar no banco.
+> Dica: `--include src` (no `check`) diz onde estão os outros arquivos. `--watch` faz recarregar sozinho quando o técnico muda algo. `--port 8081` escolhe a porta (a "porta" é só o número do endereço local). As 5 variáveis `GEBAN_PG_*` (capítulo 1) precisam estar configuradas no ambiente **antes** de rodar `run`/`serve` — sem elas, o Decomplexus não consegue conectar no banco.
 
 ---
 
 ## 3. Abrir o sistema todo dia (serve + porta)
 
-1. No terminal, entre na pasta do GEBAN (com as variáveis `GEBAN_PG_*` já configuradas — capítulo 1):
+1. No terminal, entre na pasta do Decomplexus (com as variáveis `GEBAN_PG_*` já configuradas — capítulo 1):
    ```bash
    advplc serve src/GEBTUI.prw --port 8081
    ```
@@ -227,7 +227,7 @@ Para empresas do Simples Nacional, inclusive as que já passaram do porte de MEI
 
 **Todo mês**
 1. **Nota de exportação:** marque as notas de venda para o exterior.
-2. **Folha e receita externa do mês:** informe a folha (salários + pró-labore + encargos), sem atividade, porque ela entra no Fator R. Informe também a receita que não passou pelo GEBAN, por atividade se for o caso. Os 12 meses antes da implantação entram aqui, para o RBT12 sair certo desde o primeiro mês.
+2. **Folha e receita externa do mês:** informe a folha (salários + pró-labore + encargos), sem atividade, porque ela entra no Fator R. Informe também a receita que não passou pelo Decomplexus, por atividade se for o caso. Os 12 meses antes da implantação entram aqui, para o RBT12 sair certo desde o primeiro mês.
 3. **Apurar mês (DAS):**
    - calcula tudo e gera a guia `DAS-AAAAMM` na Derrama, com o título a pagar no financeiro (credor RFB), vencendo no dia 20 do mês seguinte ou no próximo dia útil, e a provisão no contábil;
    - acima do sublimite, o ICMS ou o ISS que sai do DAS vira a guia `ICMS-AAAAMM` ou `ISS-AAAAMM`;
@@ -942,14 +942,14 @@ Todos os módulos ficam no menu lateral. Na página de cada um, as operações e
 
 ## 26. Emitir NFC-e de verdade na frente de loja
 
-A NFC-e é o cupom fiscal eletrônico: cada venda vai para a SEFAZ e volta autorizada, com QR Code para o consumidor consultar. O GEBAN faz tudo sozinho depois de configurado. Você só precisa de:
+A NFC-e é o cupom fiscal eletrônico: cada venda vai para a SEFAZ e volta autorizada, com QR Code para o consumidor consultar. O Decomplexus faz tudo sozinho depois de configurado. Você só precisa de:
 - o certificado digital **A1** da empresa (arquivo `.pfx` e a senha);
 - os dados da empresa (CNPJ, inscrição estadual, endereço).
 
 **Passo a passo**, de preferência no navegador, em `https://SEU-DOMINIO/api/dfe/configurar`:
-1. **Entrar** com a mesma empresa, usuário e senha do GEBAN. O usuário precisa da permissão "Fiscal - documentos eletrônicos"; o ADMIN já tem.
-2. **Emitente:** CNPJ, inscrição estadual, razão social, regime (Simples, MEI ou normal), endereço. Para o município, digite parte do nome e escolha na lista. O GEBAN confere CNPJ e IE na hora.
-3. **Certificado:** escolha o arquivo `.pfx` e digite a senha. O GEBAN confere se é da sua empresa e se está no prazo. A senha não fica guardada.
+1. **Entrar** com a mesma empresa, usuário e senha do Decomplexus. O usuário precisa da permissão "Fiscal - documentos eletrônicos"; o ADMIN já tem.
+2. **Emitente:** CNPJ, inscrição estadual, razão social, regime (Simples, MEI ou normal), endereço. Para o município, digite parte do nome e escolha na lista. O Decomplexus confere CNPJ e IE na hora.
+3. **Certificado:** escolha o arquivo `.pfx` e digite a senha. O Decomplexus confere se é da sua empresa e se está no prazo. A senha não fica guardada.
 4. **Emissão:** deixe "Homologação" e ligue a NFC-e. Se veio de outro sistema, informe o próximo número.
 5. **Testar comunicação com a SEFAZ.** Depois faça uma venda de teste no caixa: o cupom sai "SEM VALOR FISCAL".
 6. Deu tudo certo? Volte em **Emissão**, escolha **Produção** e salve.
@@ -973,10 +973,10 @@ A lista "O que falta para emitir" fica no alto da página e também em Fiscal > 
 3. Fature como sempre (Faturamento > Faturar). A NF-e sai autorizada, com duplicatas quando a condição é a prazo. O DANFE A4 com código de barras abre pelo link "DANFE de um documento".
 4. **Errou um dado que não muda valor?** Por exemplo, endereço ou complemento: use a **Carta de correção**.
 5. **Devolução do cliente:**
-   - consumidor: o GEBAN emite a nota de entrada sozinho;
+   - consumidor: o Decomplexus emite a nota de entrada sozinho;
    - empresa contribuinte: ela emite a NF-e de devolução, e você informa a chave dessa nota na devolução.
-6. **Devolver ao fornecedor:** informe a chave da NF-e dele na entrada (ou na devolução). O GEBAN emite a NF-e de devolução referenciando essa chave.
-7. **A SEFAZ não respondeu?** O GEBAN avisa que o documento ficou pendente e não grava a venda. Use **Resolver NF-e sem resposta da SEFAZ** e depois fature de novo.
+6. **Devolver ao fornecedor:** informe a chave da NF-e dele na entrada (ou na devolução). O Decomplexus emite a NF-e de devolução referenciando essa chave.
+7. **A SEFAZ não respondeu?** O Decomplexus avisa que o documento ficou pendente e não grava a venda. Use **Resolver NF-e sem resposta da SEFAZ** e depois fature de novo.
 
 ## 28. Gerar o SPED Fiscal (EFD ICMS/IPI)
 

@@ -1,13 +1,13 @@
-# GEBAN — Gestão Empresarial Brasileira e Automação em Nuvem — Pacote Windows all-in-one
+# Decomplexus — Gestão empresarial, desembaraçada — Pacote Windows all-in-one
 
 Instalador único para Windows 10/11 que leva **tudo** para a máquina
 do estabelecimento: runtime AdvPP, interface web, API REST, PostgreSQL
 embarcado e agendador de rotinas. Não exige administrador nem
-conhecimento técnico — depois de instalar, o GEBAN abre no navegador.
+conhecimento técnico — depois de instalar, o Decomplexus abre no navegador.
 
 ## O que o instalador faz
 
-`geban-setup.exe` instala em `%LOCALAPPDATA%\GEBAN` (por usuário):
+`geban-setup.exe` instala em `%LOCALAPPDATA%\Decomplexus` (por usuário):
 
 | Componente | Origem |
 |---|---|
@@ -36,7 +36,7 @@ Na primeira execução, `geban-launcher.exe`:
 3. sobe `advplc serve src/GEBTUI.prw` (:8082), `advplc run
    src/GEBWEB.prw` (:8090), `geban-periferico.exe` (:9100, se presente)
    e `geban-proxy.exe` (:8081);
-4. registra a tarefa agendada "GEBAN Scheduler" (`GEBSCHJOB`, 1/min);
+4. registra a tarefa agendada "Decomplexus Scheduler" (`GEBSCHJOB`, 1/min);
 5. abre `http://127.0.0.1:8081` no navegador.
 
 O primeiro boot cria a conta `super` com a senha `Geban#2026` — o
@@ -85,4 +85,4 @@ Sem ele, o PDV abre normalmente — só sem periféricos.
 - O launcher mostra uma janela de console de supervisão; logs em
   `data/*.log`.
 - Antivírus podem questionar o PostgreSQL embarcado na primeira
-  execução — autorizar a pasta `%LOCALAPPDATA%\GEBAN`.
+  execução — autorizar a pasta `%LOCALAPPDATA%\Decomplexus`.

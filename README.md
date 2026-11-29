@@ -1,6 +1,6 @@
-# GEBAN — Gestão Empresarial Brasileira e Automação em Nuvem
+# Decomplexus — Gestão empresarial, desembaraçada
 
-**GEBAN** (sigla oficial: **G**estão **E**mpresarial **B**rasileira **A**utomação **N**uvem) — ERP de gestão empresarial completo, com fiscal, financeiro, contábil, estoque e loja, para várias empresas em uma única instalação.
+**Decomplexus** — ERP de gestão empresarial completo, com fiscal, financeiro, contábil, estoque e loja, para várias empresas em uma única instalação.
 
 Escrito em X-Polio, roda no runtime advplc sobre PostgreSQL. Cada empresa tem seu próprio schema de dados. O acesso é controlado por usuário, empresa, filial e módulo, com regras claras e trilha de auditoria.
 
@@ -8,7 +8,7 @@ Escrito em X-Polio, roda no runtime advplc sobre PostgreSQL. Cada empresa tem se
 
 ---
 
-## Por que o GEBAN
+## Por que o Decomplexus
 
 - **Várias empresas, uma instalação.** Dados isolados por schema, um login, filiais e unidades organizadas.
 - **Fiscal de ponta a ponta.** NF-e, NFC-e, NFS-e no padrão nacional, CC-e, DANFE, EFD ICMS/IPI, recebimento de notas de fornecedores e IBS/CBS.
@@ -222,7 +222,7 @@ Com o `super` você cria a primeira empresa (o sistema pede código e nome na ho
 
 O pacote `packaging/windows/dist/geban-setup.exe` foi instalado e exercitado de ponta a ponta numa máquina **Windows 10 limpa** (sem ferramentas de desenvolvimento, sem VC++ Redistributable prévio):
 
-- Instalação por usuário em `%LOCALAPPDATA%\GEBAN`, sem exigir administrador; desinstalador, atalhos e inicialização com o Windows funcionando.
+- Instalação por usuário em `%LOCALAPPDATA%\Decomplexus`, sem exigir administrador; desinstalador, atalhos e inicialização com o Windows funcionando.
 - PostgreSQL embarcado inicializado no primeiro boot (`initdb`), escutando só em `127.0.0.1:5432`; UI em `127.0.0.1:8081` e API em `127.0.0.1:8090` — sem alerta do Firewall e sem exposição na rede local.
 - Login completo na interface web do Windows: `super` → troca de senha obrigatória → criação da primeira empresa → menu principal com todos os módulos.
 

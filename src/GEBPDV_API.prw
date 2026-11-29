@@ -1110,7 +1110,7 @@ User Function GEBPDVPIXPREV(cUsuario, nBRL)
     If nBRL <= 0
         Return PDVRES(.F., "valor_zerado", {})
     EndIf
-    cTxid := "GEBAN" + DToS(Date()) + StrTran(Time(), ":", "")
+    cTxid := "DCPLX" + DToS(Date()) + StrTran(Time(), ":", "")
     aR := GEBPIXBRCODE(cChave, nBRL, cTxid)
     If !aR[1]
         Return PDVRES(.F., aR[2], {})

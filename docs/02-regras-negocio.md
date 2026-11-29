@@ -1,4 +1,4 @@
-# 02 — Regras de Negócio do ERP GEBAN (Gestão Empresarial Brasileira e Automação em Nuvem)
+# 02 — Regras de Negócio do ERP Decomplexus (Gestão empresarial, desembaraçada)
 
 > República das Bananias · vigente em 23/09/2026 · fontes: `documentacao interna`, planos `documentacao interna`, `src/*.prw`.
 > Tom: bem-humorado, porém preciso. Se a piada e o código discordarem, o código vence — e a piada vai para a fila GE5.
@@ -8,7 +8,7 @@
 
 ## 1. A República das Bananias
 
-O GEBAN é o ERP oficial da fictícia **República das Bananias**, terra onde a banana é moeda moral, o fisco ama carimbo e todo contribuinte sonha com o mesmo milagre: **emitir a nota certa e quitar a derrama sem multa**.
+O Decomplexus é o ERP oficial da fictícia **República das Bananias**, terra onde a banana é moeda moral, o fisco ama carimbo e todo contribuinte sonha com o mesmo milagre: **emitir a nota certa e quitar a derrama sem multa**.
 
 O MVP tem uma promessa só, escrita no design aprovado:
 
@@ -30,7 +30,7 @@ A mesma lei vale para todos, mas o regime muda o jogo. O regime vem de `GEBREGIM
 2. sem o parâmetro, a convenção antiga: a linha da própria empresa na GE1 com `GE1_NOME == "SIMPLES"`;
 3. sem nenhum dos dois, `REGULAR`.
 
-| Perfil | Quem é | Regime no GEBAN | Peculiaridade |
+| Perfil | Quem é | Regime no Decomplexus | Peculiaridade |
 |---|---|---|---|
 | **MEI da barraca** | Zé da esquina, uma barraca, um caixa, zero paciência | `SIMPLES` (`GE1_NOME == "SIMPLES"`) | Emite pouco, apura simples, quer a derrama paga ontem |
 | **Mercadinho** | 3 caixas, estoque de verdade, fiado no caderninho | `SIMPLES` ou `REGULAR`, conforme GE1 | Usa estoque mínimo, venda guiada e limite de fiado |
@@ -54,7 +54,7 @@ A mesma lei vale para todos, mas o regime muda o jogo. O regime vem de `GEBREGIM
 
 ## 3. Reforma Tributária 2026 — IBS/CBS à banânica
 
-A Reforma chegou às Bananias como chega a chuva: todo mundo sabia que vinha, ninguém guardou o varal. O GEBAN implementa o essencial:
+A Reforma chegou às Bananias como chega a chuva: todo mundo sabia que vinha, ninguém guardou o varal. O Decomplexus implementa o essencial:
 
 - **Dois impostos novos**: `IBS` (dos estados/municípios) + `CBS` (da União), calculados por item em GF4 (`GF4_BASE`, `GF4_IBS`, `GF4_CBS`).
 - **Cálculo isolado**: `CALCIBS(nBase, nAliqIBS, nAliqCBS)` retorna `{nIBS, nCBS}` — aritmética pura, `nBase × alíquota`, sem efeito colateral. Alíquota vem de `ALIQF(cNCM, dData)`, que lê GF2 respeitando **vigência** (a alíquota que contém a data da emissão vence).
@@ -114,7 +114,7 @@ No `SIMPLES`, o IBS/CBS vai dentro do DAS: a apuração só grava a GF5, sem gui
 Regras da LC 123/2006, na redação da LC 155/2016. As faixas e os percentuais de repartição são os mesmos que carrega no `FISA150`.
 
 **Receita e RBT12**
-- **Receita do mês** = itens de notas `AUTORIZADA` da competência (`GF4_BASE`) + receita informada fora do GEBAN (`GSN1_REC`). Nota em fila não conta.
+- **Receita do mês** = itens de notas `AUTORIZADA` da competência (`GF4_BASE`) + receita informada fora do Decomplexus (`GSN1_REC`). Nota em fila não conta.
 - **RBT12** = receita dos 12 meses **anteriores** à competência, somando mercado interno e exportação. **Início de atividade** (`GE4 SN_INICIO`, há menos de 12 meses): no mês de início, receita do mês × 12; nos meses seguintes, média dos meses desde o início × 12. A folha do Fator R segue a mesma regra.
 - **Receita do ano** (RBA) = de janeiro até o mês apurado. Serve para os alertas de sublimite e de limite.
 
@@ -756,7 +756,7 @@ Desenho: `documentacao interna`. Regra geral: **o que gera título ou guia apare
 
 **Contingência:**
 - `GEBDFETRANSMITE` envia as pendentes. Autorizada: documento e livro ficam `AUTORIZADA`.
-- **539** (duplicidade com outra chave) quer dizer que a tentativa online tinha chegado e sido autorizada. O GEBAN consulta essa chave e adota a autorização dela: chave, protocolo, livro e cupom. A contingência fica `SUBSTITUIDA`.
+- **539** (duplicidade com outra chave) quer dizer que a tentativa online tinha chegado e sido autorizada. O Decomplexus consulta essa chave e adota a autorização dela: chave, protocolo, livro e cupom. A contingência fica `SUBSTITUIDA`.
 - Outra rejeição: `REJEITADA_CONTINGENCIA`. Isso exige correção do cadastro e reemissão, e é item `FALTA` do roteiro.
 
 **QR Code:**
@@ -812,14 +812,14 @@ Cartão e PIX levam o grupo `card`: TEF Cielo = integrado (`tpIntegra 1`, CNPJ d
   - Não contribuinte: `indFinal 1`.
   - No regime normal, a alíquota interestadual é 4% para mercadoria importada (origem 1, 2, 3 ou 8), 7% do S/SE (sem o ES) para N/NE/CO/ES e 12% nos demais casos.
   - Venda a não contribuinte de outra UF no regime normal (DIFAL) é recusada: ainda não é calculada.
-- **Simples:** o GEBAN acrescenta "DOCUMENTO EMITIDO POR ME OU EPP OPTANTE PELO SIMPLES NACIONAL. NAO GERA DIREITO A CREDITO FISCAL DE IPI." (Res. CGSN 140, art. 59).
+- **Simples:** o Decomplexus acrescenta "DOCUMENTO EMITIDO POR ME OU EPP OPTANTE PELO SIMPLES NACIONAL. NAO GERA DIREITO A CREDITO FISCAL DE IPI." (Res. CGSN 140, art. 59).
 - **Pagamento e cobrança:**
   - Venda a prazo (mais de uma parcela ou vencimento futuro): `indPag 1` e duplicatas 001, 002...
   - À vista: `indPag 0`, sem duplicata (NT 2025.001 recusa duplicata à vista).
   - Devoluções: `tPag 90`, sem pagamento.
 - **Devolução de venda:**
   - O contribuinte devolve com a NF-e dele: a chave é obrigatória e fica vinculada.
-  - Consumidor e não contribuinte: o GEBAN emite a NF-e de entrada (finalidade 4, CFOP 1202/2202, CSOSN 900 no Simples, PIS/COFINS 98, nota original referenciada).
+  - Consumidor e não contribuinte: o Decomplexus emite a NF-e de entrada (finalidade 4, CFOP 1202/2202, CSOSN 900 no Simples, PIS/COFINS 98, nota original referenciada).
 - **Devolução de compra:** NF-e de saída, finalidade 4, CFOP 5202/6202, referenciando a NF-e do fornecedor. A chave vem da entrada ou é informada na devolução.
 - **Sem contingência offline:** na NF-e não existe a contingência offline da NFC-e, porque o tpEmis 9 é só da NFC-e.
   - Sem resposta da SEFAZ, o documento fica `PENDENTE` e a operação não é gravada.
@@ -844,7 +844,7 @@ Cartão e PIX levam o grupo `card`: TEF Cielo = integrado (`tpIntegra 1`, CNPJ d
     - base dupla (`DFE_DIFAL_BASE_DUPLA_<UF> = S`): BC = (V − V × inter) / (1 − interna) e DIFAL = BC × interna − V × inter;
     - FCP = BC × FCP do destino.
   - A alíquota interna padrão vem da tabela de 2026: SP 18, RJ 20 (+2 FCP), MG 18, PR 19,5, RS 17, SC 17, BA 20,5, MA 23, PI 22,5, AL 20,5, SE 19 (+1 FCP) etc. Cada UF é ajustável por `DFE_ALIQ_INT_<UF>` e `DFE_FCP_<UF>`, porque as fontes divergem em BA, MA, PI, RO, SE e PR; confira com a SEFAZ de destino.
-  - Autorizada a nota, o GEBAN gera o título a pagar `DIFAL-<UF>-<n>` para `SEFAZ-<UF>` (conta 2.01.006) e lança `SN_FORA`.
+  - Autorizada a nota, o Decomplexus gera o título a pagar `DIFAL-<UF>-<n>` para `SEFAZ-<UF>` (conta 2.01.006) e lança `SN_FORA`.
   - O Simples continua fora do DIFAL (STF, ADI 5464).
 - **ICMS ST por MVA**, só na NF-e:
   - CSOSN 201 (com crédito), 202 e 203, e CST 10:
@@ -908,10 +908,10 @@ Cartão e PIX levam o grupo `card`: TEF Cielo = integrado (`tpIntegra 1`, CNPJ d
 - **Importação:**
   - Só da nota completa e autorizada, uma vez por nota.
   - Fornecedor pelo CNPJ; se não existir, é criado (`F` + 8 últimos dígitos do CNPJ) com o nome da nota.
-  - Cada item precisa do de-para "código do fornecedor → produto do GEBAN × fator" (ex.: caixa com 12 → fator 12). Se faltar algum, a importação lista os códigos.
-  - Sem pedido informado, o GEBAN gera um pedido da própria nota (`PN` + final da chave; sujeito à alçada) e faz a entrada com quantidade × fator, valor líquido do item e frete da nota.
+  - Cada item precisa do de-para "código do fornecedor → produto do Decomplexus × fator" (ex.: caixa com 12 → fator 12). Se faltar algum, a importação lista os códigos.
+  - Sem pedido informado, o Decomplexus gera um pedido da própria nota (`PN` + final da chave; sujeito à alçada) e faz a entrada com quantidade × fator, valor líquido do item e frete da nota.
   - A chave fica vinculada à entrada, pronta para a devolução de compra.
-- **Assinatura:** o GEBAN não confere a assinatura da nota do fornecedor; a SEFAZ já a validou ao autorizar.
+- **Assinatura:** o Decomplexus não confere a assinatura da nota do fornecedor; a SEFAZ já a validou ao autorizar.
 
 ### 21.6 SPED Fiscal: EFD ICMS/IPI (19/10/2026)
 
@@ -920,7 +920,7 @@ Cartão e PIX levam o grupo `card`: TEF Cielo = integrado (`tpIntegra 1`, CNPJ d
 - **De onde vem:** só dos XML guardados, no ambiente configurado (`DFE_AMBIENTE`).
   - Notas próprias (NF-e e NFC-e, saída ou entrada): C100 + C190, e C101 quando há DIFAL. Não há C170: o Guia dispensa os itens da NF-e de emissão própria.
   - Cancelada (02), denegada (04) e número inutilizado (05, pela data do protocolo): C100 só com a identificação. Rejeitadas e substituídas ficam fora.
-  - Entrada de fornecedor: só a importada com a nota completa (vínculo da chave + entrada + XML). C100 + C170 com o código do produto do GEBAN (de-para), C190, 0150 do fornecedor, 0190/0200 e 0220 quando a unidade da nota difere da do produto (fator do de-para).
+  - Entrada de fornecedor: só a importada com a nota completa (vínculo da chave + entrada + XML). C100 + C170 com o código do produto do Decomplexus (de-para), C190, 0150 do fornecedor, 0190/0200 e 0220 quando a unidade da nota difere da do produto (fator do de-para).
   - CFOP de entrada: 5/6/7 viram 1/2/3; compra para revenda vira x102 e com ST x403.
   - Crédito: o ICMS destacado nos CST 00, 10, 20, 51, 70 e 90. CSOSN de fornecedor do Simples vira CST x90 sem crédito (o crédito do art. 23 da LC 123 não é lançado).
 - **Recusas:** documento em contingência ou pendente na competência, contabilista incompleto (nome, CPF, CRC, e-mail, município), item de fornecedor sem de-para, ICMS a recolher sem código de receita.

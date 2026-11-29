@@ -1,4 +1,4 @@
-# 05 — Referência Técnica Completa do ERP GEBAN (Gestão Empresarial Brasileira e Automação em Nuvem)
+# 05 — Referência Técnica Completa do ERP Decomplexus (Gestão empresarial, desembaraçada)
 
 > **Autor:** Peder Munksgaard · **Data:** 26/09/2026 · **Idioma:** PT-BR
 > **Fontes primárias:** `src/*.prw` (83 arquivos, 635 `User Function` — todas catalogadas na seção 8,
@@ -12,7 +12,7 @@
 
 ## 1. Visão geral
 
-O GEBAN é o ERP da fictícia República das Bananias: monolito modular em **X-Polio** (`.prw`,
+O Decomplexus é o ERP da fictícia República das Bananias: monolito modular em **X-Polio** (`.prw`,
 encoding CP-1252, `#include "totvs.ch"`, só `User`/`Static Function`, notação húngara) sobre
 **Postgres multi-tenant**, compilado e executado pelo runtime próprio **AdvPP** (`advplc
 check/run/serve/build`). Entradas: `geban-proxy` `:8081` (reverse proxy same-origin da demo: `/pdv` e `/api/*` → GEBWEB, resto → `advplc serve src/GEBTUI.prw` na `:8082`), `advplc serve src/GEBTUI.prw` (interface web X-Polio) e `advplc run src/GEBWEB.prw` (API REST + PDV web `/pdv`, porta 8090) e `advplc run src/GEBSCHJOB.prw` (agendador, a cada minuto).
@@ -531,7 +531,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBSNPRD` | `GEBSNPRD(cProd, cAtiv, cST, cMono)` | Liga um produto (GF1) a uma atividade e marca ST e monofasico (S/N). |
 | `GEBSNEXP` | `GEBSNEXP(cChave, cExp)` | Marca (S) ou desmarca (N) uma nota (GF3_CHAVE) como exportacao. |
 | `GEBSNFER` | `GEBSNFER(cData, cDesc)` | Cadastra um feriado (municipal/estadual/bancario) AAAAMMDD para o vencimento do DAS. |
-| `GEBSNFOL` | `GEBSNFOL(cComp, nFolha, nRecExt, cAtiv)` | Informa a folha de salarios (com pro-labore e encargos, para o Fator R) e a receita de fora do GEBAN de uma competencia. |
+| `GEBSNFOL` | `GEBSNFOL(cComp, nFolha, nRecExt, cAtiv)` | Informa a folha de salarios (com pro-labore e encargos, para o Fator R) e a receita de fora do Decomplexus de uma competencia. |
 | `GEBSNAPU` | `GEBSNAPU(cComp)` | Apura o Simples Nacional da competencia, grava GSN2 (resumo) e GSN4 (por atividade/tipo/tributo), refazendo o mes. |
 | `GEBSNVENC` | `GEBSNVENC(cComp, nDia)` | Vencimento de tributo da competencia: dia nDia (padrao 20; 1 a 28) do mes seguinte; sabado, domingo e feriado passam para o proximo dia util. |
 | `GEBSNEXTRATO` | `GEBSNEXTRATO(cComp)` | Relatorio: extrato da apuracao de uma competencia (resumo, receita por atividade/tipo com a reparticao por tributo, totais por tributo e situacao da guia). |
@@ -1232,7 +1232,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 
 | Função | Assinatura | Propósito |
 |---|---|---|
-| `GEBTUI` | `GEBTUI()` | Interface do GEBAN em componentes X-Polio (PoApp): login (com troca de senha obrigatoria/expirada), empresa e filial, menu lateral com os modulos permitidos e uma pagina por... |
+| `GEBTUI` | `GEBTUI()` | Interface do Decomplexus em componentes X-Polio (PoApp): login (com troca de senha obrigatoria/expirada), empresa e filial, menu lateral com os modulos permitidos e uma pagina por... |
 | `GEBTUIBRWAPP` | `GEBTUIBRWAPP(bBloco)` | Desvia GEBTUIBRW para um bloco {/cAlias, cTitulo/ ...} (Nil = FWMBrowse). |
 | `GEBTUIEMPRESAS` | `GEBTUIEMPRESAS(cUsu)` | Lista empresas do catalogo para o menu (pares {cod, nome}). |
 | `GEBTUIFILIAL` | `GEBTUIFILIAL(cUsu, cEmp)` | Filiais do usuario na empresa, {{rotulo, codigo}} ("" = matriz). |

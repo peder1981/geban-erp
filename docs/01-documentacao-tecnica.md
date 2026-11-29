@@ -1,4 +1,4 @@
-# GEBAN — Gestão Empresarial Brasileira e Automação em Nuvem — Documentação Técnica
+# Decomplexus — Gestão empresarial, desembaraçada — Documentação Técnica
 
 > **Autor:** Peder Munksgaard · **Data:** 23/09/2026 · **Idioma:** PT-BR
 > **Fontes primárias:** `src/*.prw` (38 arquivos), `documentacao interna`,

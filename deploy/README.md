@@ -1,6 +1,6 @@
-# Instalação do GEBAN — Servidor (modelo central + web)
+# Instalação do Decomplexus — Servidor (modelo central + web)
 
-Leva o GEBAN (**Gestão Empresarial Brasileira e Automação em Nuvem**) — o ERP — para um servidor Linux (Debian/Ubuntu) com PostgreSQL.
+Leva o Decomplexus (**Gestão empresarial, desembaraçada**) — o ERP — para um servidor Linux (Debian/Ubuntu) com PostgreSQL.
 O varejista final não instala nada: acessa pelo navegador.
 
 ## Pré-requisitos

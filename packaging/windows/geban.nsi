@@ -1,4 +1,4 @@
-; GEBAN ERP — Gestão Empresarial Brasileira e Automação em Nuvem — instalador Windows all-in-one (NSIS)
+; Decomplexus ERP — Gestão empresarial, desembaraçada — instalador Windows all-in-one (NSIS)
 ; Instala por usuário em %LOCALAPPDATA%\GEBAN (não exige administrador).
 ; O geban-launcher.exe sobe o PostgreSQL embarcado, a interface web
 ; (advplc serve :8081), a API (:8090) e o agendador, e abre o navegador.
@@ -8,7 +8,7 @@
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 
-Name "GEBAN ERP"
+Name "Decomplexus ERP"
 OutFile "geban-setup.exe"
 InstallDir "$LOCALAPPDATA\GEBAN"
 InstallDirRegKey HKCU "Software\GEBAN" "InstallDir"
@@ -26,16 +26,21 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 !insertmacro MUI_LANGUAGE "English"
 
-Section "GEBAN ERP" SecMain
+Section "Decomplexus ERP" SecMain
     SetOutPath "$INSTDIR"
     File /r "payload\*.*"
 
+    ; Limpa atalhos de instalações antigas (marca anterior "GEBAN ERP")
+    Delete "$DESKTOP\GEBAN ERP.lnk"
+    Delete "$SMPROGRAMS\GEBAN\GEBAN ERP.lnk"
+    Delete "$SMPROGRAMS\GEBAN\Desinstalar GEBAN.lnk"
+
     ; Atalho na área de trabalho e no menu iniciar
-    CreateShortcut "$DESKTOP\GEBAN ERP.lnk" "$INSTDIR\geban-launcher.exe" \
+    CreateShortcut "$DESKTOP\Decomplexus.lnk" "$INSTDIR\geban-launcher.exe" \
         "" "$INSTDIR\geban-launcher.exe" 0
     CreateDirectory "$SMPROGRAMS\GEBAN"
-    CreateShortcut "$SMPROGRAMS\GEBAN\GEBAN ERP.lnk" "$INSTDIR\geban-launcher.exe"
-    CreateShortcut "$SMPROGRAMS\GEBAN\Desinstalar GEBAN.lnk" "$INSTDIR\uninstall.exe"
+    CreateShortcut "$SMPROGRAMS\GEBAN\Decomplexus.lnk" "$INSTDIR\geban-launcher.exe"
+    CreateShortcut "$SMPROGRAMS\GEBAN\Desinstalar Decomplexus.lnk" "$INSTDIR\uninstall.exe"
 
     ; Inicialização automática no logon do usuário (launcher é leve:
     ; verifica se já está no ar e sai se sim — ver nota no launcher)
@@ -51,7 +56,7 @@ Section "GEBAN ERP" SecMain
 
     ; Pergunta se quer iniciar agora
     MessageBox MB_YESNO|MB_ICONQUESTION \
-        "GEBAN instalado em $INSTDIR.$\n$\nDeseja iniciar agora?" IDYES StartNow IDNO Done
+        "Decomplexus instalado em $INSTDIR.$\n$\nDeseja iniciar agora?" IDYES StartNow IDNO Done
     StartNow:
         Exec '"$INSTDIR\geban-launcher.exe"'
     Done:
@@ -71,5 +76,6 @@ Section "Uninstall"
     DeleteRegKey HKCU "Software\GEBAN"
     RMDir /r "$INSTDIR"
     Delete "$DESKTOP\GEBAN ERP.lnk"
+    Delete "$DESKTOP\Decomplexus.lnk"
     RMDir /r "$SMPROGRAMS\GEBAN"
 SectionEnd

@@ -1,4 +1,4 @@
-# 06 — Guia Funcional do ERP GEBAN — Gestão Empresarial Brasileira e Automação em Nuvem (fluxos, integrações e operação)
+# 06 — Guia Funcional do ERP Decomplexus — Gestão empresarial, desembaraçada (fluxos, integrações e operação)
 
 > **Autor:** Peder Munksgaard · **Data:** 26/09/2026 · **Idioma:** PT-BR
 > **Fontes:** `docs/02-regras-negocio.md`, `src/*.prw`, suíte 67/67 PASS em 26/09/2026.

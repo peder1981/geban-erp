@@ -1,4 +1,4 @@
-// geban-launcher — bootstrap do GEBAN all-in-one para Windows.
+// geban-launcher — bootstrap do Decomplexus all-in-one para Windows.
 //
 // Sobe, nesta ordem, sem exigir terminal nem administrador:
 //  1. PostgreSQL embarcado (pg/bin do instalador): initdb na primeira
@@ -56,7 +56,7 @@ func main() {
 	if err != nil {
 		fatal("config: %v", err)
 	}
-	logf("GEBAN launcher — dir=%s", cfg.Dir)
+	logf("Decomplexus launcher — dir=%s", cfg.Dir)
 
 	if err := run(cfg); err != nil {
 		fatal("%v", err)
@@ -412,6 +412,6 @@ func logf(format string, args ...any) {
 }
 
 func fatal(format string, args ...any) {
-	fmt.Fprintf(os.Stderr, "GEBAN: "+format+"\n", args...)
+	fmt.Fprintf(os.Stderr, "Decomplexus: "+format+"\n", args...)
 	os.Exit(1)
 }

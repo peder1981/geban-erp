@@ -496,7 +496,7 @@ User Function GEBDFEMONTA(oNF)
     EndIf
     cX += DFETag("tpEmis", cTpEmis) + DFETag("cDV", Right(cChave, 1)) + DFETag("tpAmb", cTpAmb) + DFETag("finNFe", DFEPadrao(DFEJ(oNF, "FINNFE"), "1")) + ;
         DFETag("indFinal", DFEPadrao(DFEJ(oNF, "INDFINAL"), "1")) + DFETag("indPres", DFEPadrao(DFEJ(oNF, "INDPRES"), "1")) + ;
-        DFETag("procEmi", "0") + DFETag("verProc", GEBDFETXT(DFEPadrao(DFEJ(oNF, "VERPROC"), "GEBAN"), 20))
+        DFETag("procEmi", "0") + DFETag("verProc", GEBDFETXT(DFEPadrao(DFEJ(oNF, "VERPROC"), "Decomplexus"), 20))
     If !(cTpEmis == "1")
         cX += DFETag("dhCont", DFEJ(oNF, "DHCONT")) + DFETag("xJust", GEBDFETXT(DFEJ(oNF, "XJUST"), 256))
     EndIf

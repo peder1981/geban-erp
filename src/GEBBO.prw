@@ -148,7 +148,7 @@ Return {;
     {"POST", "compras/nfe-buscar", "COMPRAS", "PEDID", "Busca na SEFAZ as NF-e emitidas contra o CNPJ"}, ;
     {"GET", "compras/nfe-recebidas", "COMPRAS", "PEDID", "Relatorio: NF-e recebidas de fornecedores"}, ;
     {"POST", "compras/nfe-manifestar", "COMPRAS", "PEDID", "Manifestacao do destinatario"}, ;
-    {"POST", "compras/de-para", "COMPRAS", "PEDID", "Produto do fornecedor = produto do GEBAN (fator)"}, ;
+    {"POST", "compras/de-para", "COMPRAS", "PEDID", "Produto do fornecedor = produto do Decomplexus (fator)"}, ;
     {"POST", "compras/nfe-importar", "COMPRAS", "PEDID", "Importa a NF-e recebida como entrada de compra"}}
 
 // Rota {metodo, rota, menu, item, descricao}; {} se nao existe.

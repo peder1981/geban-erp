@@ -29,7 +29,7 @@ User Function GEBPIXBRCODE(cChave, nValor, cTxid)
         cTxid := "***"
     EndIf
     cTxid := PixAscii(Upper(AllTrim(cTxid)), 25)
-    cNome := PixAscii(Upper(AllTrim(BOPARM("LOJ_PIX_NOME", "GEBAN DEMO"))), 25)
+    cNome := PixAscii(Upper(AllTrim(BOPARM("LOJ_PIX_NOME", "DECOMPLEXUS"))), 25)
     cCidade := PixAscii(Upper(AllTrim(BOPARM("LOJ_PIX_CIDADE", "SAO PAULO"))), 15)
 
     // Merchant Account Information (ID 26): GUI fixa + chave

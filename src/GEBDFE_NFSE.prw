@@ -118,7 +118,7 @@ User Function GEBDFEDPSXML(oD)
         cOp := "2"
     EndIf
     cX := '<DPS xmlns="' + NFSE_NS + '" versao="1.01"><infDPS Id="' + oD["ID"] + '">' + NTag("tpAmb", oD["TPAMB"]) + NTag("dhEmi", oD["DHEMI"]) + ;
-        NTag("verAplic", "GEBAN_1.0") + NTag("serie", cValToChar(oD["SERIE"])) + NTag("nDPS", cValToChar(oD["NDPS"])) + ;
+        NTag("verAplic", "DECOMPLEXUS_1.0") + NTag("serie", cValToChar(oD["SERIE"])) + NTag("nDPS", cValToChar(oD["NDPS"])) + ;
         NTag("dCompet", Left(oD["DCOMPET"], 4) + "-" + SubStr(oD["DCOMPET"], 5, 2) + "-" + Right(oD["DCOMPET"], 2)) + NTag("tpEmit", "1") + ;
         NTag("cLocEmi", oD["CLOCEMI"]) + "<prest>" + NTag("CNPJ", GEBDFEDIG(oE["CNPJ"]))
     If !(BOCOL(oE["IM"]) == "")
@@ -412,7 +412,7 @@ Return {.T., "NFS-e cancelada"}
 // Pedido de registro do evento de cancelamento (e101101), sem assinatura.
 User Function GEBDFEPEDCANC(cChave, cTpAmb, cDh, cCNPJ, cMotivo, cTexto)
 Return '<pedRegEvento xmlns="' + NFSE_NS + '" versao="1.01"><infPedReg Id="PRE' + cChave + '101101">' + NTag("tpAmb", cTpAmb) + ;
-    NTag("verAplic", "GEBAN_1.0") + NTag("dhEvento", cDh) + NTag("CNPJAutor", GEBDFEDIG(cCNPJ)) + NTag("chNFSe", cChave) + "<e101101>" + ;
+    NTag("verAplic", "DECOMPLEXUS_1.0") + NTag("dhEvento", cDh) + NTag("CNPJAutor", GEBDFEDIG(cCNPJ)) + NTag("chNFSe", cChave) + "<e101101>" + ;
     NTag("xDesc", "Cancelamento de NFS-e") + NTag("cMotivo", cMotivo) + NTag("xMotivo", GEBDFETXT(cTexto, 255)) + "</e101101></infPedReg></pedRegEvento>"
 
 /*/{Protheus.doc} GEBDFENFSERESOLVE

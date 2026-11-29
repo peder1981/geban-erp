@@ -1,4 +1,4 @@
-// geban-proxy — reverse proxy same-origin do ambiente de demonstracao GEBAN.
+// geban-proxy — reverse proxy same-origin do ambiente de demonstracao Decomplexus.
 //
 // Expõe um unico ponto de entrada (padrao :8081) que divide o trafego:
 //

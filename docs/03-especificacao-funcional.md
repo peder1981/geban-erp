@@ -1,11 +1,11 @@
-# 03 — Especificação Funcional — ERP GEBAN (Gestão Empresarial Brasileira e Automação em Nuvem)
+# 03 — Especificação Funcional — ERP Decomplexus (Gestão empresarial, desembaraçada)
 
 > **Data:** 23/09/2026 · **Idioma:** PT-BR · **Autor:** Peder Munksgaard
 > **Base real:** `src/*.prw` (84 fontes) + `documentacao interna` + `documentacao interna`
 > **Atualização 21/11/2026:** este é o documento de especificação original. Desde então: o banco é
 > **Postgres** multi-empresa (um schema por empresa); a entrada é `advplc serve src/GEBTUI.prw`
 > (interface X-Polio, capítulo 9), mais a API REST (`src/GEBWEB.prw`) e o agendador
-> (`src/GEBSCHJOB.prw`); a interface antiga (`GEBAN.prw`, `GEBGUI_*`, `GEBEXP_WEB`) foi removida.
+> (`src/GEBSCHJOB.prw`); a interface antiga (`Decomplexus.prw`, `GEBGUI_*`, `GEBEXP_WEB`) foi removida.
 > As regras de negócio descritas aqui continuam valendo; a referência de funções atual está em
 > `docs/05-referencia-tecnica.md` (seção 8).
 >
@@ -67,8 +67,8 @@ GE5 fila (`FILIAL/CHAVE/PAYLD/STATUS`).
 
 ### 1.3 Fluxo principal (numerado)
 
-1. Ao abrir a interface, `GEBDBProvisionaCatalogo()` → `GENMIG()` cria GE1–GE5 + índices → log `GEBAN Nucleo online - Bananias`, retorna `.T.`
-   (falha em qualquer `CREATE` → log `GEBAN Nucleo FAIL - GENMIG falhou`, `.F.`).
+1. Ao abrir a interface, `GEBDBProvisionaCatalogo()` → `GENMIG()` cria GE1–GE5 + índices → log `Decomplexus Nucleo online - Bananias`, retorna `.T.`
+   (falha em qualquer `CREATE` → log `Decomplexus Nucleo FAIL - GENMIG falhou`, `.F.`).
 2. `MenuDef()` expõe Núcleo/Fiscal/Derrama/Estoque/Contábil (ações ainda stubs via `ConOut`).
 3. Cadastro/auditoria: `GEBAUD(cUsuario, cEvento, cMotivo)` grava GE3 (seção 0).
 4. Parametrização: linhas GE4 (`EVENTO` → `MODO`) lidas por `GEBCFG(cChave)` (scan `FILIAL+EVENTO+D_E_L_E_T_`).
@@ -99,12 +99,12 @@ GE5 fila (`FILIAL/CHAVE/PAYLD/STATUS`).
 | Regra | Mensagem (`ConOut`) |
 |-------|---------------------|
 | GENMIG inicia | `GENMIGCatalogo criando GE1-GE2 (public)` + `GENMIGEmpresa criando GE3-GE5` |
-| GEBAN OK / FAIL | `GEBAN Nucleo online - Bananias` / `GEBAN Nucleo FAIL - GENMIG falhou` |
+| Decomplexus OK / FAIL | `Decomplexus Nucleo online - Bananias` / `Decomplexus Nucleo FAIL - GENMIG falhou` |
 | Auditoria gravada | `AUD <usuario> <evento> <motivo>` |
 | Mentor trava / libera / libera com BO | `Mentor travou <ev>` / `Mentor liberou <ev>` / `Mentor liberou com BO <ev>` |
 | Fila gravada | `FILA <chave>` |
 | CTB stub / real / desbalanceado | `CTB stub <origem> <valor>` / `CTB <origem> <valor>` + `CTBGRV <lote> <tipo>` / `CTB desbalanceado <lote>` |
-| `GEBCAD`/menu stubs | `GEBCAD Cadastros GE1/GE2/GE3 online`, `GEBAN <modulo> - stub …` |
+| `GEBCAD`/menu stubs | `GEBCAD Cadastros GE1/GE2/GE3 online`, `Decomplexus <modulo> - stub …` |
 
 ### 1.7 Parâmetros GE4 (núcleo)
 

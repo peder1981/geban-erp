@@ -229,7 +229,7 @@ User Function GEBDFENFCE(cDoc, aItens, aPag, cCPF)
     oNF["TPAMB"] := cAmb
     oNF["NATOP"] := "VENDA"
     oNF["CMUNFG"] := oE["CMUN"]
-    oNF["VERPROC"] := "GEBAN 1.0"
+    oNF["VERPROC"] := "Decomplexus 1.0"
     oNF["EMIT"] := oE
     oNF["DEST"] := oD
     oNF["ITENS"] := aIt

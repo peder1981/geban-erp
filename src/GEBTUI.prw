@@ -53,7 +53,7 @@ Static bTUIBrw := Nil
 Static s_oTUIMenu := Nil
 
 /*/{Protheus.doc} GEBTUI
-    Interface do GEBAN em componentes X-Polio (PoApp): login (com troca de
+    Interface do Decomplexus em componentes X-Polio (PoApp): login (com troca de
     senha obrigatoria/expirada), empresa e filial, menu lateral com os
     modulos permitidos e uma pagina por modulo: tabelas ao vivo (PoTable)
     e as operacoes como formularios de tela unica, que chamam as mesmas
@@ -78,7 +78,7 @@ Return .T.
 /*/{Protheus.doc} TUILogin
     Tela de acesso: o po-page-login nativo (cabecalho de produto, painel
     de destaque, cartao de credenciais) com a marca oficial — antes era
-    um PoWidget improvisado ("GEBAN - gestao empresarial").
+    um PoWidget improvisado ("Decomplexus - gestao empresarial").
     OnLogin e' sincrono: .F. mostra loginErrorPattern na propria tela.
     @type function
     @author Peder Munksgaard
@@ -639,8 +639,8 @@ Return { ;
     {"Compras", 0, 0, "NF-e: manifestar", {{"Chave da NF-e recebida", "C", ""}, ;
         {"Evento", {{"Ciencia", "CIENCIA"}, {"Confirmacao", "CONFIRMACAO"}, {"Desconhecimento", "DESCONHECIMENTO"}, {"Nao realizada", "NAO_REALIZADA"}}, "CIENCIA"}, ;
         {"Justificativa (so' nao realizada; minimo 15 letras)", "C", ""}}, {|u, a| TUIManif(a)}, "BO", "", aPed}, ;
-    {"Compras", 0, 0, "NF-e: produto do fornecedor = produto do GEBAN", {{"Fornecedor (codigo no GEBAN)", "C", "", "GCP1_COD"}, {"Codigo do produto na nota", "C", ""}, ;
-        {"Produto no GEBAN", "C", ""}, {"Fator (unidades do GEBAN por unidade da nota)", "N", 1}}, {|u, a| GEBDFEDEPARA(a[1], a[2], a[3], a[4])}, "BO", "", aPed}, ;
+    {"Compras", 0, 0, "NF-e: produto do fornecedor = produto do Decomplexus", {{"Fornecedor (codigo no Decomplexus)", "C", "", "GCP1_COD"}, {"Codigo do produto na nota", "C", ""}, ;
+        {"Produto no Decomplexus", "C", ""}, {"Fator (unidades do Decomplexus por unidade da nota)", "N", 1}}, {|u, a| GEBDFEDEPARA(a[1], a[2], a[3], a[4])}, "BO", "", aPed}, ;
     {"Compras", 0, 0, "NF-e: importar como entrada", {{"Chave da NF-e recebida", "C", ""}, {"Pedido de compra (vazio = gera da nota)", "C", "", "GCP3_NUM"}, ;
         {"Data (AAAAMMDD)", "C", cHoje}}, {|u, a| GEBDFEIMPORTA(a[1], a[2], a[3])}, "BO", "", aPed}, ;
     {"Compras", 0, 0, "Relatorio: pedidos em aberto", {}, {|u, a| GEBCPXABERTOS()}, "REL", "", aPed}, ;
@@ -683,7 +683,7 @@ Return { ;
     {"Fiscal", 0, 0, "Simples: nota de exportacao", {{"Chave da nota", "C", "", "GF3_CHAVE"}, {"Exportacao", {{"Sim", "S"}, {"Nao", "N"}}, "S"}}, ;
         {|u, a| GEBSNEXP(a[1], a[2])}, "BO", "", aApu}, ;
     {"Fiscal", 0, 0, "Simples: folha e receita externa do mes", {{"Competencia (AAAAMM)", "C", cComp}, ;
-        {"Folha do mes (salarios + pro-labore + encargos)", "N", 0}, {"Receita do mes fora do GEBAN", "N", 0}, {"Atividade da receita (vazio = anexo padrao)", "C", ""}}, ;
+        {"Folha do mes (salarios + pro-labore + encargos)", "N", 0}, {"Receita do mes fora do Decomplexus", "N", 0}, {"Atividade da receita (vazio = anexo padrao)", "C", ""}}, ;
         {|u, a| GEBSNFOL(a[1], a[2], a[3], a[4])}, "BO", "", aApu}, ;
     {"Fiscal", 0, 0, "Simples: feriado municipal/estadual", {{"Data do feriado (AAAAMMDD)", "C", ""}, {"Descricao", "C", ""}}, ;
         {|u, a| GEBSNFER(a[1], a[2])}, "BO", "", aApu}, ;
@@ -727,7 +727,7 @@ Return { ;
         {|u, a, it| GEBFATFAT(a[1], it, a[2], "")}, "BO", "", aFat, Nil, ;
         {{"Produto a faturar (sem itens = todo o saldo)", "C", ""}, {"Quantidade", "N", 0}}}, ;
     {"Faturamento", 0, 0, "Devolucao de venda", {{"Nota", "C", ""}, {"Data (AAAAMMDD)", "C", cHoje}, ;
-        {"Chave da NF-e de devolucao do cliente (so' contribuinte; vazio = o GEBAN emite)", "C", ""}}, ;
+        {"Chave da NF-e de devolucao do cliente (so' contribuinte; vazio = o Decomplexus emite)", "C", ""}}, ;
         {|u, a, it| GEBFATDEV(a[1], it, a[2], a[3])}, "BO", "", aFat, Nil, ;
         {{"Produto devolvido", "C", ""}, {"Quantidade", "N", 0}}}, ;
     {"Financeiro", 0, 0, "Baixar titulo", {{"Tipo", {"PAGAR", "RECEBER"}, "RECEBER"}, {"Documento", "C", ""}, {"Valor", "N", 0}}, {|u, a| GEBRESTFINBAI(u, a)}, "200", "Titulo baixado."}, ;

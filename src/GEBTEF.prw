@@ -304,7 +304,7 @@ Static Function TEFCielo(cOper, cId, nValor, nParc, cRef, cExt)
         // Texto montado a mao: no AdvPP 4.4.5, ToJson nao serializa JsonObject aninhado.
         cBody := '{"MerchantOrderId":"' + TEFJs(cId) + '","Payment":{"Type":"CreditCard","Amount":' + cCents + ;
             ',"Installments":' + BONUM(nParc, 0) + ',"Capture":false,"SoftDescriptor":"GEBAN","CreditCard":{"CardNumber":"' + ;
-            TEFJs(BOPARM("LOJ_CIELO_CARTAO", "4024007153763191")) + '","Holder":"GEBAN TEF","ExpirationDate":"12/2035","SecurityCode":"123",' + ;
+            TEFJs(BOPARM("LOJ_CIELO_CARTAO", "4024007153763191")) + '","Holder":"DECOMPLEXUS TEF","ExpirationDate":"12/2035","SecurityCode":"123",' + ;
             '"Brand":"' + TEFJs(BOPARM("LOJ_CIELO_BANDEIRA", "Visa")) + '"}}}'
         cResp := HttpQuote(cUrl + "/1/sales", "POST", "", cBody, nTmo, aHead)
     ElseIf cOper == "confirmar"
