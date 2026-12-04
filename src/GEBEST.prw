@@ -404,7 +404,7 @@ Return {.T., "posicao", {aLin, {{"valor_total", Round(nTot, 2)}, {"itens_abaixo_
 /*/{Protheus.doc} GEBESTCTL
     Controle do produto: rastro N (nenhum), L (lote, com validade opcional)
     ou S (numero de serie: uma unidade por serie) e endereco S/N. So' muda
-    com o produto sem saldo (como).
+    com o produto sem saldo.
     @type Cadastro estoque
     @author Peder Munksgaard
     @since 18/10/2026

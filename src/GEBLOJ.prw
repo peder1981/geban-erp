@@ -14,7 +14,7 @@
 
 /*/{Protheus.doc} GEBLOJ
     Frente de loja (inspirado em SLG/LOJA120, LOJA701 e SL1/SL2/SL4 do
-    : caixa, venda assistida, cupom, itens e pagamentos).
+    ERP de referência: caixa, venda assistida, cupom, itens e pagamentos).
     - GLJ1 caixas (conta financeira do dinheiro e armazem); GLJ2 sessao
       (abertura com fundo de troco, fechamento com valor contado,
       esperado e diferenca).

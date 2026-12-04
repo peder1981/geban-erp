@@ -5,7 +5,7 @@
     Simples Nacional (LC 123/2006, redacao da LC 155/2016): apuracao
     mensal do DAS para empresas do Simples que usam o GEBAN.
     Faixas e reparticao por tributo conferidas com a carga do FISA150 do
-    (Anexos I a V).
+    ERP de referência (Anexos I a V).
     - Receita do mes = itens de notas AUTORIZADAS (GF4_BASE) + receita
       informada fora do GEBAN (GSN1_REC). RBT12 = receita dos 12 meses
       ANTERIORES (notas GF3_BASE + GSN1_REC), mercado interno + externo.

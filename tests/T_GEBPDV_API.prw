@@ -174,7 +174,7 @@ Static Function Corpo(aRet)
 
     If ValType(aRet) == "A" .And. Len(aRet) >= 3 .And. aRet[1] == "__RAW_HTTP__"
         oJ := JsonObject():New()
-        // AdvPP: FromJson devolve .T./.F.;: Nil ou a mensagem de erro.
+        // AdvPP: FromJson devolve .T./.F.; o ERP de referência devolve Nil ou a mensagem de erro.
         If ValType(oJ:FromJson(aRet[3])) == "C" .Or. Len(oJ:GetNames()) == 0
             ConOut("  corpo nao e' JSON: " + Left(aRet[3], 200))
             oJ := Nil

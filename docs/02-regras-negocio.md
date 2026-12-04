@@ -111,7 +111,7 @@ No `SIMPLES`, o IBS/CBS vai dentro do DAS: a apuração só grava a GF5, sem gui
 
 ## 5.1 Simples Nacional — DAS (`GEBSN.prw`, GSN1–GSN8)
 
-Regras da LC 123/2006, na redação da LC 155/2016. As faixas e os percentuais de repartição são os mesmos que carrega no `FISA150`.
+Regras da LC 123/2006, na redação da LC 155/2016. As faixas e os percentuais de repartição são os mesmos que o ERP carrega no `FISA150`.
 
 **Receita e RBT12**
 - **Receita do mês** = itens de notas `AUTORIZADA` da competência (`GF4_BASE`) + receita informada fora do Decomplexus (`GSN1_REC`). Nota em fila não conta.
@@ -555,9 +555,9 @@ Os trackers (`src/GEBEXP_TRAK.prw`) permitem acompanhar o ciclo completo de cada
 | `GEBRELMENTOR(cEmpresa)` | `{{evento, modo}, ...}` | Configurações do mentor por empresa |
 | `GEBRELCADASTROS(cEmpresa)` | `{nProd, nForn, nCli, nCont}` | Contagem de cadastros ativos |
 
-## 19. Backoffice inspirado (estoque/custos, financeiro, contábil, compras, faturamento, frente de loja)
+## 19. Backoffice inspirado no ERP de referência (estoque/custos, financeiro, contábil, compras, faturamento, frente de loja)
 
-Fontes: `GEBBOLIB`, `GEBCTX`, `GEBEST`, `GEBFNX`, `GEBCPX`, `GEBFAT`, `GEBLOJ`, `GEBBO` (API) e `GEBTUIBO` (telas). Desenho: `documentacao interna`. Os fontes serviram só de referência de regra; nenhum código foi copiado.
+Fontes: `GEBBOLIB`, `GEBCTX`, `GEBEST`, `GEBFNX`, `GEBCPX`, `GEBFAT`, `GEBLOJ`, `GEBBO` (API) e `GEBTUIBO` (telas). Desenho: `documentacao interna`. Os fontes do ERP de referência 12.1.2510 serviram só de guia de regra; nenhum código foi copiado.
 
 **Regras comuns**
 - Tabelas novas no schema da empresa, criadas no primeiro uso. Nenhum `ALTER TABLE` em tabela antiga: dado novo de uma entidade antiga vai em tabela própria.

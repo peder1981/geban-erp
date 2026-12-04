@@ -4,7 +4,7 @@
 
 /*/{Protheus.doc} GEBCTX
     Contabilidade do backoffice (inspirada em CT1/CT5/CT2/CTBR400/CTBR040 do
-    ).
+    ERP de referência).
     - GEBCTXMIG: amplia o plano de contas (GC1) e o lancamento padrao por
       evento (GC4), inserindo so' o que falta (nao muda contas ja
       configuradas pela empresa).
