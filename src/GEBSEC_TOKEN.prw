@@ -44,6 +44,7 @@ User Function GEBSECTOKEN(cUsuario, cEmpresa, cFilial, cIP)
     Local cToken    := ""
     Local cData     := ""
     Local cHora     := ""
+    Local cSig      := ""
     Local cExpires  := ""
     Local cEmp      := ""
     Local cFil      := ""
@@ -88,6 +89,21 @@ User Function GEBSECTOKEN(cUsuario, cEmpresa, cFilial, cIP)
             RestArea(aArea)
         EndIf
         Return ""
+    EndIf
+
+    // Pos-quantico: token emitido como "base.sig" (sig = ML-DSA-65 da
+    // chave geban-svc, ver docs/pq-migration). Assinatura sobre o token
+    // base apenas -- prova de emissao pelo servico, verificavel ANTES
+    // de tocar no banco (GEBSECTOKENPQV). Modo off nao assina (token
+    // legado de 64 hex); natives PQC* exigem advplc >= 5.1.0 e
+    // GEBAN_SVC_PQ_PASS no ambiente do processo.
+    If GBSPQMode() != "off"
+        cSig := PQCSign("geban-svc", cToken)
+        If cSig != ""
+            cToken := cToken + "." + cSig
+        Else
+            ConOut("GEBSECTOKEN: PQCSign falhou (chave/passphrase?) - emitindo token sem assinatura")
+        EndIf
     EndIf
 
     // Expiracao: 8 horas (480 min) a partir de agora. NAO usar
@@ -191,6 +207,54 @@ User Function GEBSECTOKENDEL(cToken)
         RestArea(aArea)
     EndIf
 Return lOk
+
+// GBSPQMode() -> "off" | "hybrid" | "enforce" via GEBAN_PQ_MODE.
+// Default "off": comportamento identico ao legado (nenhum native PQC*
+// e' chamado -- seguro com advplc < 5.1.0). "hybrid" emite assinado e
+// aceita legado; "enforce" exige assinatura valida.
+Static Function GBSPQMode()
+    Local cMode := Lower(AllTrim(GetEnv("GEBAN_PQ_MODE")))
+    If cMode != "hybrid" .And. cMode != "enforce"
+        cMode := "off"
+    EndIf
+Return cMode
+
+// GEBSECTOKENPQV(cToken) -> .T. se o token passa na camada PQ.
+// Chamado pelos pontos de autenticacao ANTES do SELECT em GE2_TOK:
+// token com assinatura adulterada morre aqui, sem I/O de banco.
+// Regras:
+//   off      -> sempre .T. (nao verifica; natives podem nem existir)
+//   hybrid   -> token "base.sig" exige PQCVerify; token sem "." passa
+//   enforce  -> exige "base.sig" com PQCVerify valido
+User Function GEBSECTOKENPQV(cToken)
+    Local cTok  := ""
+    Local cMode := GBSPQMode()
+    Local nDot  := 0
+    Local cBase := ""
+    Local cSig  := ""
+
+    If cToken == Nil
+        Return .F.
+    EndIf
+    cTok := AllTrim(cToken)
+    If cTok == ""
+        Return .F.
+    EndIf
+    If cMode == "off"
+        Return .T.
+    EndIf
+
+    nDot := At(".", cTok)
+    If nDot == 0
+        // Token legado (64 hex, sem assinatura).
+        Return (cMode == "hybrid")
+    EndIf
+    cBase := SubStr(cTok, 1, nDot - 1)
+    cSig  := SubStr(cTok, nDot + 1)
+    If Len(cBase) != 64 .Or. cSig == ""
+        Return .F.
+    EndIf
+Return PQCVerify("geban-svc", cBase, cSig)
 
 // GBSTokAleatorio() -> 64 hex de 2 UUID v4 (crypto/rand), ou "" se falhar.
 Static Function GBSTokAleatorio()

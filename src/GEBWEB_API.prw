@@ -103,6 +103,15 @@ Static Function GEBWAPIAUTH(cTok, cEmp)
         Return {.F., ""}
     EndIf
     // Token vem da URL (nao confiavel): sempre escapado (GEBDBQuote).
+    // Camada PQ primeiro (GEBSECTOKENPQV): assinatura ML-DSA invalida
+    // morre aqui sem tocar no banco; modo off/hybrid/enforce via
+    // GEBAN_PQ_MODE (ver GEBSEC_TOKEN.prw).
+    If !GEBSECTOKENPQV(cToken)
+        If Len(aArea) > 0
+            RestArea(aArea)
+        EndIf
+        Return {.F., ""}
+    EndIf
     // Alem do token valido: usuario ainda ativo e ainda vinculado a
     // empresa (excluir usuario ou remover vinculo derruba a sessao na hora).
     aTokRow := TCSqlQuery("SELECT T.TOK_USUARIO, T.TOK_EMPRESA FROM public.GE2_TOK T " + ;
