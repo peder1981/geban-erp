@@ -36,20 +36,38 @@ package main
 
 import (
 	"bytes"
+	"crypto/tls"
+	"crypto/x509"
 	"flag"
 	"io"
 	"log"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
 )
 
-func proxyTo(target string) *httputil.ReverseProxy {
+func proxyTo(target, caFile string) *httputil.ReverseProxy {
 	u, err := url.Parse(target)
 	if err != nil {
 		log.Fatalf("alvo invalido %q: %v", target, err)
 	}
 	p := httputil.NewSingleHostReverseProxy(u)
+	if caFile != "" && u.Scheme == "https" {
+		// CA interna do homelab: so' confia no PEM informado (pin),
+		// nao no pool do sistema — o cert dos backends e' self-signed.
+		pem, err := os.ReadFile(caFile)
+		if err != nil {
+			log.Fatalf("ca %s: %v", caFile, err)
+		}
+		pool := x509.NewCertPool()
+		if !pool.AppendCertsFromPEM(pem) {
+			log.Fatalf("ca %s: nenhum cert PEM valido", caFile)
+		}
+		p.Transport = &http.Transport{
+			TLSClientConfig: &tls.Config{RootCAs: pool},
+		}
+	}
 	p.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
 		log.Printf("proxy %s -> %s: %v", r.URL.Path, target, err)
 		http.Error(w, "backend indisponivel", http.StatusBadGateway)
@@ -88,11 +106,12 @@ func main() {
 	perif := flag.String("perif", "http://127.0.0.1:9100", "backend do servico de perifericos (WebSocket)")
 	pqKey := flag.String("pq-key", "", "key file v2 ML-DSA-65 para assinar requests (X-PQ-Sig); vazio desliga")
 	pqPass := flag.String("pq-pass", "", "arquivo com a passphrase do key file v2")
+	caFile := flag.String("ca", "", "PEM da CA interna para backends https (pin)")
 	flag.Parse()
 
-	pERP := proxyTo(*erp)
-	pWEB := proxyTo(*web)
-	pPER := proxyTo(*perif)
+	pERP := proxyTo(*erp, *caFile)
+	pWEB := proxyTo(*web, *caFile)
+	pPER := proxyTo(*perif, *caFile)
 
 	if *pqKey != "" {
 		signer, err := loadPQSigner(*pqKey, *pqPass)
