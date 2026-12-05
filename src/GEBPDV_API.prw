@@ -1,3 +1,19 @@
+// Decomplexus (GEBAN-ERP) - ERP em AdvPL/X-Polio
+// Copyright (C) 2026 Peder Munksgaard
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 #include "totvs.ch"
 #include "GEBDB_CORE.prw"
 #include "GEBREST.prw"
@@ -332,7 +348,7 @@ User Function GEBPDVRELCOM(cUsuario, aBody)
 Return PDVRES(aR[1], aR[2], aR)
 
 /*/{Protheus.doc} GEBPDVPERIFLIST
-    Lista periféricos configurados via API REST.
+    Lista perifï¿½ricos configurados via API REST.
     @type Consulta periferico
     @author Peder Munksgaard
     @since 21/10/2026
@@ -375,7 +391,7 @@ User Function GEBPDVPERIFLIST(cUsuario, cTipo)
 Return PDVRES(.T., "perifericos_listados", aR)
 
 /*/{Protheus.doc} GEBPDVPERIFREG
-    Registra periférico via API REST.
+    Registra perifï¿½rico via API REST.
     @type Cadastro periferico
     @author Peder Munksgaard
     @since 21/10/2026
@@ -426,7 +442,7 @@ User Function GEBPDVPERIFREG(cUsuario, aBody)
 Return PDVRES(.T., "periferico_registrado: " + cNome, nId)
 
 /*/{Protheus.doc} GEBPDVPERIFDEL
-    Remove periférico via API REST.
+    Remove perifï¿½rico via API REST.
     @type Remocao periferico
     @author Peder Munksgaard
     @since 21/10/2026
@@ -495,7 +511,7 @@ User Function GEBPDVSANGRIA(cUsuario, aBody)
 
 Return PDVRES(aR[1], aR[2], {})
 
-// ===== RELATÓRIOS COM EXPORTAÇÃO =====
+// ===== RELATï¿½RIOS COM EXPORTAï¿½ï¿½O =====
 
 /*/{Protheus.doc} GEBPDVRELGERCSV
     Relatorio gerencial exportado como CSV.
@@ -1039,7 +1055,7 @@ User Function GEBPDVTEFCFG(cUsuario, aBody)
     EndIf
     aR := GEBTEFCFG(BOCOL(aBody:PROVEDOR), BOCOL(aBody:URL), BOCOL(aBody:MERCHANTID), ;
         BOCOL(aBody:MERCHANTKEY), BOCOL(aBody:CARTAO), BOCOL(aBody:BANDEIRA))
-    // PIX (BR Code): mesma tela de pagamentos — sem isso a chave so'
+    // PIX (BR Code): mesma tela de pagamentos ï¿½ sem isso a chave so'
     // existia via seed e o QR morria em instalacao limpa (all-in-one).
     If aR[1]
         If !(BOCOL(aBody:PIXCHAVE) == "")
@@ -1056,7 +1072,7 @@ Return PDVRES(aR[1], aR[2], aR)
 
 /*/{Protheus.doc} GEBPDVTEFCFGGET
     Le a configuracao TEF vigente (GET /api/pdv/tef/config) para a tela
-    abrir preenchida — antes so' existia POST e os campos apareciam
+    abrir preenchida ï¿½ antes so' existia POST e os campos apareciam
     vazios mesmo com TEF configurado (achado demo emp_99).
     Retorna [provedor, url, merchant_id, merchant_key, cartao, bandeira,
     pix_chave, pix_nome, pix_cidade].
@@ -1070,7 +1086,7 @@ User Function GEBPDVTEFCFGGET(cUsuario)
     If !GEBSECRBAC(cUsuario, "PDV", "01")
         Return PDVRES(.F., "sem_permissao", {})
     EndIf
-    // indices 6-8: config PIX (BR Code) — a tela de pagamentos edita
+    // indices 6-8: config PIX (BR Code) ï¿½ a tela de pagamentos edita
     // TEF e PIX numa tacada so'.
     aPix := {BOPARM("LOJ_PIX_CHAVE", ""), BOPARM("LOJ_PIX_NOME", ""), ;
         BOPARM("LOJ_PIX_CIDADE", "")}
@@ -1089,7 +1105,7 @@ Return PDVRES(.T., "tef_config", {cProv, BOPARM("LOJ_CIELO_URL", ""), ;
 
 /*/{Protheus.doc} GEBPDVPIXPREV
     Previa PIX (GET /api/pdv/pix/previa?valor=N): devolve o BR Code
-    (copia-e-cola) + chave + txid para o caixa exibir o QR — mesmo
+    (copia-e-cola) + chave + txid para o caixa exibir o QR ï¿½ mesmo
     papel de /crypto/previa. O QR e' renderizado no cliente.
     @type Consulta PIX
     @author Peder Munksgaard

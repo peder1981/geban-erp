@@ -1,3 +1,19 @@
+// Decomplexus (GEBAN-ERP) - ERP em AdvPL/X-Polio
+// Copyright (C) 2026 Peder Munksgaard
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 #include "totvs.ch"
 #include "../src/GEBDB_CORE.prw"
 #include "../src/GEBDB_TENANT.prw"
@@ -48,7 +64,7 @@
 /*/{Protheus.doc} T_GEBFIN_BAI
     Teste da baixa financeira (Task 3 GEB_FIN).
     Chamada sem prefixo U_ e includes relativos: exigencia do
-    runtime AdvPP. CTBLAN e GEBMNT vêm de GENUC_MNT.
+    runtime AdvPP. CTBLAN e GEBMNT vï¿½m de GENUC_MNT.
     Asserts: migracoes OK; conta CAIXA criada; REC-T3-01 de 500
     com baixa parcial 200 (SALDO 300 ABERTO) e total 300
     (SALDO 0 RECEBIDA); PAG-T3-01 de 300 baixado total (PAGA);

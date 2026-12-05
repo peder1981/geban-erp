@@ -1,3 +1,19 @@
+// Decomplexus (GEBAN-ERP) - ERP em AdvPL/X-Polio
+// Copyright (C) 2026 Peder Munksgaard
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 #include "totvs.ch"
 #include "GEBDB_CORE.prw"
 #include "GEBDB_TENANT.prw"
@@ -1158,8 +1174,8 @@ Static Function GEBDFEPAGHTML()
     cH += 'fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(r){'
     cH += 'if(r.ok&&r.selecionar){var s=$("lFil");s.innerHTML="";r.filiais.forEach(function(f){var o=document.createElement("option");o.value=f[0];o.textContent=f[0]+" - "+f[1];s.appendChild(o)});'
     cH += '$("dFil").classList.remove("hid");msg("mLogin","Escolha a filial e entre de novo.",true);return}'
-    cH += 'if(!r.ok){msg("mLogin",r.erro||"credenciais inválidas",false);return}S.token=r.token;S.empresa=r.empresa;$("lSen").value="";'
-    cH += '$("sLogin").classList.add("hid");$("app").classList.remove("hid");carregar()}).catch(function(){msg("mLogin","Sem comunicação com o servidor",false)})}'
+    cH += 'if(!r.ok){msg("mLogin",r.erro||"credenciais invï¿½lidas",false);return}S.token=r.token;S.empresa=r.empresa;$("lSen").value="";'
+    cH += '$("sLogin").classList.add("hid");$("app").classList.remove("hid");carregar()}).catch(function(){msg("mLogin","Sem comunicaï¿½ï¿½o com o servidor",false)})}'
     cH += 'function roteiro(testar){msg("mRot",testar?"Testando...":"",true);api("GET","dfe/roteiro",{testar:testar?"S":"N"}).then(function(r){var t=$("tRot");t.innerHTML="";'
     cH += 'if(r.status!=="ok"){msg("mRot",texto(r),false);return}(r.dados[1]||[]).forEach(function(l){var tr=t.insertRow();tr.insertCell().textContent=l[0];'
     cH += 'var c=tr.insertCell();c.textContent=l[1];c.className="st "+l[1];tr.insertCell().textContent=l[2]});msg("mRot",r.dados[0],true)})}'

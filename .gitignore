@@ -8,3 +8,7 @@ periferico/saidas/cupom-*
 # artefatos de build do pacote Windows
 packaging/windows/dist/
 packaging/windows/launcher/geban-launcher.exe
+
+# artefatos de verificacao/build locais
+__pycache__/
+scripts/geban-proxy/geban-proxy

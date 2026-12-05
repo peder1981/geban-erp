@@ -1,3 +1,19 @@
+// Decomplexus (GEBAN-ERP) - ERP em AdvPL/X-Polio
+// Copyright (C) 2026 Peder Munksgaard
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 #include "totvs.ch"
 #include "../../src/GEBDB_CORE.prw"
 #include "../../src/GEBDB_TENANT.prw"
@@ -58,7 +74,7 @@
     Nao executa testes de massa, cleanup ou movimentos operacionais.
     Restricao do demo: os blocos SN/CTB/DER e EFD trabalham na competencia
     corrente (AAAAMM de hoje). Reexecutar o seed em outro mes abre uma
-    competencia nova e exige ajuste/novo seed — e' intencionalmente
+    competencia nova e exige ajuste/novo seed ï¿½ e' intencionalmente
     "same-month".
     @type Seed de demonstracao
     @author Peder Munksgaard
@@ -161,7 +177,7 @@ Static Function SF_PAR()
     lOk := SF_SET("LOJ_CIELO_CARTAO", "4024007153763191") .And. lOk
     lOk := SF_SET("LOJ_CIELO_BANDEIRA", "Visa") .And. lOk
     // PIX: chave + recebedor exibidos no BR Code do PDV (campos 59/60
-    // exigem ASCII — nome/cidade sem acento).
+    // exigem ASCII ï¿½ nome/cidade sem acento).
     lOk := SF_SET("LOJ_PIX_CHAVE", "geban@pix.demo") .And. lOk
     lOk := SF_SET("LOJ_PIX_NOME", "GEBAN DEMO LTDA") .And. lOk
     lOk := SF_SET("LOJ_PIX_CIDADE", "SAO PAULO") .And. lOk
@@ -368,7 +384,7 @@ Static Function SF_FIS()
     aCert := GEBDFECERTLE()
     // Reinstala quando nao ha certificado, quando o GDF2 aponta para fora da
     // pasta estavel (migracao do /tmp antigo), quando os arquivos sumiram
-    // ou quando venceu — o pfx autoassinado e' regerado no scratch /tmp.
+    // ou quando venceu ï¿½ o pfx autoassinado e' regerado no scratch /tmp.
     If Len(aCert) == 0 .Or. !(BOCOL(aCert[4]) $ cCertBase) .Or. !(BOCOL(aCert[5]) $ cCertBase) .Or. ;
             !File(BOCOL(aCert[4])) .Or. !File(BOCOL(aCert[5])) .Or. BOCOL(aCert[3]) < BOHOJE()
         // Mesmo certificado autoassinado de teste usado por T_GEBDFE_DIST.
@@ -530,7 +546,7 @@ Static Function SF_FIS()
     If aR[1]
         // Alem da massa DEM-*, o EFD inclui as NFC-e/NF-e emitidas pelo
         // caixa (docs CP*, criados no SF_LOJ/SF_PDV de execucoes anteriores
-        // — na primeira execucao ainda nao existem e nCP = 0).
+        // ï¿½ na primeira execucao ainda nao existem e nCP = 0).
         aH := TCSqlQuery("SELECT COUNT(*) AS N FROM GDF5 WHERE GDF5_FILIAL = " + cFilQ + " AND GDF5_DOC LIKE 'CP%' AND " + ;
             "GDF5_MOD IN ('55','65') AND GDF5_TPAMB = " + GEBDBQuote(BOPARM("DFE_AMBIENTE", "2")) + " AND " + ;
             "GDF5_STATUS IN ('AUTORIZADA','CANCELADA','DENEGADA') AND GDF5_DATA BETWEEN " + GEBDBQuote(cComp + "01") + " AND " + ;
@@ -1310,7 +1326,7 @@ Static Function SF_DER()
             If Len(aH) > 0 .And. BOVAL(aH[1]:V) > 0
                 aR := GEBDERGUIA(cDoc, "RET_" + aRegs[nI][2], cComp, BOVAL(aH[1]:V), ;
                     GEBSNVENC(cComp, Val(BOPARM("RET_DIA_" + aRegs[nI][2], "20"))), "2.01.005", "FISCO")
-                // titulo_duplicado: guia/titulo ja existem de run parcial — estado final correto.
+                // titulo_duplicado: guia/titulo ja existem de run parcial ï¿½ estado final correto.
                 lOk := (aR[1] .Or. Left(aR[2], 16) == "titulo_duplicado") .And. lOk
                 ConOut("SEED_FULL DER reguia " + cDoc + " " + aR[2])
             EndIf
@@ -1461,7 +1477,7 @@ Return lOk
     pasta persistente do certificado (SF_CERTBASE, usada por SF_FIS),
     cadastra codigo de barras EAN-13 dos 60 produtos DEM-P (GLJ8), wallets
     BTC/USDT ativas (GCK1) e faz UMA venda regime FISCAL paga em dinheiro
-    com codigo de barras — prova ponta a ponta: GEBLOJVEN -> GEBDFENFCE ->
+    com codigo de barras ï¿½ prova ponta a ponta: GEBLOJVEN -> GEBDFENFCE ->
     SEFAZ emuladora. Idempotente: barcode, wallet e a venda so' nascem
     uma vez (a NFC-e do caixa e' reconhecida por GDF5_DOC 'CP%').
     @type Seed de demonstracao
@@ -1485,7 +1501,7 @@ Static Function SF_PDV()
     Local nTot := 0
 
     // GE4 e' versionado: SF_SET so' grava quando o valor muda e BOPARM ja'
-    // devolve a linha ativa — o historico com valores antigos nao atrapalha.
+    // devolve a linha ativa ï¿½ o historico com valores antigos nao atrapalha.
     lOk := SF_SET("DFE_NFCE", "S") .And. lOk
     lOk := SF_SET("DFE_SERIE_65", "99") .And. lOk
     lOk := SF_SET("DFE_QR_VERSAO", "3") .And. lOk
@@ -1524,7 +1540,7 @@ Static Function SF_PDV()
     EndIf
 
     // Perifericos do demo (GEP_PERIFERICOS): espelham
-    // periferico/config/perifericos.json — todos drivers virtuais que
+    // periferico/config/perifericos.json ï¿½ todos drivers virtuais que
     // nunca falham, para a tela de perifericos do PDV web.
     lOk := SF_PERIF() .And. lOk
 
@@ -1548,7 +1564,7 @@ Static Function SF_PDV()
     EndIf
 
     // Prova PDV: uma venda regime FISCAL paga em dinheiro com codigo de
-    // barras — GEBLOJVEN resolve o EAN via GLJ8 e emite a NFC-e (DFE_NFCE=S).
+    // barras ï¿½ GEBLOJVEN resolve o EAN via GLJ8 e emite a NFC-e (DFE_NFCE=S).
     // NFC-e emitida pelo caixa tem GDF5_DOC = cupom ("CP..."); as DEM-65-*
     // do SF_FIS tambem gravam origem LOJA, entao o discriminador e' o doc.
     aH := TCSqlQuery("SELECT COUNT(*) AS N FROM GDF5 WHERE D_E_L_E_T_ = ' ' AND GDF5_FILIAL = " + cFilQ + ;
@@ -1617,7 +1633,7 @@ Return o
 
 // Perifericos do PDV demo em GEP_PERIFERICOS (idempotente por NOME).
 // Drivers virtuais do periferico_service.py: nunca falham e devolvem
-// valores plausiveis — base do "PLENO funcionamento" da apresentacao.
+// valores plausiveis ï¿½ base do "PLENO funcionamento" da apresentacao.
 Static Function SF_PERIF()
     Local lOk := .T.
     Local cFil := FWxFilial("GEP_PERIFERICOS")
@@ -1657,7 +1673,7 @@ Static Function SF_CERTBASE()
 Return cHome + "/.geban-demo/cert"
 
 // EAN-13 do item nI do seed: "789" + sequencial de 9 digitos + digito
-// verificador (modulo 10, pesos 3 e 1 — mesmo algoritmo de GEBLOJEANOK).
+// verificador (modulo 10, pesos 3 e 1 ï¿½ mesmo algoritmo de GEBLOJEANOK).
 Static Function SF_EAN13(nI)
     Local cBase := "789" + StrZero(nI, 9)
     Local nSoma := 0

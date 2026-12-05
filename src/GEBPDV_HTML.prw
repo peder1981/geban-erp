@@ -1,10 +1,26 @@
+// Decomplexus (GEBAN-ERP) - ERP em AdvPL/X-Polio
+// Copyright (C) 2026 Peder Munksgaard
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 #include "totvs.ch"
 #include "GEBDB_CORE.prw"
 
 /*/{Protheus.doc} GEBPDVHTML
-    Serve a interface PDV (página HTML autocontida).
-    Lê o arquivo public/pdv.html e retorna como resposta HTTP.
-    @type Rota HTTP (HTML estático)
+    Serve a interface PDV (pï¿½gina HTML autocontida).
+    Lï¿½ o arquivo public/pdv.html e retorna como resposta HTTP.
+    @type Rota HTTP (HTML estï¿½tico)
     @author Peder Munksgaard
     @since 21/10/2026
 /*/
@@ -33,8 +49,8 @@ User Function GEBPDVHTML(oReq)
 Return {"__RAW_HTTP__", "text/html; charset=utf-8", cContent, 200}
 
 /*/{Protheus.doc} GEBPDVWS
-    Health check do serviço WebSocket de periféricos.
-    Retorna status do serviço (porta 9100).
+    Health check do serviï¿½o WebSocket de perifï¿½ricos.
+    Retorna status do serviï¿½o (porta 9100).
     @type Rota HTTP (JSON)
     @author Peder Munksgaard
     @since 21/10/2026

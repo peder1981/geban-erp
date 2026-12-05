@@ -42,7 +42,7 @@ Mudanças desde a última tag (`v0.9`) estão em **Não lançado**, agrupadas po
 - Código morto removido (interface antiga `GEBGUI_*`, `GEBAN.prw`, `GEBINIC` e afins).
 
 ### Licença
-- Projeto licenciado sob **Apache License 2.0** (`LICENSE`).
+- Projeto licenciado sob **GNU Affero General Public License v3.0** (AGPL-3.0-or-later; antes Apache License 2.0 — `LICENSE`).
 
 ### Acessos e segurança
 - **Permissão por empresa:** a permissão de módulo deixa de valer para todas as empresas. Cada linha de permissão tem a empresa (`*` = todas, legado preservado).

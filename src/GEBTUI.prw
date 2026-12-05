@@ -1,3 +1,19 @@
+// Decomplexus (GEBAN-ERP) - ERP em AdvPL/X-Polio
+// Copyright (C) 2026 Peder Munksgaard
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 #include "totvs.ch"
 #include "GEBDB_CORE.prw"
 #include "GEBDB_TENANT.prw"
@@ -77,7 +93,7 @@ Return .T.
 
 /*/{Protheus.doc} TUILogin
     Tela de acesso: o po-page-login nativo (cabecalho de produto, painel
-    de destaque, cartao de credenciais) com a marca oficial — antes era
+    de destaque, cartao de credenciais) com a marca oficial ï¿½ antes era
     um PoWidget improvisado ("Decomplexus - gestao empresarial").
     OnLogin e' sincrono: .F. mostra loginErrorPattern na propria tela.
     @type function

@@ -1,3 +1,19 @@
+// Decomplexus (GEBAN-ERP) - ERP em AdvPL/X-Polio
+// Copyright (C) 2026 Peder Munksgaard
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 #include "totvs.ch"
 #include "GEBDB_CORE.prw"
 
@@ -91,7 +107,7 @@ Return GEBDBTableEnsure("GEF1", ;
 // NIVEL=6 (filial exclusiva), que e' o comportamento atual dos dados.
 // Duas copias: no schema do tenant (override por empresa, encontrada
 // quando search_path = emp_<cod>, public) e em "public" (default da
-// instalacao — o search_path flutua para public durante operacoes de
+// instalacao ï¿½ o search_path flutua para public durante operacoes de
 // catalogo porque ProvisionaCatalogo nao restaura o path).
 Static Function CriaX2Compart()
     Local lOk := GEBDBTableEnsure("X2_FILIAL_COMPART", ;
