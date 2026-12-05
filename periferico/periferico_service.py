@@ -59,6 +59,53 @@ logging.basicConfig(
 )
 logger = logging.getLogger('geban-periferico')
 
+# --- Verificacao X-PQ-Sig no handshake WS (assinatura ML-DSA-65 do proxy) ---
+# Modo via GEBAN_PQSIG_MODE: off (default, sem check), hybrid (header
+# presente precisa verificar; ausente passa), enforce (exige valido).
+# A verificacao usa o pqc_wrap -> `advplc run pqc_cli.prw` (subprocess
+# ~300ms) — so roda 1x por conexao, fora do hot path de mensagens.
+PQSIG_MODE = os.getenv("GEBAN_PQSIG_MODE", "off").strip().lower()
+PQSIG_SKEW_S = 300
+_PQ_WRAP_DIR = os.getenv("PQC_WRAP_DIR", "/opt/geban/scripts/pqc")
+_pqc_verify = None
+if PQSIG_MODE != "off":
+    try:
+        sys.path.insert(0, _PQ_WRAP_DIR)
+        from pqc_wrap import pqc_verify as _pqc_verify  # type: ignore
+    except Exception as _e:
+        logger.warning(f"pqc_wrap indisponivel em {_PQ_WRAP_DIR}: {_e} — X-PQ-Sig desligado")
+        PQSIG_MODE = "off"
+
+
+def _pqsig_check(request) -> bool:
+    """Valida X-PQ-Sig/X-PQ-TS do handshake. True = aceita."""
+    hdrs = getattr(request, "headers", None)
+    if hdrs is None:
+        return PQSIG_MODE == "hybrid"
+    sig = hdrs.get("X-PQ-Sig", "")
+    if sig == "":
+        return PQSIG_MODE == "hybrid"
+    ts = hdrs.get("X-PQ-TS", "")
+    alg = hdrs.get("X-PQ-Alg", "")
+    if alg and alg != "ML-DSA-65":
+        return False
+    try:
+        if abs(int(__import__("time").time()) - int(ts)) > PQSIG_SKEW_S:
+            return False
+    except (TypeError, ValueError):
+        return False
+    if _pqc_verify is None:
+        return False
+    body_sha = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    path = str(getattr(request, "path", "") or "").split("?", 1)[0]
+    payload = "GET\n" + path + "\n" + body_sha + "\n" + ts
+    try:
+        return bool(_pqc_verify("geban-proxy-svc", payload, sig))
+    except Exception as e:
+        logger.warning(f"pqc_verify falhou: {e}")
+        return False
+
+
 
 # =============================================================================
 # Interface Base para Drivers
@@ -1135,6 +1182,14 @@ async def main():
 
     # Iniciar servidor WebSocket
     import websockets
+
+    def _pq_process_request(connection, request):
+        """websockets>=15: rejeita o handshake antes do upgrade."""
+        if PQSIG_MODE != "off" and not _pqsig_check(request):
+            logger.warning(f"X-PQ-Sig rejeitado ({request.path})")
+            return connection.respond(403, "pq_sig_invalid\n")
+        return None
+
     async def _ws_handler(websocket, path=None):
         await handler.connect(websocket)
         try:
@@ -1145,8 +1200,9 @@ async def main():
         finally:
             handler.disconnect(websocket)
 
-    async with websockets.serve(_ws_handler, "0.0.0.0", args.port) as server:
-        logger.info(f"WebSocket server rodando em ws://0.0.0.0:{args.port}")
+    async with websockets.serve(_ws_handler, "0.0.0.0", args.port,
+                                process_request=_pq_process_request) as server:
+        logger.info(f"WebSocket server rodando em ws://0.0.0.0:{args.port} (pq_sig={PQSIG_MODE})")
         await asyncio.Future()  # Rodar forever
 
 

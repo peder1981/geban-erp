@@ -358,7 +358,7 @@ Return {"ok", .T., "usuario", cUsu, "empresa", cEmp, "filial", cFilChk, "token",
 
 // ===== ROTAS PDV: autentica ANTES de qualquer regra de negocio =====
 Static Function GEBPDV_AUTH(oReq)
-    Local aAuth := GEBWAPIAUTH(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"))
+    Local aAuth := GEBWAPIAUTH(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq)
 
     If !aAuth[1]
         Return ""

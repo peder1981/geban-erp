@@ -268,3 +268,84 @@ Static Function GBSTokAleatorio()
         cTok := ""
     EndIf
 Return cTok
+
+// GBSPQSigMode() -> "off" | "hybrid" | "enforce" via GEBAN_PQSIG_MODE.
+// Controla a verificacao de X-PQ-Sig (assinatura ML-DSA-65 que o
+// geban-proxy anexa em cada request proxy->backend). Default "off" --
+// compativel com advplc < 5.1.1 (sem __HEADERS nos params).
+Static Function GBSPQSigMode()
+    Local cMode := Lower(AllTrim(GetEnv("GEBAN_PQSIG_MODE")))
+    If cMode != "hybrid" .And. cMode != "enforce"
+        cMode := "off"
+    EndIf
+Return cMode
+
+// GBSNowUTC() -> epoch seconds UTC (sem depender de fuso local).
+// DateTimeUTC(@a) devolve data/hora UTC; a subtracao Date-Date devolve
+// o numero de dias (numerico) neste runtime.
+Static Function GBSNowUTC()
+    Local aUTC := {}
+    Local nSec := 0
+    DateTimeUTC(@aUTC)
+    If Len(aUTC) < 2
+        Return 0
+    EndIf
+    nSec := Val(SubStr(aUTC[2], 1, 2)) * 3600 + Val(SubStr(aUTC[2], 4, 2)) * 60 + Val(SubStr(aUTC[2], 7, 2))
+Return (StoD(aUTC[1]) - StoD("19700101")) * 86400 + nSec
+
+// GEBSECPQSIG(oReq) -> .T. se a requisicao passa na camada de
+// assinatura de origem (X-PQ-Sig). O geban-proxy assina
+// "METHOD\nPATH\nbodySHA256hex\nTS_UNIX" com a chave geban-proxy-svc;
+// aqui a string e' remontada a partir dos metadados que o
+// WSRestServer injeta nos params (advplc >= 5.1.1) e conferida com
+// PQCVerify + janela de frescor de 300s contra replay.
+// Regras (GBSPQSigMode):
+//   off      -> sempre .T.
+//   hybrid   -> header presente exige verificacao valida; ausente passa
+//   enforce  -> exige header presente e valido (uso interno proxy-only)
+User Function GEBSECPQSIG(oReq)
+    Local cMode := GBSPQSigMode()
+    Local oH    := Nil
+    Local cSig  := ""
+    Local cTS   := ""
+    Local cAlg  := ""
+    Local cMet  := ""
+    Local cPth  := ""
+    Local cHash := ""
+    Local cPay  := ""
+    Local nSkew := 0
+    If cMode == "off"
+        Return .T.
+    EndIf
+    If oReq == Nil
+        Return .F.
+    EndIf
+    oH := oReq["__HEADERS"]
+    If oH != Nil
+        cSig := cValToChar(oH["X-PQ-SIG"])
+        cTS  := cValToChar(oH["X-PQ-TS"])
+        cAlg := cValToChar(oH["X-PQ-ALG"])
+    EndIf
+    If cSig == ""
+        // Sem assinatura: passa em hybrid, reprova em enforce.
+        Return (cMode == "hybrid")
+    EndIf
+    cMet  := cValToChar(oReq["__METHOD"])
+    cPth  := cValToChar(oReq["__PATH"])
+    cHash := cValToChar(oReq["__BODY_SHA256"])
+    If cMet == "" .Or. cPth == "" .Or. cHash == "" .Or. cTS == ""
+        Return .F.
+    EndIf
+    If cAlg != "" .And. cAlg != "ML-DSA-65"
+        Return .F.
+    EndIf
+    // Frescor anti-replay: |now - ts| <= 300s.
+    nSkew := GBSNowUTC() - Val(cTS)
+    If nSkew < 0
+        nSkew := -nSkew
+    EndIf
+    If nSkew > 300
+        Return .F.
+    EndIf
+    cPay := cMet + Chr(10) + cPth + Chr(10) + cHash + Chr(10) + cTS
+Return PQCVerify("geban-proxy-svc", cPay, cSig)

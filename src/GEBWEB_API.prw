@@ -68,7 +68,7 @@ Return AllTrim(cValToChar(xVal))
     @return Array {lOk, cUsuario}
     OBS: em caso de falha retorna {.F., ""} sem diferenciar motivo.
 /*/
-Static Function GEBWAPIAUTH(cTok, cEmp)
+Static Function GEBWAPIAUTH(cTok, cEmp, oReq)
     Local aArea   := GetArea()
     Local aTokRow := {}
     Local cUsu    := ""
@@ -107,6 +107,15 @@ Static Function GEBWAPIAUTH(cTok, cEmp)
     // morre aqui sem tocar no banco; modo off/hybrid/enforce via
     // GEBAN_PQ_MODE (ver GEBSEC_TOKEN.prw).
     If !GEBSECTOKENPQV(cToken)
+        If Len(aArea) > 0
+            RestArea(aArea)
+        EndIf
+        Return {.F., ""}
+    EndIf
+    // Camada de origem: X-PQ-Sig assinado pelo geban-proxy (GEBAN_PQSIG_MODE,
+    // ver GEBSEC_TOKEN.prw). Requests diretos (cloudflared -> :8090) nao
+    // trazem o header -- por isso o modo estavel aqui e' hybrid.
+    If !GEBSECPQSIG(oReq)
         If Len(aArea) > 0
             RestArea(aArea)
         EndIf
@@ -215,13 +224,13 @@ Return aRet
     @param aParams Params extras (pares chave-valor ou {})
     @return Array sentinela RAW_HTTP
 /*/
-Static Function GEBWAPIW_GET(cTok, cEmp, cMetodo, cPath, aParams)
+Static Function GEBWAPIW_GET(cTok, cEmp, oReq, cMetodo, cPath, aParams)
     Local aArea := GetArea()
     Local aAuth := {}
     Local cUsu  := ""
     Local aRes  := {}
     Local aRet  := {}
-    aAuth := GEBWAPIAUTH(cTok, cEmp)
+    aAuth := GEBWAPIAUTH(cTok, cEmp, oReq)
     If !(aAuth[1])
         If Len(aArea) > 0
             RestArea(aArea)
@@ -251,13 +260,13 @@ Return aRet
     @param aBody Body posicional ja montado pela rota
     @return Array sentinela RAW_HTTP
 /*/
-Static Function GEBWAPIW_POST(cTok, cEmp, cPath, aBody)
+Static Function GEBWAPIW_POST(cTok, cEmp, oReq, cPath, aBody)
     Local aArea := GetArea()
     Local aAuth := {}
     Local cUsu  := ""
     Local aRes  := {}
     Local aRet  := {}
-    aAuth := GEBWAPIAUTH(cTok, cEmp)
+    aAuth := GEBWAPIAUTH(cTok, cEmp, oReq)
     If !(aAuth[1])
         If Len(aArea) > 0
             RestArea(aArea)
@@ -287,13 +296,13 @@ Return aRet
     @param aBody Body posicional (PUT) ou {} (DELETE)
     @return Array sentinela RAW_HTTP
 /*/
-Static Function GEBWAPIW_PUTDEL(cTok, cEmp, cMetodo, cPath, aBody)
+Static Function GEBWAPIW_PUTDEL(cTok, cEmp, oReq, cMetodo, cPath, aBody)
     Local aArea := GetArea()
     Local aAuth := {}
     Local cUsu  := ""
     Local aRes  := {}
     Local aRet  := {}
-    aAuth := GEBWAPIAUTH(cTok, cEmp)
+    aAuth := GEBWAPIAUTH(cTok, cEmp, oReq)
     If !(aAuth[1])
         If Len(aArea) > 0
             RestArea(aArea)
@@ -333,7 +342,7 @@ User Function GEBWAPI_USRLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/usuarios", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/usuarios", {})
 
 /*/{Protheus.doc} GEBWAPI_USRGET
     GET /api/usuarios/{cod} -- detalha usuario (auth).
@@ -348,7 +357,7 @@ User Function GEBWAPI_USRGET(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     cCod := GEBWAPIFIELD(oReq, "COD")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/usuarios/" + cCod, {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/usuarios/" + cCod, {})
 
 /*/{Protheus.doc} GEBWAPI_USRPOST
     POST /api/usuarios -- cria usuario (auth, via GEBSECCRIAUSU).
@@ -374,7 +383,7 @@ User Function GEBWAPI_USRPOST(oReq)
     EndIf
     aBody := {GEBWAPIFIELD(oReq, "CODIGO"), GEBWAPIFIELD(oReq, "NOME"), GEBWAPIFIELD(oReq, "PERFIL"), GEBWAPIFIELD(oReq, "SENHA"), xEmps}
     AAdd(aBody, GEBWAPIFIELD(oReq, "FILIAL"))
-Return GEBWAPIW_POST(cTok, cEmp, "/usuarios", aBody)
+Return GEBWAPIW_POST(cTok, cEmp, oReq, "/usuarios", aBody)
 
 /*/{Protheus.doc} GEBWAPI_USRPUT
     PUT /api/usuarios/{cod} -- atualiza nome/perfil/senha (auth).
@@ -392,7 +401,7 @@ User Function GEBWAPI_USRPUT(oReq)
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     cCod := GEBWAPIFIELD(oReq, "COD")
     aBody := {GEBWAPIFIELD(oReq, "NOME"), GEBWAPIFIELD(oReq, "PERFIL"), GEBWAPIFIELD(oReq, "SENHA")}
-Return GEBWAPIW_PUTDEL(cTok, cEmp, "PUT", "/usuarios/" + cCod, aBody)
+Return GEBWAPIW_PUTDEL(cTok, cEmp, oReq, "PUT", "/usuarios/" + cCod, aBody)
 
 /*/{Protheus.doc} GEBWAPI_USRDEL
     DELETE /api/usuarios/{cod} -- remove usuario (auth).
@@ -407,7 +416,7 @@ User Function GEBWAPI_USRDEL(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     cCod := GEBWAPIFIELD(oReq, "COD")
-Return GEBWAPIW_PUTDEL(cTok, cEmp, "DELETE", "/usuarios/" + cCod, {})
+Return GEBWAPIW_PUTDEL(cTok, cEmp, oReq, "DELETE", "/usuarios/" + cCod, {})
 
 /*/{Protheus.doc} GEBWAPI_EMPLST
     GET /api/empresas -- lista empresas (auth).
@@ -420,7 +429,7 @@ User Function GEBWAPI_EMPLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/empresas", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/empresas", {})
 
 /*/{Protheus.doc} GEBWAPI_EMPLSC
     POST /api/empresas -- cria empresa em GE1 (auth).
@@ -436,7 +445,7 @@ User Function GEBWAPI_EMPLSC(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     aBody := {GEBWAPIFIELD(oReq, "CODIGO"), GEBWAPIFIELD(oReq, "NOME")}
-Return GEBWAPIW_POST(cTok, cEmp, "/empresas", aBody)
+Return GEBWAPIW_POST(cTok, cEmp, oReq, "/empresas", aBody)
 
 /*/{Protheus.doc} GEBWAPI_PRDLST
     GET /api/produtos -- lista produtos GF1 (auth).
@@ -449,7 +458,7 @@ User Function GEBWAPI_PRDLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/produtos", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/produtos", {})
 
 /*/{Protheus.doc} GEBWAPI_PRDLSC
     POST /api/produtos -- cria produto GF1 (auth).
@@ -465,7 +474,7 @@ User Function GEBWAPI_PRDLSC(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     aBody := {GEBWAPIFIELD(oReq, "CODIGO"), GEBWAPIFIELD(oReq, "NCM"), GEBWAPIFIELD(oReq, "DESCRICAO")}
-Return GEBWAPIW_POST(cTok, cEmp, "/produtos", aBody)
+Return GEBWAPIW_POST(cTok, cEmp, oReq, "/produtos", aBody)
 
 /*/{Protheus.doc} GEBWAPI_NOTLST
     GET /api/notas -- lista notas GF3 com filtros periodo/status (auth).
@@ -481,7 +490,7 @@ User Function GEBWAPI_NOTLST(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     aParams := {"PERIODO", GEBWAPIFIELD(oReq, "PERIODO"), "STATUS", GEBWAPIFIELD(oReq, "STATUS")}
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/notas", aParams)
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/notas", aParams)
 
 /*/{Protheus.doc} GEBWAPI_NOTPOST
     POST /api/notas -- emite nota via GEBFEMI (auth).
@@ -497,7 +506,7 @@ User Function GEBWAPI_NOTPOST(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     aBody := {GEBWAPIFIELD(oReq, "CHAVE"), GEBWAPIFIELD(oReq, "PRODUTO"), GEBWAPIFIELD(oReq, "QUANTIDADE"), GEBWAPIFIELD(oReq, "PRECO")}
-Return GEBWAPIW_POST(cTok, cEmp, "/notas", aBody)
+Return GEBWAPIW_POST(cTok, cEmp, oReq, "/notas", aBody)
 
 /*/{Protheus.doc} GEBWAPI_FLXLST
     GET /api/financeiro/fluxo -- resumo fluxo de caixa (auth).
@@ -510,7 +519,7 @@ User Function GEBWAPI_FLXLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/financeiro/fluxo", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/financeiro/fluxo", {})
 
 /*/{Protheus.doc} GEBWAPI_CONLST
     GET /api/financeiro/contas -- lista contas GFN1 (auth).
@@ -523,7 +532,7 @@ User Function GEBWAPI_CONLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/financeiro/contas", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/financeiro/contas", {})
 
 /*/{Protheus.doc} GEBWAPI_RELFISC
     GET /api/fiscal/relatorio/{comp} -- relatorio fiscal (auth).
@@ -543,7 +552,7 @@ User Function GEBWAPI_RELFISC(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     cComp := GEBWAPIFIELD(oReq, "COMP")
-    aAuth := GEBWAPIAUTH(cTok, cEmp)
+    aAuth := GEBWAPIAUTH(cTok, cEmp, oReq)
     If !(aAuth[1])
         If Len(aArea) > 0
             RestArea(aArea)
@@ -569,7 +578,7 @@ User Function GEBWAPI_RELGER(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/relatorios/gerencial", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/relatorios/gerencial", {})
 
 /*/{Protheus.doc} GEBWAPI_MONUSU
     GET /api/monitor/usuarios -- usuarios online (auth, ADMIN/monitor).
@@ -582,7 +591,7 @@ User Function GEBWAPI_MONUSU(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/monitor/usuarios", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/monitor/usuarios", {})
 
 /*/{Protheus.doc} GEBWAPI_MONDEL
     DELETE /api/monitor/sessao/{sessao} -- invalida sessao (auth).
@@ -599,7 +608,7 @@ User Function GEBWAPI_MONDEL(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     cSes := GEBWAPIFIELD(oReq, "SESSAO")
-Return GEBWAPIW_PUTDEL(cTok, cEmp, "DELETE", "/monitor/sessao/" + cSes, {})
+Return GEBWAPIW_PUTDEL(cTok, cEmp, oReq, "DELETE", "/monitor/sessao/" + cSes, {})
 
 /*/{Protheus.doc} GEBWAPI_DERLST
     GET /api/derrama/guias -- lista guias GD1 (auth).
@@ -612,7 +621,7 @@ User Function GEBWAPI_DERLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/derrama/guias", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/derrama/guias", {})
 
 /*/{Protheus.doc} GEBWAPI_ESTLST
     GET /api/estoque -- saldos GV1 (auth).
@@ -625,7 +634,7 @@ User Function GEBWAPI_ESTLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/estoque", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/estoque", {})
 
 /*/{Protheus.doc} GEBWAPI_VENLST
     GET /api/estoque/vendas -- vendas GV2 (auth).
@@ -638,7 +647,7 @@ User Function GEBWAPI_VENLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/estoque/vendas", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/estoque/vendas", {})
 
 /*/{Protheus.doc} GEBWAPI_CTBLST
     GET /api/contabil/lancamentos -- lancamentos GC2 (auth).
@@ -651,7 +660,7 @@ User Function GEBWAPI_CTBLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/contabil/lancamentos", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/contabil/lancamentos", {})
 
 /*/{Protheus.doc} GEBWAPI_CTCLST
     GET /api/contabil/contas -- plano de contas GC1 (auth).
@@ -664,7 +673,7 @@ User Function GEBWAPI_CTCLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/contabil/contas", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/contabil/contas", {})
 
 /*/{Protheus.doc} GEBWAPI_COMLST
     GET /api/compras/pedidos -- pedidos GCP3 (auth).
@@ -677,7 +686,7 @@ User Function GEBWAPI_COMLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/compras/pedidos", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/compras/pedidos", {})
 
 /*/{Protheus.doc} GEBWAPI_FORLST
     GET /api/compras/fornecedores -- fornecedores GCP1 (auth).
@@ -690,7 +699,7 @@ User Function GEBWAPI_FORLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/compras/fornecedores", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/compras/fornecedores", {})
 
 /*/{Protheus.doc} GEBWAPI_FILLST
     GET /api/filiais -- filiais GEF1 do tenant (auth).
@@ -703,7 +712,7 @@ User Function GEBWAPI_FILLST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/filiais", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/filiais", {})
 
 /*/{Protheus.doc} GEBWAPI_FILSC
     POST /api/filiais -- cadastra filial EEUUFF (auth).
@@ -719,7 +728,7 @@ User Function GEBWAPI_FILSC(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     aBody := {GEBWAPIFIELD(oReq, "CODIGO"), GEBWAPIFIELD(oReq, "NOME")}
-Return GEBWAPIW_POST(cTok, cEmp, "/filiais", aBody)
+Return GEBWAPIW_POST(cTok, cEmp, oReq, "/filiais", aBody)
 
 /*/{Protheus.doc} GEBWAPI_VINCSC
     POST /api/vinculos -- vincula usuario a empresa+filial (auth).
@@ -735,7 +744,7 @@ User Function GEBWAPI_VINCSC(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     aBody := {GEBWAPIFIELD(oReq, "USUARIO"), GEBWAPIFIELD(oReq, "EMPRESA"), GEBWAPIFIELD(oReq, "FILIAL")}
-Return GEBWAPIW_POST(cTok, cEmp, "/vinculos", aBody)
+Return GEBWAPIW_POST(cTok, cEmp, oReq, "/vinculos", aBody)
 
 /*/{Protheus.doc} GEBWAPI_PUBEMP
     GET /api/public/empresas -- empresas para o seletor de ambiente
@@ -764,7 +773,7 @@ Return aRet
 User Function GEBWAPI_DERGER(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "COMPETENCIA")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/derrama/gerar", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/derrama/gerar", aBody)
 
 /*/{Protheus.doc} GEBWAPI_DERBAI
     POST /api/derrama/baixar -- quita guia (auth). Body: guia.
@@ -775,7 +784,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_DERBAI(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "GUIA")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/derrama/baixar", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/derrama/baixar", aBody)
 
 /*/{Protheus.doc} GEBWAPI_DERPAR
     POST /api/derrama/parcelar -- parcela guia (auth). Body: guia, parcelas.
@@ -786,7 +795,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_DERPAR(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "GUIA"), GEBWAPIFIELD(oReq, "PARCELAS")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/derrama/parcelar", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/derrama/parcelar", aBody)
 
 /*/{Protheus.doc} GEBWAPI_DERJUR
     POST /api/derrama/juros -- calcula juros (auth). Body: guia, dias.
@@ -797,7 +806,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_DERJUR(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "GUIA"), GEBWAPIFIELD(oReq, "DIAS")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/derrama/juros", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/derrama/juros", aBody)
 
 /*/{Protheus.doc} GEBWAPI_DERPRO
     POST /api/derrama/protestar -- protesta guia (auth). Body: guia.
@@ -808,7 +817,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_DERPRO(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "GUIA")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/derrama/protestar", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/derrama/protestar", aBody)
 
 /*/{Protheus.doc} GEBWAPI_ESTVEN
     POST /api/estoque/vender -- vende (auth). Body: venda, produto, quantidade, preco.
@@ -819,7 +828,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_ESTVEN(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "VENDA"), GEBWAPIFIELD(oReq, "PRODUTO"), GEBWAPIFIELD(oReq, "QUANTIDADE"), GEBWAPIFIELD(oReq, "PRECO")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/estoque/vender", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/estoque/vender", aBody)
 
 /*/{Protheus.doc} GEBWAPI_ESTFIA
     POST /api/estoque/fiado -- vende fiado (auth). Body: cliente, valor.
@@ -830,7 +839,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_ESTFIA(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "CLIENTE"), GEBWAPIFIELD(oReq, "VALOR")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/estoque/fiados", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/estoque/fiados", aBody)
 
 /*/{Protheus.doc} GEBWAPI_ESTFIJ
     POST /api/estoque/fiados/juros -- juros do fiado (auth). Body: cliente, dias.
@@ -841,7 +850,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_ESTFIJ(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "CLIENTE"), GEBWAPIFIELD(oReq, "DIAS")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/estoque/fiados/juros", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/estoque/fiados/juros", aBody)
 
 /*/{Protheus.doc} GEBWAPI_CTBDIR
     POST /api/contabil/lancar -- lancamento direto (auth). Body: debito, credito, valor.
@@ -852,7 +861,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_CTBDIR(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "DEBITO"), GEBWAPIFIELD(oReq, "CREDITO"), GEBWAPIFIELD(oReq, "VALOR")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/contabil/lancar", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/contabil/lancar", aBody)
 
 /*/{Protheus.doc} GEBWAPI_CTBBAL
     GET /api/contabil/balancete/{comp} -- balancete (auth, via dispatcher).
@@ -867,7 +876,7 @@ User Function GEBWAPI_CTBBAL(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     cComp := GEBWAPIFIELD(oReq, "COMP")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/contabil/balancete/" + cComp, {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/contabil/balancete/" + cComp, {})
 
 /*/{Protheus.doc} GEBWAPI_CTBDRE
     GET /api/contabil/dre/{comp} -- DRE (auth, via dispatcher).
@@ -882,7 +891,7 @@ User Function GEBWAPI_CTBDRE(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     cComp := GEBWAPIFIELD(oReq, "COMP")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/contabil/dre/" + cComp, {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/contabil/dre/" + cComp, {})
 
 /*/{Protheus.doc} GEBWAPI_FINCON
     POST /api/financeiro/contas -- cria conta (auth). Body: conta, nome.
@@ -893,7 +902,7 @@ Return GEBWAPIW_GET(cTok, cEmp, "GET", "/contabil/dre/" + cComp, {})
 User Function GEBWAPI_FINCON(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "CONTA"), GEBWAPIFIELD(oReq, "NOME")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/financeiro/contas", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/financeiro/contas", aBody)
 
 /*/{Protheus.doc} GEBWAPI_FINBAI
     POST /api/financeiro/baixar -- baixa titulo (auth). Body: tipo, documento, valor.
@@ -904,7 +913,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_FINBAI(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "TIPO"), GEBWAPIFIELD(oReq, "DOCUMENTO"), GEBWAPIFIELD(oReq, "VALOR")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/financeiro/baixar", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/financeiro/baixar", aBody)
 
 /*/{Protheus.doc} GEBWAPI_COMFOR
     POST /api/compras/fornecedores -- cadastra (auth). Body: codigo, nome.
@@ -915,7 +924,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_COMFOR(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "CODIGO"), GEBWAPIFIELD(oReq, "NOME")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/compras/fornecedores", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/compras/fornecedores", aBody)
 
 /*/{Protheus.doc} GEBWAPI_FISAPU
     POST /api/fiscal/apurar -- apura competencia (auth). Body: competencia.
@@ -926,7 +935,7 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
 User Function GEBWAPI_FISAPU(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "COMPETENCIA")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/apurar", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/apurar", aBody)
 
 /*/{Protheus.doc} GEBWAPI_SNCFG
     POST /api/fiscal/simples/config (anexo, inicio), /folha (competencia,
@@ -936,31 +945,31 @@ Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"),
     @since 18/10/2026
 /*/
 User Function GEBWAPI_SNCFG(oReq)
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/simples/config", ;
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/simples/config", ;
     {GEBWAPIFIELD(oReq, "ANEXO"), GEBWAPIFIELD(oReq, "INICIO")})
 
 User Function GEBWAPI_SNFOL(oReq)
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/simples/folha", ;
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/simples/folha", ;
     {GEBWAPIFIELD(oReq, "COMPETENCIA"), GEBWAPIFIELD(oReq, "FOLHA"), GEBWAPIFIELD(oReq, "RECEITA_EXTERNA"), GEBWAPIFIELD(oReq, "ATIVIDADE")})
 
 User Function GEBWAPI_SNAPU(oReq)
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/simples/apurar", ;
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/simples/apurar", ;
     {GEBWAPIFIELD(oReq, "COMPETENCIA")})
 
 User Function GEBWAPI_SNATV(oReq)
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/simples/atividade", ;
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/simples/atividade", ;
     {GEBWAPIFIELD(oReq, "CODIGO"), GEBWAPIFIELD(oReq, "DESCRICAO"), GEBWAPIFIELD(oReq, "ANEXO")})
 
 User Function GEBWAPI_SNPRD(oReq)
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/simples/produto", ;
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/simples/produto", ;
     {GEBWAPIFIELD(oReq, "PRODUTO"), GEBWAPIFIELD(oReq, "ATIVIDADE"), GEBWAPIFIELD(oReq, "ST"), GEBWAPIFIELD(oReq, "MONOFASICO")})
 
 User Function GEBWAPI_SNEXP(oReq)
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/simples/exportacao", ;
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/simples/exportacao", ;
     {GEBWAPIFIELD(oReq, "CHAVE"), GEBWAPIFIELD(oReq, "EXPORTACAO")})
 
 User Function GEBWAPI_SNFER(oReq)
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/simples/feriado", ;
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/simples/feriado", ;
     {GEBWAPIFIELD(oReq, "DATA"), GEBWAPIFIELD(oReq, "DESCRICAO")})
 
 /*/{Protheus.doc} GEBWAPI_BOPOST
@@ -986,10 +995,10 @@ Return GEBWAPIRESP(GEBREST(cMetodo, "/bo/" + Lower(BOCOL(oReq["MODULO"])) + "/" 
 
 // GET /api/fiscal/simples/extrato/{comp} e /anual/{ano} -- relatorios do Simples (auth).
 User Function GEBWAPI_SNEXT(oReq)
-Return GEBWAPIW_GET(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "GET", "/fiscal/simples/extrato/" + GEBWAPIFIELD(oReq, "COMP"), {})
+Return GEBWAPIW_GET(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "GET", "/fiscal/simples/extrato/" + GEBWAPIFIELD(oReq, "COMP"), {})
 
 User Function GEBWAPI_SNANU(oReq)
-Return GEBWAPIW_GET(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "GET", "/fiscal/simples/anual/" + GEBWAPIFIELD(oReq, "ANO"), {})
+Return GEBWAPIW_GET(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "GET", "/fiscal/simples/anual/" + GEBWAPIFIELD(oReq, "ANO"), {})
 
 /*/{Protheus.doc} GEBWAPI_FISCRE
     POST /api/fiscal/creditos -- lanca credito (auth). Body: competencia, origem, valor, tipo.
@@ -1000,7 +1009,7 @@ Return GEBWAPIW_GET(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), 
 User Function GEBWAPI_FISCRE(oReq)
     Local aBody := {}
     aBody := {GEBWAPIFIELD(oReq, "COMPETENCIA"), GEBWAPIFIELD(oReq, "ORIGEM"), GEBWAPIFIELD(oReq, "VALOR"), GEBWAPIFIELD(oReq, "TIPO")}
-Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), "/fiscal/creditos", aBody)
+Return GEBWAPIW_POST(GEBWAPIFIELD(oReq, "TOKEN"), GEBWAPIFIELD(oReq, "EMPRESA"), oReq, "/fiscal/creditos", aBody)
 
 /*/{Protheus.doc} GEBWAPI_UNILST
     GET /api/unidades -- unidades GEU1 (auth).
@@ -1013,7 +1022,7 @@ User Function GEBWAPI_UNILST(oReq)
     Local cEmp := ""
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
-Return GEBWAPIW_GET(cTok, cEmp, "GET", "/unidades", {})
+Return GEBWAPIW_GET(cTok, cEmp, oReq, "GET", "/unidades", {})
 
 /*/{Protheus.doc} GEBWAPI_UNILSC
     POST /api/unidades -- cadastra unidade UU (auth).
@@ -1029,7 +1038,7 @@ User Function GEBWAPI_UNILSC(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     aBody := {GEBWAPIFIELD(oReq, "CODIGO"), GEBWAPIFIELD(oReq, "NOME")}
-Return GEBWAPIW_POST(cTok, cEmp, "/unidades", aBody)
+Return GEBWAPIW_POST(cTok, cEmp, oReq, "/unidades", aBody)
 
 /*/{Protheus.doc} GEBWAPI_DFEPAG
     GET /api/dfe/configurar -- pagina (publica) do assistente fiscal: entra

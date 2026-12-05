@@ -27,10 +27,17 @@
 // (httputil.ReverseProxy faz hijack do upgrade).
 //
 // Uso: geban-proxy [-listen :8081] [-erp http://127.0.0.1:8082] [-web http://127.0.0.1:8090]
+//
+// Com -pq-key/-pq-pass, todo request recebe X-PQ-Sig (assinatura
+// ML-DSA-65 do payload canonico method|path|bodySHA256|ts) — os
+// backends AdvPL verificam via PQCVerify nos metadados __HEADERS
+// (advplc >= 5.1.1).
 package main
 
 import (
+	"bytes"
 	"flag"
+	"io"
 	"log"
 	"net/http"
 	"net/http/httputil"
@@ -50,16 +57,57 @@ func proxyTo(target string) *httputil.ReverseProxy {
 	return p
 }
 
+// signWrap devolve um handler que assina o request (X-PQ-Sig/X-PQ-TS)
+// antes de encaminhar ao proxy. O corpo e' lido para o hash e devolvido
+// intacto ao r.Body — inclui o caso sem corpo (hash do vazio).
+func signWrap(s *pqSigner, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body []byte
+		if r.Body != nil {
+			body, _ = io.ReadAll(r.Body)
+			r.Body.Close()
+			r.Body = io.NopCloser(bytes.NewReader(body))
+			r.ContentLength = int64(len(body))
+		}
+		sig, ts, err := s.signRequest(r.Method, r.URL.Path, bodySHA256Hex(body))
+		if err != nil {
+			log.Printf("pq-sign %s %s: %v", r.Method, r.URL.Path, err)
+		} else {
+			r.Header.Set("X-PQ-Sig", sig)
+			r.Header.Set("X-PQ-TS", ts)
+			r.Header.Set("X-PQ-Alg", pqAlg)
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func main() {
 	listen := flag.String("listen", ":8081", "endereco de escuta do proxy")
 	erp := flag.String("erp", "http://127.0.0.1:8082", "backend do ERP (advplc serve GEBTUI)")
 	web := flag.String("web", "http://127.0.0.1:8090", "backend do PDV/API (advplc run GEBWEB)")
 	perif := flag.String("perif", "http://127.0.0.1:9100", "backend do servico de perifericos (WebSocket)")
+	pqKey := flag.String("pq-key", "", "key file v2 ML-DSA-65 para assinar requests (X-PQ-Sig); vazio desliga")
+	pqPass := flag.String("pq-pass", "", "arquivo com a passphrase do key file v2")
 	flag.Parse()
 
 	pERP := proxyTo(*erp)
 	pWEB := proxyTo(*web)
 	pPER := proxyTo(*perif)
+
+	if *pqKey != "" {
+		signer, err := loadPQSigner(*pqKey, *pqPass)
+		if err != nil {
+			log.Fatalf("pq-signer: %v", err)
+		}
+		mux := http.NewServeMux()
+		mux.Handle("/pdv/ws", signWrap(signer, pPER))
+		for _, prefix := range []string{"/pdv", "/pdv/", "/api/"} {
+			mux.Handle(prefix, signWrap(signer, pWEB))
+		}
+		mux.Handle("/", signWrap(signer, pERP))
+		log.Printf("geban-proxy escutando em %s (erp=%s web=%s perif=%s, X-PQ-Sig=%s)", *listen, *erp, *web, *perif, pqAlg)
+		log.Fatal(http.ListenAndServe(*listen, mux))
+	}
 
 	mux := http.NewServeMux()
 	// /pdv/ws e' o WebSocket dos perifericos (o GEBWEB so' devolve JSON de
