@@ -64,7 +64,7 @@
 /*/{Protheus.doc} T_GEBFIN_BAI
     Teste da baixa financeira (Task 3 GEB_FIN).
     Chamada sem prefixo U_ e includes relativos: exigencia do
-    runtime AdvPP. CTBLAN e GEBMNT vï¿½m de GENUC_MNT.
+    runtime AdvPP. CTBLAN e GEBMNT vêm de GENUC_MNT.
     Asserts: migracoes OK; conta CAIXA criada; REC-T3-01 de 500
     com baixa parcial 200 (SALDO 300 ABERTO) e total 300
     (SALDO 0 RECEBIDA); PAG-T3-01 de 300 baixado total (PAGA);

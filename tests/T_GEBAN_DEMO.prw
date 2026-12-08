@@ -73,12 +73,12 @@
     Health-check ponta a ponta do ambiente de demonstracao (empresa 99,
     schema emp_99 do geban_test, semeado por tests/local/seed_full.prw via
     `scripts/geban-demo.sh seed`). READ-ONLY: nao grava nem apaga nada em
-    emp_99 â€” so' le tabelas e faz UM probe barato na SEFAZ emulada
+    emp_99 — so' le tabelas e faz UM probe barato na SEFAZ emulada
     (consStatServ via GEBDFESTATSVC("55"), que nao altera estado local nem
     no emulador).
 
     Antes do probe chama GEBDEMOENSURE() (GET :18768/ensure no watchdog,
-    fire-and-forget) e tenta de novo ate 3x com Sleep â€” no modo
+    fire-and-forget) e tenta de novo ate 3x com Sleep — no modo
     sob-demanda os emuladores podem estar frios; o watchdog sobe tudo, so'
     que leva alguns segundos. O watchdog em si e' OPCIONAL para este
     teste: com as units de emulador sempre-online (ou qualquer outro meio
@@ -90,7 +90,7 @@
     no roteiro (docs/demo-roteiro.md).
 
     Exige o ambiente demo semeado: sem emp_99 ou sem a massa DEM-* o teste
-    falha com mensagem clara â€” nao e' um teste de unidade.
+    falha com mensagem clara — nao e' um teste de unidade.
     @type Teste automatizado
     @author Peder Munksgaard
     @since 05/12/2026
@@ -112,7 +112,7 @@ User Function T_GEBAN_DEMO()
 
     // Ambiente demo: empresa 99 provisionada e com a massa semeada.
     If !GEBDBSchemaExists("99")
-        ConOut("T_GEBAN_DEMO FAIL (schema emp_99 inexistente â€” rode scripts/geban-demo.sh up + seed)")
+        ConOut("T_GEBAN_DEMO FAIL (schema emp_99 inexistente — rode scripts/geban-demo.sh up + seed)")
         Return .F.
     EndIf
     If !GEBDBSetTenant("99")
@@ -184,7 +184,7 @@ User Function T_GEBAN_DEMO()
 
     // ===== Periferico virtual: schema ok; cupom PNG e' cobertura manual =====
     lOk := Chk(lOk, "tabela GEP_PERIFERICOS", GEBDBTableExistsHere("GEP_PERIFERICOS"))
-    ConOut("  INFO periferico: impressora virtual escpos_virtual (:9100) gera cupom-*.png em periferico/saidas/ â€” cobertura manual no roteiro (PDV web nao fala WS de dentro do AdvPL)")
+    ConOut("  INFO periferico: impressora virtual escpos_virtual (:9100) gera cupom-*.png em periferico/saidas/ — cobertura manual no roteiro (PDV web nao fala WS de dentro do AdvPL)")
 
     // ===== Probe SEFAZ emulada (unico acesso externo; consStatServ e' read-only) =====
     GEBDEMOENSURE()
@@ -199,7 +199,7 @@ User Function T_GEBAN_DEMO()
     Next
     lOk := Chk(lOk, "SEFAZ emulada consStatServ 107", aR[1] .And. "107" $ aR[2])
     If !(aR[1] .And. "107" $ aR[2])
-        ConOut("    " + aR[2] + " (emuladores sobem sob demanda via watchdog :18768 â€” 'scripts/geban-demo.sh status' confere)")
+        ConOut("    " + aR[2] + " (emuladores sobem sob demanda via watchdog :18768 — 'scripts/geban-demo.sh status' confere)")
     EndIf
 
     If lOk

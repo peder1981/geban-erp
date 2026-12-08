@@ -18,9 +18,9 @@
 #include "GEBDB_CORE.prw"
 
 /*/{Protheus.doc} GEBPDVHTML
-    Serve a interface PDV (pï¿½gina HTML autocontida).
-    Lï¿½ o arquivo public/pdv.html e retorna como resposta HTTP.
-    @type Rota HTTP (HTML estï¿½tico)
+    Serve a interface PDV (página HTML autocontida).
+    Lê o arquivo public/pdv.html e retorna como resposta HTTP.
+    @type Rota HTTP (HTML estático)
     @author Peder Munksgaard
     @since 21/10/2026
 /*/
@@ -49,8 +49,8 @@ User Function GEBPDVHTML(oReq)
 Return {"__RAW_HTTP__", "text/html; charset=utf-8", cContent, 200}
 
 /*/{Protheus.doc} GEBPDVWS
-    Health check do serviï¿½o WebSocket de perifï¿½ricos.
-    Retorna status do serviï¿½o (porta 9100).
+    Health check do serviço WebSocket de periféricos.
+    Retorna status do serviço (porta 9100).
     @type Rota HTTP (JSON)
     @author Peder Munksgaard
     @since 21/10/2026

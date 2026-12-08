@@ -19,17 +19,17 @@
 /*/{Protheus.doc} GEBTUIPDV
     Frente de loja: abre o PDV web completo (public/pdv.html, rota /pdv)
     numa nova aba do navegador, ja autenticado com um token real da
-    sessao TUI ï¿½ mesmo usuario/empresa/filial, sem segundo login. O PDV
+    sessao TUI — mesmo usuario/empresa/filial, sem segundo login. O PDV
     traz as 8 abas e funcionalidades originais (venda, caixa,
     orcamentos, devolucao, consultas, cadastros, relatorios, TEF/NFC-e,
     crypto, vale/fiado, perifericos) chamando a API /api/pdv/* por HTTP
-    normal ï¿½ sem ponte de traducao, sem duplicacao de regras.
+    normal — sem ponte de traducao, sem duplicacao de regras.
 
     FWOPENTAB emite o evento open-tab e RETORNA: a aba do ERP nunca
     bloqueia (o FwCallApp anterior prendia a sessao no laco do canal
-    X-Polio ate a aba fechar ï¿½ a guia do ERP ficava morta e nao voltava).
+    X-Polio ate a aba fechar — a guia do ERP ficava morta e nao voltava).
 
-    O token viaja no fragmento #tok= ï¿½ nao chega ao servidor, nao fica
+    O token viaja no fragmento #tok= — nao chega ao servidor, nao fica
     em log nem em referer; o pdv.html le, limpa a barra de endereco e
     entra direto na venda. Expira pelo TTL normal do GEBSECTOKEN.
     @type function

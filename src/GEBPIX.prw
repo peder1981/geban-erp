@@ -17,7 +17,7 @@
 #include "totvs.ch"
 
 /*/{Protheus.doc} GEBPIX
-    PIX â€” geracao de BR Code (EMV Merchant Presented Mode) conforme o
+    PIX — geracao de BR Code (EMV Merchant Presented Mode) conforme o
     "Manual de Padroes para Iniciacao do PIX" do BACEN. O payload e' a
     "linha digitavel" do PIX copia-e-cola; o mesmo texto alimenta o QR
     (renderizado no pdv.html pelo qrcode-generator vendado).
@@ -88,7 +88,7 @@ Return AllTrim(Str(nInt)) + "." + StrZero(nCent, 2)
 
 /*/{Protheus.doc} PixAscii
     Sanitiza para o conjunto aceito nos campos textuais do BR Code:
-    A-Z, 0-9 e espaco â€” acentos viram a letra base, demais chars caem.
+    A-Z, 0-9 e espaco — acentos viram a letra base, demais chars caem.
 /*/
 Static Function PixAscii(cTxt, nMax)
     Local cOut := ""
@@ -115,7 +115,7 @@ Return Left(cOut, nMax)
 
 /*/{Protheus.doc} PixCRC16
     CRC16-CCITT (polinomio 0x1021, init 0xFFFF, sem reflexao) exigido
-    pelo campo 63 do BR Code. Implementado em aritmetica pura â€” o
+    pelo campo 63 do BR Code. Implementado em aritmetica pura — o
     runtime nao expoe operadores bitwise (XOR via PixXOR).
     Referencia de validacao: payload "000201" => CRC p/ string cheia.
 /*/

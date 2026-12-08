@@ -25,7 +25,7 @@
     web/PDV) e GEBTUI.prw (login TUI): cada runtime serve um entrypoint
     diferente e precisa ter a funcao compilada junto.
     Fire-and-forget: HttpQuote devolve Nil quando o watchdog esta' fora
-    e isso NUNCA pode quebrar o login â€” no maximo um ConOut de
+    e isso NUNCA pode quebrar o login — no maximo um ConOut de
     diagnostico. Nao retorna nada ao usuario.
     @type Integracao demo
     @author Peder Munksgaard

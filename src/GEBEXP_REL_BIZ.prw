@@ -33,7 +33,7 @@
     - GEBRELCONTABIL(cEmpresa, cComp): lancamentos, debitos, creditos,
       valores, saldo.
     - GEBRELGERAL(cEmpresa): consolidado de todos modulos acima.
-    Retorno: arrays com posicoes fixas conforme documentaï¿½ï¿½o de cada funcao.
+    Retorno: arrays com posicoes fixas conforme documentação de cada funcao.
     Notas AdvPP: ConOut p/ log; If Nil em vez de Default; GetArea/RestArea
     guardados; trabalho via workarea; guardas de existencia via GEBDBTableExistsHere;
     sem SELECT *, sem concat SQL, sem cFilial, sem IIF.

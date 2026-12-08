@@ -93,7 +93,7 @@ Return .T.
 
 /*/{Protheus.doc} TUILogin
     Tela de acesso: o po-page-login nativo (cabecalho de produto, painel
-    de destaque, cartao de credenciais) com a marca oficial ï¿½ antes era
+    de destaque, cartao de credenciais) com a marca oficial — antes era
     um PoWidget improvisado ("Decomplexus - gestao empresarial").
     OnLogin e' sincrono: .F. mostra loginErrorPattern na propria tela.
     @type function

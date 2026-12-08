@@ -105,7 +105,7 @@ User Function SEED_DEMO()
     cSes := aR[3]
     ConOut("sessao: " + cSes)
 
-    // Wallets crypto (endereco de demonstracao â€” QR real depende da cotacao).
+    // Wallets crypto (endereco de demonstracao — QR real depende da cotacao).
     GEBCRYWAL("BTC", "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh", "S")
     GEBCRYWAL("USDT", "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb", "S")
 

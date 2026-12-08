@@ -107,7 +107,7 @@ Return GEBDBTableEnsure("GEF1", ;
 // NIVEL=6 (filial exclusiva), que e' o comportamento atual dos dados.
 // Duas copias: no schema do tenant (override por empresa, encontrada
 // quando search_path = emp_<cod>, public) e em "public" (default da
-// instalacao ï¿½ o search_path flutua para public durante operacoes de
+// instalacao — o search_path flutua para public durante operacoes de
 // catalogo porque ProvisionaCatalogo nao restaura o path).
 Static Function CriaX2Compart()
     Local lOk := GEBDBTableEnsure("X2_FILIAL_COMPART", ;
