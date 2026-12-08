@@ -38,6 +38,7 @@ User Function T_GEBCRY()
     Local aR := {}
     Local aHit := {}
     Local cEnd := "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"
+    Local cEndX := ""
 
     If !GEBDBConecta()
         ConOut("T_GEBCRY FAIL (GEBDBConecta)")
@@ -49,10 +50,12 @@ User Function T_GEBCRY()
     lOk := Chk(GENMIG() .And. GEBCRYMIG(), "mig", lOk)
     ConOut("=== T_GEBCRY ===")
 
-    // 1. Lista fechada: BTC, ETH, XMR, USDC, USDT.
+    // 1. Lista fechada: BTC, ETH, XMR, USDC, USDT, XOTVS.
     aR := GEBCRYMOEDAS()
-    lOk := Chk(Len(aR) == 5, "moedas", lOk)
-    lOk := Chk(aR[1][1] == "BTC" .And. aR[2][1] == "ETH" .And. aR[3][1] == "XMR" .And. aR[4][1] == "USDC" .And. aR[5][1] == "USDT", "moedas ids", lOk)
+    lOk := Chk(Len(aR) == 6, "moedas", lOk)
+    lOk := Chk(aR[1][1] == "BTC" .And. aR[2][1] == "ETH" .And. aR[3][1] == "XMR" .And. aR[4][1] == "USDC" .And. aR[5][1] == "USDT" .And. aR[6][1] == "XOTVS", "moedas ids", lOk)
+    // XOTVS nao tem id CoinGecko (paridade manual em GE4).
+    lOk := Chk(aR[6][2] == "" .And. aR[6][3] == "", "xotvs sem coingecko", lOk)
 
     // 2. Wallet: validacoes e persistencia.
     lOk := Chk(!GEBCRYWAL("DOGE", cEnd, "S")[1], "moeda invalida", lOk)
@@ -100,6 +103,36 @@ User Function T_GEBCRY()
     Else
         ConOut("  SKIP cotacao indisponivel (sem rede para CoinGecko)")
     EndIf
+
+    // 7. XOTVS: deterministico — cotacao vem do parametro GE4, nao de API.
+    cEndX := "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+    lOk := Chk(!GEBCRYWAL("XOTVS", "endereco-qualquer", "S")[1], "xotvs wallet nao hex64", lOk)
+    lOk := Chk(GEBCRYWAL("XOTVS", cEndX, "S")[1], "xotvs wallet hex64", lOk)
+    // Sem paridade configurada vale a arbitrada 1 XOTVS = R$ 1,00
+    // (1 fatia = 1 centavo). O teto de 17 digitos de fatias do QR da
+    // carteira so' estoura em vendas >~R$ 1 bilhao.
+    TCSqlExec("UPDATE GE4 SET D_E_L_E_T_ = '*' WHERE GE4_EVENTO = 'CRY_XOTVS_BRL' AND D_E_L_E_T_ = ' '")
+    aR := GEBCRYCOT("XOTVS")
+    lOk := Chk(Len(aR) == 1 .And. aR[1][1] == "XOTVS" .And. aR[1][2] == 1, "xotvs paridade arbitrada", lOk)
+    aR := GEBCRYQRCODE("XOTVS", 10000000000)
+    lOk := Chk(!aR[1] .And. ("valor_acima_do_limite_xotvs" $ BOSTR(aR[2])), "xotvs qr teto fatias", lOk)
+    // Paridade 1 XOTVS = R$ 5 => 100 BRL = 20 XOTVS = 2.000.000.000 fatias.
+    lOk := Chk(GEBCRYCFG(5, "")[1], "xotvs cfg paridade", lOk)
+    aR := GEBCRYCOT("XOTVS")
+    lOk := Chk(Len(aR) == 1 .And. aR[1][1] == "XOTVS" .And. aR[1][2] == 5, "xotvs cot param", lOk)
+    // No fora do ar: connect refused na hora (nao espera timeout).
+    lOk := Chk(GEBCRYCFG(5, "http://127.0.0.1:9")[1], "xotvs cfg no", lOk)
+    aR := GEBCRYQRCODE("XOTVS", 100)
+    lOk := Chk(aR[1], "xotvs qr ok", lOk)
+    If aR[1]
+        lOk := Chk(aR[3][1] == "xotvs:" + cEndX + "?valor=2000000000", "xotvs uri", lOk)
+        lOk := Chk(aR[3][2] == cEndX .And. aR[3][3] == 20 .And. aR[3][4] == 5, "xotvs qtd/cot", lOk)
+    EndIf
+    // Confirmacao: validacao local e no fora do ar.
+    aR := GEBCRYXCONF("nao-hex", 2000000000, 0)
+    lOk := Chk(!aR[1] .And. ("endereco" $ BOSTR(aR[2])), "xotvs conf endereco", lOk)
+    aR := GEBCRYXCONF(cEndX, 2000000000, 0)
+    lOk := Chk(!aR[1] .And. ("no_xotvs_indisponivel" $ BOSTR(aR[2])), "xotvs conf no fora", lOk)
 
     TCSqlExec("SET search_path TO test_gebcry")
     TCSqlExec("DROP SCHEMA IF EXISTS test_gebcry CASCADE")

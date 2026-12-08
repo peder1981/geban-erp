@@ -299,12 +299,17 @@ User Function GEBLOJVEN(cSessao, aItens, aPagtos, cCli, nDesc, cVend, cCPF, cSup
     EndIf
     For nI := 1 To Len(aPagtos)
         cForma := Upper(BOCOL(aPagtos[nI][1]))
-        If AScan({"DINHEIRO", "PIX", "DEBITO", "CREDITO", "FIADO", "VALE", "CRYPTO"}, cForma) == 0 .Or. BOVAL(aPagtos[nI][2]) <= 0
+        If AScan({"DINHEIRO", "PIX", "DEBITO", "CREDITO", "FIADO", "VALE", "CRYPTO", "XOTVS"}, cForma) == 0 .Or. BOVAL(aPagtos[nI][2]) <= 0
             Return {.F., "pagamento_invalido: " + cForma, {}}
         EndIf
-        If cForma == "CRYPTO"
-            // Doc do pagamento crypto: "MOEDA|ENDERECO".
-            aCry := StrTokArr(LOJDocPg(aPagtos[nI]), "|")
+        If cForma == "CRYPTO" .Or. cForma == "XOTVS"
+            // Doc crypto: "MOEDA|ENDERECO"; na forma propria XOTVS o doc e' o
+            // endereco puro (a moeda esta no nome da forma).
+            If cForma == "XOTVS"
+                aCry := {"XOTVS", LOJDocPg(aPagtos[nI])}
+            Else
+                aCry := StrTokArr(LOJDocPg(aPagtos[nI]), "|")
+            EndIf
             If Len(aCry) < 2
                 Return {.F., "crypto_invalido: informe MOEDA|ENDERECO", {}}
             EndIf
@@ -312,6 +317,9 @@ User Function GEBLOJVEN(cSessao, aItens, aPagtos, cCli, nDesc, cVend, cCPF, cSup
             cEndereco := BOCOL(aCry[2])
             If GEBCRYMOEDAPOS(cMoeda) == 0 .Or. cEndereco == ""
                 Return {.F., "crypto_invalido: moeda ou endereco", {}}
+            EndIf
+            If cForma == "XOTVS" .And. !CryHex64(cEndereco)
+                Return {.F., "xotvs_invalido: endereco exige 64 hex", {}}
             EndIf
         EndIf
         If cForma == "VALE"
@@ -359,14 +367,18 @@ User Function GEBLOJVEN(cSessao, aItens, aPagtos, cCli, nDesc, cVend, cCPF, cSup
                 GEBDBQuote(FWxFilial("GFN1")) + " AND GFN1_CONTA = " + GEBDBQuote(cPix) + " AND D_E_L_E_T_ = ' '")) == 0
             Return {.F., "conta_pix_inexistente: " + cPix, {}}
         EndIf
-        If Upper(BOCOL(aPagtos[nI][1])) == "CRYPTO"
+        If Upper(BOCOL(aPagtos[nI][1])) == "CRYPTO" .Or. Upper(BOCOL(aPagtos[nI][1])) == "XOTVS"
             If cCryConta == "" .Or. Len(TCSqlQuery("SELECT GFN1_CONTA FROM GFN1 WHERE GFN1_FILIAL = " + GEBDBQuote(FWxFilial("GFN1")) + ;
                     " AND GFN1_CONTA = " + GEBDBQuote(cCryConta) + " AND D_E_L_E_T_ = ' '")) == 0
                 Return {.F., "conta_crypto_inexistente: configure CRY_CONTA com uma conta do financeiro", {}}
             EndIf
-            aCry := StrTokArr(LOJDocPg(aPagtos[nI]), "|")
+            If Upper(BOCOL(aPagtos[nI][1])) == "XOTVS"
+                aCry := {"XOTVS", LOJDocPg(aPagtos[nI])}
+            Else
+                aCry := StrTokArr(LOJDocPg(aPagtos[nI]), "|")
+            EndIf
             cMoeda := Upper(BOCOL(aCry[1]))
-            // Uma chamada ao CoinGecko por pagamento: a liquidacao reusa a
+            // Uma cotacao por pagamento: a liquidacao reusa a
             // cotacao guardada aqui (aR[3] = {uri, endereco, qtd, cot}).
             aR := GEBCRYQRCODE(cMoeda, Round(BOVAL(aPagtos[nI][2]), 2))
             If !aR[1]
@@ -477,11 +489,15 @@ User Function GEBLOJVEN(cSessao, aItens, aPagtos, cCli, nDesc, cVend, cCPF, cSup
                 " <= 0 THEN 'USADO' ELSE 'ABERTO' END WHERE GLJF_FILIAL = " + GEBDBQuote(FWxFilial("GLJF")) + " AND GLJF_VALE = " + GEBDBQuote(cDoc) + ;
                 " AND D_E_L_E_T_ = ' '")
             GEBCTXLP("LOJ_VALE", nVal, cCupom, cData, "", "", aCx[4])
-        ElseIf cForma == "CRYPTO"
+        ElseIf cForma == "CRYPTO" .Or. cForma == "XOTVS"
             // Blockchain: valor em BRL cai na conta CRY_CONTA; a quantidade
             // crypto e a cotacao do momento ficam em GCK2 (auditoria).
             cDoc := LOJDocPg(aPagtos[nI])
-            aCry := StrTokArr(cDoc, "|")
+            If cForma == "XOTVS"
+                aCry := {"XOTVS", cDoc}
+            Else
+                aCry := StrTokArr(cDoc, "|")
+            EndIf
             cMoeda := Upper(BOCOL(aCry[1]))
             aR := aCryQ[nI]
             If Len(aR) == 0 .Or. !aR[1]
@@ -580,7 +596,9 @@ Static Function LOJPagDfe(aPagtos, aTefAut)
             cDoc := ""
             If cTp == "99"
                 cDoc := cForma
-                If cForma == "CRYPTO"
+                If cForma == "XOTVS"
+                    cDoc := "Crypto XOTVS"
+                ElseIf cForma == "CRYPTO"
                     aAux := StrTokArr(LOJDocPg(aPagtos[nI]), "|")
                     If Len(aAux) >= 1 .And. !(BOCOL(aAux[1]) == "")
                         cDoc := "Crypto " + Upper(BOCOL(aAux[1]))
@@ -715,7 +733,7 @@ User Function GEBLOJCAN(cCupom, cMotivo)
             TCSqlExec("UPDATE GLJF SET GLJF_SALDO = GLJF_SALDO + " + BONUM(BOVAL(aPg[nI]:V), 2) + ", GLJF_STATUS = 'ABERTO' WHERE GLJF_FILIAL = " + ;
                 GEBDBQuote(FWxFilial("GLJF")) + " AND GLJF_VALE = " + GEBDBQuote(BOCOL(aPg[nI]:D)) + " AND D_E_L_E_T_ = ' '")
             GEBCTXREV("LOJ_VALE", BOVAL(aPg[nI]:V), cCupom, cData, "", "", aCx[4])
-        ElseIf cForma == "CRYPTO"
+        ElseIf cForma == "CRYPTO" .Or. cForma == "XOTVS"
             // Estorno: o valor em BRL sai da conta crypto (a transacao on-chain
             // e' responsabilidade do operador, como no PIX estornado).
             cCryConta := BOPARM("CRY_CONTA", "")
@@ -841,7 +859,7 @@ User Function GEBLOJRESUMO(cSessao)
     Local aHit := {}
     Local aLin := {}
     Local aRel := {{"item", "valor"}}
-    Local aFormas := {"DINHEIRO", "PIX", "DEBITO", "CREDITO", "FIADO", "VALE", "CRYPTO"}
+    Local aFormas := {"DINHEIRO", "PIX", "DEBITO", "CREDITO", "FIADO", "VALE", "CRYPTO", "XOTVS"}
     Local nI := 0
     cSessao := Upper(BOCOL(cSessao))
     If !GEBLOJMIG()

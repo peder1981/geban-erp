@@ -629,7 +629,7 @@ User Function GEBPDVCAIXARESUMO(cUsuario, cSessao)
     Local cFil  := FWxFilial("GLJ2")
     Local aHit  := {}
     Local aR    := {}
-    Local aFormas := {"DINHEIRO", "PIX", "DEBITO", "CREDITO", "FIADO", "VALE"}
+    Local aFormas := {"DINHEIRO", "PIX", "DEBITO", "CREDITO", "FIADO", "VALE", "CRYPTO", "XOTVS"}
     Local nI    := 0
     Local aMov  := {}
     Local aDev  := {}
@@ -757,6 +757,30 @@ User Function GEBPDVCRYWAL(cUsuario, aBody)
     EndIf
     aR := GEBCRYWAL(BOCOL(aBody:MOEDA), BOCOL(aBody:ENDERECO), BOCOL(aBody:ATIVO))
 Return PDVRES(aR[1], aR[2], {})
+
+/*/{Protheus.doc} GEBPDVCRYCONF
+    Confirma pagamento crypto on-chain (GET /api/pdv/crypto/confirma?
+    moeda=XOTVS&endereco=<64hex>&fatias=<n>&desde=<altura>). Hoje so'
+    XOTVS tem no consultavel (GE4 CRY_XOTVS_NO): devolve
+    {detectada, txid, fatias, altura, confirmacoes, topo, incerto} —
+    firme com 6 confirmacoes.
+    @type Consulta crypto
+    @author Peder Munksgaard
+    @since 08/12/2026
+/*/
+User Function GEBPDVCRYCONF(cUsuario, cMoeda, cEndereco, nFatias, nDesde)
+    Local aR := {}
+    If !GEBSECRBAC(cUsuario, "PDV", "01")
+        Return PDVRES(.F., "sem_permissao", {})
+    EndIf
+    If !(Upper(BOCOL(cMoeda)) == "XOTVS")
+        Return PDVRES(.F., "verificacao_so_disponivel_para_xotvs", {})
+    EndIf
+    aR := GEBCRYXCONF(cEndereco, nFatias, nDesde)
+    If !aR[1]
+        Return PDVRES(.F., aR[2], {})
+    EndIf
+Return PDVRES(.T., aR[2], aR[3])
 
 // ===== ORCAMENTOS =====
 
@@ -1263,6 +1287,7 @@ Local aTab := {}
         {"POST",   "cadastro/vendedor",     {|u, a| GEBPDVCADVEND(u, a[1])}},;
         {"GET",    "relatorio/vendas",      {|u, a| GEBPDVRELVENDAS(u, a[1], a[2])}},;
         {"GET",    "relatorio/tef",         {|u, a| GEBPDVRELTEF(u, a[1])}},;
+        {"GET",    "crypto/confirma",       {|u, a| GEBPDVCRYCONF(u, a[1], a[2], a[3], a[4])}},;
         {"GET",    "pix/previa",            {|u, a| GEBPDVPIXPREV(u, a[1])}},;
         {"GET",    "tef/config",            {|u, a| GEBPDVTEFCFGGET(u)}},;
         {"POST",   "tef/config",            {|u, a| GEBPDVTEFCFG(u, a[1])}},;

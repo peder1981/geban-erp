@@ -151,6 +151,7 @@ User Function GEBWEB(nPorta)
     oSrv:AddRoute("GET", "/api/pdv/crypto/cotacao", "U_GEBWAPI_PDVCRYCOT")
     oSrv:AddRoute("GET", "/api/pdv/crypto/wallets", "U_GEBWAPI_PDVCRYWALLST")
     oSrv:AddRoute("GET", "/api/pdv/crypto/previa", "U_GEBWAPI_PDVCRYPREV")
+    oSrv:AddRoute("GET", "/api/pdv/crypto/confirma", "U_GEBWAPI_PDVCRYCONF")
     oSrv:AddRoute("POST", "/api/pdv/crypto/wallet", "U_GEBWAPI_PDVCRYWAL")
     // Orcamentos, devolucao, consultas, cadastros, relatorios e TEF/NFC-e
     // (funcionalidades que a Frente de loja TUI tinha e o PDV web herda)
@@ -540,6 +541,15 @@ User Function GEBWAPI_PDVCRYWAL(oReq)
         Return GEBWAPIDENY()
     EndIf
 Return GEBWAPIRESP(GEBREST("POST", "/pdv/crypto/wallet", {oReq}, cUsu, "web:" + cUsu))
+
+User Function GEBWAPI_PDVCRYCONF(oReq)
+    Local cUsu := GEBPDV_AUTH(oReq) as Character
+
+    If cUsu == ""
+        Return GEBWAPIDENY()
+    EndIf
+Return GEBWAPIRESP(GEBREST("GET", "/pdv/crypto/confirma", {GEBWAPIFIELD(oReq, "MOEDA"), GEBWAPIFIELD(oReq, "ENDERECO"), ;
+    BOVAL(GEBWAPIFIELD(oReq, "FATIAS")), BOVAL(GEBWAPIFIELD(oReq, "DESDE"))}, cUsu, "web:" + cUsu))
 
 User Function GEBWAPI_PDVORCNOV(oReq)
     Local cUsu := GEBPDV_AUTH(oReq) as Character

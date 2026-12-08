@@ -877,8 +877,16 @@ Static Function SF_LOJ()
     // Parametros e carteira crypto (a venda crypto depende do CoinGecko).
     lOk := SF_SET("CRY_CONTA", "CRYPTO") .And. lOk
     lOk := SF_SET("LOJ_FIADO_DIAS", "30") .And. lOk
+    // XOTVS (moeda da comunidade): paridade e no sao determinísticos — a
+    // venda XOTVS nao depende de API externa, so' da wallet cadastrada.
+    // R$ 1/XOTVS = paridade arbitrada padrao (1 fatia = 1 centavo).
+    lOk := SF_SET("CRY_XOTVS_BRL", "1") .And. lOk
+    lOk := SF_SET("CRY_XOTVS_NO", "https://xotvs.itmix.com.br") .And. lOk
     If !SF_HAS("GCK1", "GCK1_MOEDA", "BTC", " AND GCK1_ATIVO = 'S' AND GCK1_FILIAL = " + GEBDBQuote(FWxFilial("GCK1")))
         lOk := GEBCRYWAL("BTC", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "S")[1] .And. lOk
+    EndIf
+    If !SF_HAS("GCK1", "GCK1_MOEDA", "XOTVS", " AND GCK1_ATIVO = 'S' AND GCK1_FILIAL = " + GEBDBQuote(FWxFilial("GCK1")))
+        lOk := GEBCRYWAL("XOTVS", "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2", "S")[1] .And. lOk
     EndIf
 
     // Reposicao de estoque: 500 de cada produto DEM-P (custo ~55% do preco).
@@ -1064,6 +1072,22 @@ Static Function SF_LOJ()
         Else
             ConOut("SEED_FULL LOJ aviso cotacao crypto indisponivel (CoinGecko): venda crypto pulada")
         EndIf
+        // Venda XOTVS (forma propria): deterministica — cotacao e' a paridade
+        // GE4 CRY_XOTVS_BRL; o doc e' o endereco hex64 da wallet.
+        nTot := SF_PRC("DEM-P10")
+        aR := GEBCRYQRCODE("XOTVS", nTot)
+        If aR[1]
+            aR := GEBLOJVEN(cSes, {{"DEM-P10", 1}}, {{"XOTVS", nTot, 0, aR[3][2]}}, "", 0)
+            If aR[1]
+                nVen++
+            Else
+                ConOut("SEED_FULL LOJ FAIL venda xotvs recusada: " + aR[2])
+                lOk := .F.
+            EndIf
+        Else
+            ConOut("SEED_FULL LOJ FAIL xotvs qr indisponivel: " + aR[2])
+            lOk := .F.
+        EndIf
         // Gaveta: suprimento e sangria antes do fechamento sem diferenca.
         lOk := GEBLOJSAN(cSes, "SUPRIMENTO", 150, "reforco de troco", "")[1] .And. lOk
         lOk := GEBLOJSAN(cSes, "SANGRIA", 400, "sangria cofre", "")[1] .And. lOk
@@ -1078,15 +1102,15 @@ Static Function SF_LOJ()
             " AND GLJ3_SESSAO = " + GEBDBQuote(cSes) + " AND D_E_L_E_T_ = ' '")[1]:N)
     EndIf
 
-    // Verificacao da sessao: 17 genericas + vale (18) + crypto.
-    If !(nCup == 18 + IIf(lCrypto, 1, 0)) .And. !(cSt == "FECHADA" .And. nCup >= 18)
+    // Verificacao da sessao: 17 genericas + vale (18) + xotvs (19) + crypto.
+    If !(nCup == 19 + IIf(lCrypto, 1, 0)) .And. !(cSt == "FECHADA" .And. nCup >= 19)
         ConOut("SEED_FULL LOJ FAIL cupons " + cValToChar(nCup) + " vendas " + cValToChar(nVen))
         lOk := .F.
     EndIf
     lOk := SF_CNT("GLJ3", "GLJ3_SESSAO = " + GEBDBQuote(cSes) + " AND GLJ3_STATUS = 'CANCELADO'", 1) .And. lOk
     // Uma venda de cada forma obrigatoria na sessao.
-    For nI := 1 To 6
-        cForma := {"DINHEIRO", "PIX", "DEBITO", "CREDITO", "FIADO", "VALE"}[nI]
+    For nI := 1 To 7
+        cForma := {"DINHEIRO", "PIX", "DEBITO", "CREDITO", "FIADO", "VALE", "XOTVS"}[nI]
         aH := TCSqlQuery("SELECT GLJ5_CUPOM AS C FROM GLJ5 JOIN GLJ3 ON GLJ3_FILIAL = GLJ5_FILIAL AND GLJ3_CUPOM = GLJ5_CUPOM " + ;
             "AND GLJ3.D_E_L_E_T_ = ' ' WHERE GLJ5_FILIAL = " + GEBDBQuote(FWxFilial("GLJ5")) + " AND GLJ5.D_E_L_E_T_ = ' ' AND " + ;
             "GLJ3_SESSAO = " + GEBDBQuote(cSes) + " AND GLJ5_FORMA = " + GEBDBQuote(cForma) + " LIMIT 1")
@@ -1538,6 +1562,13 @@ Static Function SF_PDV()
     If !SF_HAS("GCK1", "GCK1_MOEDA", "USDT", " AND GCK1_ATIVO = 'S' AND GCK1_FILIAL = " + GEBDBQuote(FWxFilial("GCK1")))
         lOk := GEBCRYWAL("USDT", "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb", "S")[1] .And. lOk
     EndIf
+    // XOTVS (moeda da comunidade): paridade manual + no publico da rede.
+    // R$ 1/XOTVS = paridade arbitrada padrao (1 fatia = 1 centavo).
+    lOk := SF_SET("CRY_XOTVS_BRL", "1") .And. lOk
+    lOk := SF_SET("CRY_XOTVS_NO", "https://xotvs.itmix.com.br") .And. lOk
+    If !SF_HAS("GCK1", "GCK1_MOEDA", "XOTVS", " AND GCK1_ATIVO = 'S' AND GCK1_FILIAL = " + GEBDBQuote(FWxFilial("GCK1")))
+        lOk := GEBCRYWAL("XOTVS", "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2", "S")[1] .And. lOk
+    EndIf
 
     // Perifericos do demo (GEP_PERIFERICOS): espelham
     // periferico/config/perifericos.json ï¿½ todos drivers virtuais que
@@ -1613,7 +1644,7 @@ Static Function SF_PDV()
     EndIf
 
     lOk := SF_CNT("GLJ8", "GLJ8_FILIAL = " + GEBDBQuote(FWxFilial("GLJ8")) + " AND LEFT(GLJ8_PROD, 5) = 'DEM-P'", 60) .And. lOk
-    lOk := SF_CNT("GCK1", "GCK1_FILIAL = " + GEBDBQuote(FWxFilial("GCK1")) + " AND GCK1_MOEDA IN ('BTC','USDT') AND GCK1_ATIVO = 'S'", 2) .And. lOk
+    lOk := SF_CNT("GCK1", "GCK1_FILIAL = " + GEBDBQuote(FWxFilial("GCK1")) + " AND GCK1_MOEDA IN ('BTC','USDT','XOTVS') AND GCK1_ATIVO = 'S'", 3) .And. lOk
     ConOut("SEED_FULL pdv " + IIf(lOk, "OK", "FAIL"))
 Return lOk
 
