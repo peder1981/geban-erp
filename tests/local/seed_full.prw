@@ -886,7 +886,7 @@ Static Function SF_LOJ()
         lOk := GEBCRYWAL("BTC", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "S")[1] .And. lOk
     EndIf
     If !SF_HAS("GCK1", "GCK1_MOEDA", "XOTVS", " AND GCK1_ATIVO = 'S' AND GCK1_FILIAL = " + GEBDBQuote(FWxFilial("GCK1")))
-        lOk := GEBCRYWAL("XOTVS", "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2", "S")[1] .And. lOk
+        lOk := GEBCRYWAL("XOTVS", "edff2d9ee3653711889e90638a12c9d09ef4a75417aaa09c38edbf9cf28545dd", "S")[1] .And. lOk
     EndIf
 
     // Reposicao de estoque: 500 de cada produto DEM-P (custo ~55% do preco).
@@ -1567,7 +1567,7 @@ Static Function SF_PDV()
     lOk := SF_SET("CRY_XOTVS_BRL", "1") .And. lOk
     lOk := SF_SET("CRY_XOTVS_NO", "https://xotvs.itmix.com.br") .And. lOk
     If !SF_HAS("GCK1", "GCK1_MOEDA", "XOTVS", " AND GCK1_ATIVO = 'S' AND GCK1_FILIAL = " + GEBDBQuote(FWxFilial("GCK1")))
-        lOk := GEBCRYWAL("XOTVS", "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2", "S")[1] .And. lOk
+        lOk := GEBCRYWAL("XOTVS", "edff2d9ee3653711889e90638a12c9d09ef4a75417aaa09c38edbf9cf28545dd", "S")[1] .And. lOk
     EndIf
 
     // Perifericos do demo (GEP_PERIFERICOS): espelham
