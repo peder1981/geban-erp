@@ -1063,13 +1063,10 @@ class PerifericoWebSocketHandler:
                 }))
             
             elif msg_type == "register_periferico":
-                pid = self.manager.register_periferico(
-                    tipo=data.get("tipo"),
-                    driver_name=data.get("driver"),
-                    config=data.get("config", {}),
-                    nome=data.get("nome", "")
-                )
-                await websocket.send(json.dumps({"type": "registered", "id": pid}))
+                # WS chega da internet via tunel sem auth: config livre aqui = SSRF
+                # (escpos_network/tef_*) e escrita de arquivo como root (out_dir).
+                # Cadastro so pelo perifericos.json / REST autenticado.
+                await websocket.send(json.dumps({"type": "error", "message": "register_periferico desativado no WebSocket"}))
             
             elif msg_type == "connect_periferico":
                 pid = data.get("id")
@@ -1200,9 +1197,9 @@ async def main():
         finally:
             handler.disconnect(websocket)
 
-    async with websockets.serve(_ws_handler, "0.0.0.0", args.port,
+    async with websockets.serve(_ws_handler, "127.0.0.1", args.port,
                                 process_request=_pq_process_request) as server:
-        logger.info(f"WebSocket server rodando em ws://0.0.0.0:{args.port} (pq_sig={PQSIG_MODE})")
+        logger.info(f"WebSocket server rodando em ws://127.0.0.1:{args.port} (pq_sig={PQSIG_MODE})")
         await asyncio.Future()  # Rodar forever
 
 
