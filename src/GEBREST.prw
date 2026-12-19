@@ -1531,16 +1531,21 @@ User Function GEBRESTPRDLST(cUsuario)
 Return aRes
 
 /*/{Protheus.doc} GEBRESTALISC
-    Cadastra aliquota IBS/CBS (percentual) de uma NCM com vigencia em GF2.
-    Sem isto nenhuma nota emitida pela tela era tributada (NCM sem
-    aliquota vigente tributa a zero -- docs/02, sec. 3 e 10).
+    Cadastra aliquota IBS/CBS (percentual) e cClassTrib de uma NCM com
+    vigencia em GF2. Sem isto nenhuma nota emitida pela tela era
+    tributada (NCM sem aliquota vigente tributa a zero -- docs/02, sec.
+    3 e 10). cClassTrib e opcional (6o item do body): sem ele, grava
+    "000001" (tributacao integral sem beneficio, NT 2025.002 Anexo I) --
+    o mesmo padrao que o XML ja usava fixo antes desta NCM ter
+    classificacao propria. Informado, precisa ter 6 digitos numericos
+    (ex.: 200001 cesta basica nacional aliquota zero).
     Recusa percentual fora de 0..100, datas invalidas e vigencia que
     sobrepoe outra da mesma NCM (a vigente precisa ser unica).
     @type Endpoint POST /aliquotas (acao "Nova aliquota" da tela Fiscal)
     @author Peder Munksgaard
     @since 02/10/2026
     @param cUsuario Usuario autenticado
-    @param aBody {cNCM, nIBS, nCBS, cIni AAAAMMDD, cFim AAAAMMDD}
+    @param aBody {cNCM, nIBS, nCBS, cIni AAAAMMDD, cFim AAAAMMDD[, cClassTrib]}
     @return Array {cStatus, cJson}
 /*/
 User Function GEBRESTALISC(cUsuario, aBody)
@@ -1549,6 +1554,7 @@ User Function GEBRESTALISC(cUsuario, aBody)
     Local nCBS := -1
     Local cIni := ""
     Local cFim := ""
+    Local cCCT := "000001"
     Local cFil := FWxFilial("GF2")
     Local aSob := {}
 
@@ -1561,6 +1567,9 @@ User Function GEBRESTALISC(cUsuario, aBody)
         nCBS := GEBRESTNUM(aBody[3])
         cIni := AllTrim(cValToChar(aBody[4]))
         cFim := AllTrim(cValToChar(aBody[5]))
+    EndIf
+    If Len(aBody) >= 6 .And. !Empty(AllTrim(cValToChar(aBody[6])))
+        cCCT := AllTrim(cValToChar(aBody[6]))
     EndIf
     // NCM (mercadoria, 8 digitos) ou NBS (servico, 9 digitos), so' numeros.
     If !(Len(cNCM) == 8 .Or. Len(cNCM) == 9) .Or. !GEBRESTSODIG(cNCM)
@@ -1577,6 +1586,9 @@ User Function GEBRESTALISC(cUsuario, aBody)
     If Len(cIni) != 8 .Or. Len(cFim) != 8 .Or. Empty(SToD(cIni)) .Or. Empty(SToD(cFim)) .Or. cIni > cFim
         Return {"400", GEBRESTJSONRESP(.F., Nil, {"vigencia_invalida: use AAAAMMDD e inicio <= fim"})}
     EndIf
+    If Len(cCCT) != 6 .Or. !GEBRESTSODIG(cCCT)
+        Return {"400", GEBRESTJSONRESP(.F., Nil, {"classtrib_invalido: use 6 digitos (ex. 000001)"})}
+    EndIf
     If !GEBDBTableExistsHere("GF2")
         Return {"500", GEBRESTJSONRESP(.F., Nil, {"table_gf2_missing"})}
     EndIf
@@ -1585,11 +1597,11 @@ User Function GEBRESTALISC(cUsuario, aBody)
     If Len(aSob) > 0
         Return {"409", GEBRESTJSONRESP(.F., Nil, {"vigencia_sobreposta: ja existe aliquota da NCM " + cNCM + " nesse periodo"})}
     EndIf
-    If !TCSqlExec("INSERT INTO GF2 (D_E_L_E_T_, GF2_FILIAL, GF2_NCM, GF2_IBS, GF2_CBS, GF2_INI, GF2_FIM) VALUES (' ', " + ;
-            GEBDBQuote(cFil) + ", " + GEBDBQuote(cNCM) + ", " + cValToChar(nIBS) + ", " + cValToChar(nCBS) + ", " + GEBDBQuote(cIni) + ", " + GEBDBQuote(cFim) + ")")
+    If !TCSqlExec("INSERT INTO GF2 (D_E_L_E_T_, GF2_FILIAL, GF2_NCM, GF2_IBS, GF2_CBS, GF2_INI, GF2_FIM, GF2_CCLTR) VALUES (' ', " + ;
+            GEBDBQuote(cFil) + ", " + GEBDBQuote(cNCM) + ", " + cValToChar(nIBS) + ", " + cValToChar(nCBS) + ", " + GEBDBQuote(cIni) + ", " + GEBDBQuote(cFim) + ", " + GEBDBQuote(cCCT) + ")")
         Return {"500", GEBRESTJSONRESP(.F., Nil, {"falha_ao_gravar_aliquota"})}
     EndIf
-Return {"201", GEBRESTJSONRESP(.T., {cNCM, nIBS, nCBS, cIni, cFim}, {})}
+Return {"201", GEBRESTJSONRESP(.T., {cNCM, nIBS, nCBS, cIni, cFim, cCCT}, {})}
 
 // GEBRESTSODIG(c) -> .T. se c nao vazio e so' digitos.
 Static Function GEBRESTSODIG(cTxt)

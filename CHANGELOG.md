@@ -81,6 +81,7 @@ Mudanças desde a última tag (`v0.9`) estão em **Não lançado**, agrupadas po
 - Recebimento de NF-e de fornecedores por distribuição de DF-e, com manifestação do destinatário.
 - Grupo IBS/CBS e tributos aproximados da Lei 12.741.
 - **NFS-e: grupo IBS/CBS opt-in (`DFE_NFSE_IBSCBS`, padrão `N`), leiaute RTC v2.00 (NT 004/SE-CGNFSE, produção restrita).** Reaproveita `ALIQF`/`GF2` pelo NBS do serviço (mesma classificação cClassTrib da NF-e) e `DFEIbsCbs` já existente; serviço sem NBS cadastrado recusa com `servico_sem_nbs_cadastrado`. Com o parâmetro desligado (padrão), o leiaute 1.01 atual não muda. Levantamento e implementação em JMP-678 (ainda sem evidência de compilação/teste no runtime — pendente de acesso ao lxc106).
+- **cClassTrib por NCM (reforma tributária, NT 2025.002):** `GF2` ganha `GF2_CCLTR`, cadastrável por NCM com vigência em `POST /aliquotas` (6º campo do body, opcional). Antes o cClassTrib do grupo IBS/CBS era sempre `DFE_CCLASSTRIB` fixo ("000001" por padrão) para toda nota; agora `GEBDFETRIB`/`ALIQF` usam a classificação registrada da NCM (ex. `200001` para cesta básica nacional alíquota zero) e só caem no parâmetro fixo quando a NCM não tem vigência cadastrada em GF2.
 
 ### Frente de loja
 - Código de barras e balança, promoções, vendedor e comissão, CPF na nota, limite de desconto.

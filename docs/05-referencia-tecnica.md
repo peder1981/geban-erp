@@ -134,7 +134,7 @@ ficam no schema `public`; as demais, no schema de cada empresa.
 | `GEX` | Expansão | Sessão ativa (linha temporária) | `GEX_EMPRESA`, `GEX_FILIAL`, `GEX_USUARIO` |
 | `GE_REST_RL` | Rest_Web | — | `RL_KEY`, `RL_CNT`, `RL_MIN` |
 | `GF1` | Fiscal | Produtos/serviços | `GF1_FILIAL`, `GF1_COD`, `GF1_NCM`, `GF1_DESC` |
-| `GF2` | Fiscal | Alíquotas com vigência por NCM | `GF2_FILIAL`, `GF2_NCM`, `GF2_IBS`, `GF2_CBS`, `GF2_INI`, `GF2_FIM` |
+| `GF2` | Fiscal | Alíquotas e cClassTrib com vigência por NCM | `GF2_FILIAL`, `GF2_NCM`, `GF2_IBS`, `GF2_CBS`, `GF2_INI`, `GF2_FIM`, `GF2_CCLTR` |
 | `GF3` | Fiscal | Header da nota (`CHAVE`, `TIPO`, `STATUS`, `EMIS`, `BASE`, `IBS`, `CBS`) / itens | `GF3_FILIAL`, `GF3_CHAVE`, `GF3_TIPO`, `GF3_STATUS`, `GF3_BASE`, `GF3_IBS`, `GF3_CBS`, `GF3_EMIS` |
 | `GF4` | Fiscal | Header da nota (`CHAVE`, `TIPO`, `STATUS`, `EMIS`, `BASE`, `IBS`, `CBS`) / itens | `GF4_FILIAL`, `GF4_CHAVE`, `GF4_ITEM`, `GF4_PROD`, `GF4_QTD`, `GF4_PRECO`, `GF4_BASE`, `GF4_IBS`, `GF4_CBS` |
 | `GF5` | Fiscal | Apuração por competência | `GF5_FILIAL`, `GF5_COMP`, `GF5_DEB`, `GF5_CRED`, `GF5_SALDO`, `GF5_REGIME` |
@@ -1833,6 +1833,7 @@ Situações em GDF5: `AUTORIZADA`, `CONTINGENCIA`, `REJEITADA`, `REJEITADA_CONTI
   - título `DIFAL-<UF>-<n>` e `SN_FORA`.
 - **ST e CST 20:** perfil fiscal com `RED_BC`, `MVA`, `ALIQ_ST` e `RED_BC_ST` (tabela GDFA).
 - **IBS/CBS:** `GEBDFETRIB`; parâmetros `DFE_IBSCBS`, `DFE_IBSCBS_CST`, `DFE_CCLASSTRIB`, `DFE_IBS_MUN_PCT`. Na NFS-e, o equivalente opt-in é `DFE_NFSE_IBSCBS` (ver §13.3 — reaproveita `ALIQF`/`GF2` pelo NBS do serviço, `DFEIbsCbs` de `GEBDFE_XML.prw`; produção restrita/piloto, NT 004/SE-CGNFSE v2.00).
+- **IBS/CBS:** `GEBDFETRIB`; parâmetros `DFE_IBSCBS`, `DFE_IBSCBS_CST`, `DFE_CCLASSTRIB` (fallback para NCM sem GF2), `DFE_IBS_MUN_PCT`. cClassTrib por NCM: `GF2_CCLTR` (cadastro via `POST /aliquotas`, `GEBRESTALISC`), lido por `ALIQF` (3º item do retorno).
 - **IBPT:**
   - tabela GDFB, importada por `GEBDFEIBPTIMP(conteudo, uf)`, `POST dfe/ibpt` (`uf`, `conteudo`) ou item 4 da página;
   - versão gravada em `DFE_IBPT_VERSAO_<UF>`.
