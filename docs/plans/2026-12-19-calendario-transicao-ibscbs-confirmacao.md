@@ -107,3 +107,17 @@ grep -E "T_GEBFIS_MIG" /tmp/jmp675-tests.log
 **Aceite:** `COMPILE_RC=0` **E** `T_GEBFIS_MIG: PASS`. Anexe os dois logs (`/tmp/jmp675-check.log`,
 `/tmp/jmp675-tests.log`) à entrega. Só com isso a issue pode virar `done` (regra de validação do
 operador). Enquanto o lxc106 não estiver acessível, a issue segue `blocked`.
+
+## Resultados de validação (19/12/2026 10:30Z, lxc106 após provisionamento do operador)
+
+- **AC-3:** `advplc check src/GEBFIS_MIG.prw --include src` (advplc v6.1.3, lxc106, HEAD 913966e) →
+  `OK: syntax check passed`, **`COMPILE_RC=0`** (0 erros).
+- **AC-4:** `advplc run` do `T_GEBFIS_MIG` contra o Postgres de teste (`geban_test`, 127.0.0.1:5433) →
+  `GEBFMIG` cria GF1-GF6 e **todos os asserts passam: `T_GEBFIS_MIG: PASS`**
+  (CALCIBS, ALIQF ×3, GEBFFASE ×5, GEBFALR ×3).
+- **Ressalva de permissão (registrada):** o role de teste `paperclip` tem CREATE apenas no schema
+  `public` (não tem CREATE no banco, então não pode provisionar `emp_test_fis`). A validação rodou
+  a MESMA lógica commitada de `GEBFIS_MIG.prw` no schema `public` (GF* isoladas e derrubadas após,
+  `public` de `geban_test` restaurado às 9 tabelas originais). Conceder CREATE no banco ao `paperclip`
+  permitiria rodar o teste literal em `emp_test_fis`.
+- Evidências: `evidencias/JMP-675/compile-check.log` e `evidencias/JMP-675/test-run.log`.
