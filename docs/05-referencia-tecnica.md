@@ -377,7 +377,7 @@ chama a mesma função de negócio da API REST, com a permissão conferida antes
   (`GEBTUITROCASENHA`: política e confirmação; outro usuário só via `GEBSECPODE`;
   ninguém muda o próprio perfil; derruba as sessões do alvo).
 
-## 8. Referência completa de funções por arquivo (635 funções)
+## 8. Referência completa de funções por arquivo (637 funções)
 
 Gerada por `scripts/doc-funcoes.py` a partir dos fontes: assinatura exata da
 declaração e propósito da primeira linha do `Protheus.doc` (ou do comentário
@@ -501,13 +501,15 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBFEMI` | `GEBFEMI(cChave, cCod, nQtd, nPreco)` | — |
 | `GEBFSPL` | `GEBFSPL(nTotal, nPartes)` | — |
 
-**`src/GEBFIS_MIG.prw`** — 3 funções
+**`src/GEBFIS_MIG.prw`** — 5 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
 | `GEBFMIG` | `GEBFMIG()` | — |
 | `CALCIBS` | `CALCIBS(nBase, nAliqIBS, nAliqCBS)` | — |
 | `ALIQF` | `ALIQF(cNCM, dData)` | — |
+| `GEBFFASE` | `GEBFFASE(dData)` | Classifica uma data na fase do cronograma constitucional de transicao do IBS/CBS (EC 132/2023, ADCT arts. |
+| `GEBFALR` | `GEBFALR(cNCM, dData)` | Compara a aliquota vigente da NCM em GF2 (ALIQF) contra a fase do cronograma de transicao (GEBFFASE) e devolve avisos em texto -- array vazio quando nao ha nada a dizer. |
 
 **`src/GEBRET.prw`** — 5 funções
 
