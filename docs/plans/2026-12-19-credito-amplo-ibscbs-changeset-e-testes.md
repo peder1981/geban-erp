@@ -116,3 +116,79 @@ tributado IBS/CBS. Coluna **Evidência** = screenshot/log de `SELECT` + log da G
 
 Critério global: compilação do conjunto tocado = **0 errors**; cada linha T1–T10 com
 evidência de runtime anexada (JMP-679). Falha em qualquer T bloqueia o aceite.
+
+## 4. Referência de design — `GEBFISCRED` (algoritmo p/ o Dev transcrever em `.prw`)
+
+Não é código-fonte final (isso é JMP-680); é o desenho de referência para que a
+implementação seja quase mecânica. `GEBFISCRED` é a única rotina dona de
+**credito + dedup**; os dois fluxos só a chamam. O índice único parcial (§2.5)
+cobre o caso de corrida (dois fluxos simultâneos gravando o mesmo doc).
+
+### 4.1 Assinatura (alinhada à spec D2 + excecao do D4)
+```
+User Function GEBFISCRED(cOrig, cTipo, cNCM, cNBS, nAliqIBS, nAliqCBS, nBase, dData)
+   // retorna {lOk, cMsg, lGravada}
+   // cOrig já codificado pelo chamador (insumo=NF|PROD, desp/serv=cDoc)
+```
+
+### 4.2 Algoritmo (pseudocódigo)
+```
+cFil := FWxFilial("GCQ7")
+// (1) dedup: já existe linha ativa com este (FILIAL, ORIG)?
+aEx := SELECT GCQ7_NF FROM GCQ7 WHERE GCQ7_FILIAL=cFil AND GCQ7_ORIG=cOrig AND D_E_L_E_T_=' '
+If Len(aEx) > 0
+   Return {.TRUE., "dedup: credito ja registrado", .FALSE.}      // não duplica
+EndIf
+// (2) valores (IBS e CBS separados — ALIQF retorna as duas)
+nIBS := Round(nBase * nAliqIBS / 100, 2)
+nCBS := Round(nBase * nAliqCBS / 100, 2)
+// (3) insert (GCQ7_ORIG NOT NULL → sempre explícito)
+INSERT INTO GCQ7 (D_E_L_E_T_, GCQ7_FILIAL, GCQ7_NF, GCQ7_FORN, GCQ7_PROD, GCQ7_DATA,
+                  GCQ7_BASE, GCQ7_IBS, GCQ7_CBS,
+                  GCQ7_TIPO, GCQ7_ORIG, GCQ7_NCM, GCQ7_NBS, GCQ7_ALIQ_IBS, GCQ7_ALIQ_CBS)
+   VALUES (' ', cFil, <por tipo>, <por tipo>, <por tipo>, dData,
+           nBase, nIBS, nCBS, cTipo, cOrig, cNCM, cNBS, nAliqIBS, nAliqCBS)
+Return {.TRUE., "credito gravado", .TRUE.}
+```
+Chamador **antes** de `GEBFISCRED`: se `excecao_art57 = .TRUE.` → **não chama**
+(nenhuma linha de crédito, T5). Se `nAliqIBS+nAliqCBS = 0` → não chama (sem tributo).
+
+### 4.3 Preenchimento por tipo (a coluna muda pelo fluxo)
+| Coluna | Insumo (`I`) | Despesa/Serviço (`D`/`S`) |
+|---|---|---|
+| `GCQ7_ORIG` | `cNF\|cPROD` (item) | `cDoc` |
+| `GCQ7_NF` | `cNF` | `cDoc` |
+| `GCQ7_FORN` | fornecedor | `cForn` |
+| `GCQ7_PROD` | código do item | `cDoc` (sem produto físico) |
+| `GCQ7_BASE` | `nVal+nFr` (frete embutido) | `nValor` (**sem** frete à parte, T7) |
+| `GCQ7_NCM` | NCM do item em GF1 | `cNCM` da classificação |
+| `GCQ7_NBS` | — | `cNBS` do serviço |
+| `GCQ7_ALIQ_*` | `ALIQF(NCM)` | alíquota da classificação no lançamento |
+
+### 4.4 Call-site 1 — insumo (`GEBCPXENT`, `GEBCPX.prw:393-408`)
+Substitui o insert direto atual pela chamada; `cOrig` usa `NF|PROD`:
+```
+cNCM := NCM do item em GF1 (busca atual, :396-400)
+aTx  := ALIQF(cNCM, cData)                 // {nAliqIBS, nAliqCBS}
+nBase:= nVal + nFr
+If aTx[1] + aTx[2] > 0
+   GEBFISCRED(cNF + "|" + cProd, "I", cNCM, "", aTx[1], aTx[2], nBase, cData)
+EndIf
+```
+
+### 4.5 Call-site 2 — despesa/serviço (`GEBFXDESP`, `GEBFNX.prw:441`)
+`GEBFXDESP` recebe o **bloco de classificação** (novos parâmetros) repassado dos
+pontos de entrada (UI `GEBTUI.prw:589`, API `GEBBO.prw:223`):
+`(lTipoFis, cNCM, cNBS, nAliqIBS, nAliqCBS, lExcecaoArt57)`. Backward-compat:
+bloco todo vazio → não grava crédito. Após criar o título `aT`:
+```
+If !lExcecaoArt57 .And. nAliqIBS + nAliqCBS > 0
+   cTipo := "S" if servico else "D"         // definido no bloco de classificação
+   GEBFISCRED(cDoc, cTipo, cNCM, cNBS, nAliqIBS, nAliqCBS, nValor, dEmissao)
+EndIf
+```
+
+### 4.6 Invariante da GF5 (não muda)
+`ApuCredito` / `GEBFIS_APU.prw:217` continua `SUM(GCQ7_IBS+GCQ7_CBS)` por filial+
+competência. Com a dedup (§2.5), cada documento tem ≤ 1 linha ativa de crédito →
+sem dupla contagem (T4, T7).
