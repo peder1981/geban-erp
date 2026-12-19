@@ -36,6 +36,10 @@
 #
 # Rode SEMPRE num banco de teste dedicado, nunca em producao.
 set -uo pipefail
+
+# Emuladores SEFAZ usam certificado proprio: os testes DF-e precisam
+# desta variavel para aceitar a conexao HTTPS (ver T_GEBDFE.prw).
+export ADVPP_HTTP_INSECURE=1
 cd "$(dirname "$0")/.."
 
 PADRAO=${1:-}
