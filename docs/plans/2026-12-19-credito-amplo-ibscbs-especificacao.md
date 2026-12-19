@@ -19,7 +19,11 @@ Novos campos (estendo a criação de `GEBCPX.prw:51-53`):
   `D`=despesa, `S`=serviço.
 - `GCQ7_ORIG TEXT NOT NULL` — chave de dedup do documento de origem.
 - `GCQ7_NCM TEXT`, `GCQ7_NBS TEXT` — código fiscal da linha (auditoria).
-- `GCQ7_ALIQ NUMERIC(8,4) NOT NULL DEFAULT 0` — alíquota IBS aplicada (auditoria).
+- `GCQ7_ALIQ_IBS NUMERIC(8,4) NOT NULL DEFAULT 0` e
+  `GCQ7_ALIQ_CBS NUMERIC(8,4) NOT NULL DEFAULT 0` — alíquotas aplicadas
+  (auditoria). **Dois campos** porque `ALIQF` retorna `{IBS, CBS}`
+  (`GEBFIS_MIG.prw:68`) e o insert calcula cada uma separadamente
+  (`GEBCPX.prw:405-406`); um campo único perderia a alíquota CBS.
 
 `GCQ7_NF`/`GCQ7_PROD` já existem e são `NOT NULL`: para despesa/serviço,
 `GCQ7_NF` = id do documento de despesa (`cDoc`) e `GCQ7_PROD` = código do
@@ -27,13 +31,22 @@ serviço/produto ou `cDoc` (sem produto físico).
 
 ### D2 — Evento gatilho do crédito de despesa/serviço? → **Rotina dedicada `GEBFISCRED`**
 Uma única rotina dona da gravação de crédito amplo + dedup:
-`GEBFISCRED(cOrig, cTipo, cNCM, cNBS, nAliq, nBase, dData)`.
+`GEBFISCRED(cOrig, cTipo, cNCM, cNBS, nAliqIBS, nAliqCBS, nBase, dData)`.
 - Insumo: chamada dentro do `GEBCPXENT` (`GEBCPX.prw:393-408`), substituindo o
-  insert de GCQ7 atual — preenche `GCQ7_TIPO='I'`, `GCQ7_ORIG=cChave|prod`,
-  `GCQ7_NCM=cNCM` (busca atual em GF1), `GCQ7_ALIQ`.
+  insert de GCQ7 atual — preenche `GCQ7_TIPO='I'`, `GCQ7_ORIG=cChaveNF|prod`
+  (`cChaveNF` é o último parâmetro de `GEBCPXENT` `:275`), `GCQ7_NCM=cNCM`
+  (busca atual em GF1) e `GCQ7_ALIQ_IBS/CBS` = alíquotas de `ALIQF`.
 - Despesa/serviço: chamada no `GEBFXDESP` (`GEBFNX.prw:441`), após o título
   `aT` ser criado, quando a classificação fiscal indicar crédito — preenche
-  `GCQ7_TIPO` `D`/`S`, `GCQ7_ORIG=cDoc`, `GCQ7_NCM`/`GCQ7_NBS`, `GCQ7_ALIQ`.
+  `GCQ7_TIPO` `D`/`S`, `GCQ7_ORIG=cDoc`, `GCQ7_NCM`/`GCQ7_NBS` e
+  `GCQ7_ALIQ_IBS/CBS`.
+- **Fluxo de dados (clarificação):** a assinatura atual de `GEBFXDESP`
+  (`cDoc, cForn, nValor, cCond, cEmissao, cCtaDesp, cCC, cHist`) não carrega
+  classificação fiscal. Os pontos de entrada (UI `GEBTUI.prw:589`, API
+  `GEBBO.prw:223`) devem ser estendidos para levar o bloco de classificação
+  (tipo, ncm/nbs, alíquotas IBS/CBS, `excecao_art57`) e `GEBFXDESP` precisa
+  recebê-los (novo(s) parâmetro(s)) e repassar a `GEBFISCRED`. Backward-
+  compatível: bloco vazio → não grava crédito.
 - Racional: evita espalhar lógica fiscal pelos fluxos; dedup centralizada.
 - `ALIQF` (`GEBFIS_MIG.prw:70`) só busca por NCM em GF2; para serviço, a
   alíquota vem da classificação no lançamento (não de GF2) — sem tabela de
@@ -46,7 +59,7 @@ issue própria.
 
 ### D4 — Exceções do art. 57 (LC 214/2025)? → **Classificação manual no lançamento**
 Adicionar no lançamento de despesa (UI `GEBTUI.prw:589` + API `GEBBO.prw:223`)
-um campo `excecao_art57` (flag) + `ncm`/`nbs` + `aliquota`. Se `excecao_art57`
+um campo `excecao_art57` (flag) + `ncm`/`nbs` + alíquotas IBS/CBS. Se `excecao_art57`
 = uso/consumo pessoal → **não** grava linha de crédito. Não há tabela de NBS
 no lado tomador; o cadastro fiscal de serviço `GDFC` (`GEBDFE_NFSE.prw:51`,
 `GDFC_CNBS`/`GDFC_PALIQ`) já existe no lado emissor e pode ser reutilizado
@@ -58,14 +71,24 @@ agravado pela ampliação. Registrar como issue própria. O índice único de
 dedup (D6) não interfere em estorno.
 
 ### D6 — Gravar NCM/NBS + alíquota na linha de crédito? → **Sim**
-`GCQ7_NCM`/`GCQ7_NBS`/`GCQ7_ALIQ` (D1). Hoje a NCM é lida de GF1 no momento
-da gravação (`GEBCPX.prw:396-400`) e se perde a rastreabilidade se o cadastro
-mudar depois. Gravar na linha permite auditoria das exceções do art. 57.
+`GCQ7_NCM`/`GCQ7_NBS`/`GCQ7_ALIQ_IBS`/`GCQ7_ALIQ_CBS` (D1). Hoje a NCM é lida
+de GF1 no momento da gravação (`GEBCPX.prw:396-400`) e se perde a
+rastreabilidade se o cadastro mudar depois. Gravar na linha permite auditoria
+das exceções do art. 57.
+
+### C — Changeset / migração (nota p/ o Dev)
+A adição de colunas e a atualização do insert atual (`GEBCPXENT`) devem
+sair **juntas num changeset único**: `GCQ7_ORIG` é `NOT NULL` sem default,
+então o insert antigo (`GEBCPX.prw:403`) quebra entre a alteração do schema
+e a atualização do código — não há janela de compatibilidade entre as duas.
+Linhas GCQ7 existentes (insumo, migradas): backfill `GCQ7_TIPO='I'`
+(default) e `GCQ7_ORIG = GCQ7_NF|GCQ7_PROD` para preservar o invariante de
+dedup nas linhas antigas.
 
 ### Dedup / risco de dupla contagem na GF5 (secção 2 do levantamento)
 - **Índice único** em `(GCQ7_FILIAL, GCQ7_ORIG)` impede o mesmo documento por
   dois fluxos (distribuição `GEBDFE_DIST.prw:370` **e** lançamento manual
-  `GEBFXDESP`). Insumo: `GCQ7_ORIG = cChave|prod` (único por documento-item,
+  `GEBFXDESP`). Insumo: `GCQ7_ORIG = cChaveNF|prod` (único por documento-item,
   pois uma NF-e tem vários itens). Despesa/serviço: `GCQ7_ORIG = cDoc`.
 - **Frete**: base do insumo segue `nVal+nFr` (atual); despesa/serviço usa a
   base do valor da despesa **sem somar frete à parte** (evita duplicar o
@@ -79,12 +102,13 @@ mudar depois. Gravar na linha permite auditoria das exceções do art. 57.
    funcionando (`GCQ7_TIPO='I'`), valores insumo idênticos ao de antes
    (regressão).
 2. Despesa lançada como serviço tributado por IBS/CBS (alíquota X) gera
-   **exatamente 1** linha GCQ7 com `GCQ7_TIPO='S'`, base correta e
-   `GCQ7_IBS`/`GCQ7_CBS` = base·alíquota.
+   **exatamente 1** linha GCQ7 com `GCQ7_TIPO='S'`, base correta,
+   `GCQ7_IBS`/`GCQ7_CBS` = base·alíquota e `GCQ7_ALIQ_IBS/CBS` registrando as
+   alíquotas aplicadas.
 3. Re-lançar a mesma despesa (mesmo `cDoc`) **não** cria 2ª linha
    (dedup por índice único FILIAL+ORIG).
 4. Documento de compra importado por distribuição (`GEBCPXENT`) **e** o mesmo
-   lançado manualmente gera crédito **1x** (dedup por `cChave|prod`+FILIAL).
+    lançado manualmente gera crédito **1x** (dedup por `cChaveNF|prod`+FILIAL).
 5. `excecao_art57` marcado → **nenhuma** linha de crédito gravada.
 6. `GF5_CRED` (ApuCredito) = soma `GCQ7_IBS+GCQ7_CBS` da competência, sem
    dupla contagem (massa: 1 compra + frete + 1 serviço).
