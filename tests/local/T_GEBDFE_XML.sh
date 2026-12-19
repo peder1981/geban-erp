@@ -44,6 +44,7 @@ valida cce.xml envCCe_v1.00.xsd
 valida nfe55st.xml nfe_v4.00.xsd
 valida nfe55sn.xml nfe_v4.00.xsd
 valida nfe55ibs.xml nfe_v4.00.xsd
+valida nfe55is.xml nfe_v4.00.xsd
 valida dist_nsu.xml distDFeInt_v1.01.xsd
 valida dist_ch.xml distDFeInt_v1.01.xsd
 valida manif.xml envConfRecebto_v1.00.xsd
@@ -68,7 +69,7 @@ def c14n(el):
     # libxml2 2.12.x poe xmlns="" nos netos ao canonicalizar uma subarvore:
     # copia o elemento (com o namespace herdado) para um documento proprio.
     return etree.tostring(etree.fromstring(etree.tostring(el)), method="c14n")
-for arq in ["nfce.xml", "nfce_off.xml", "nfe55.xml", "nfe55cobr.xml", "nfe55dev.xml", "nfe55st.xml", "nfe55sn.xml", "nfe55ibs.xml", "manif.xml", "evento.xml", "cce.xml", "inut.xml"]:
+for arq in ["nfce.xml", "nfce_off.xml", "nfe55.xml", "nfe55cobr.xml", "nfe55dev.xml", "nfe55st.xml", "nfe55sn.xml", "nfe55ibs.xml", "nfe55is.xml", "manif.xml", "evento.xml", "cce.xml", "inut.xml"]:
     doc = etree.parse(out + "/" + arq)
     for sig in doc.iter(DS + "Signature"):
         ref = sig.find(".//" + DS + "Reference").get("URI")[1:]
