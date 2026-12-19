@@ -28,6 +28,7 @@
 #include "../src/GEBCTB_MIG.prw"
 #include "../src/GEBFIN_MIG.prw"
 #include "../src/GEBFIS_MIG.prw"
+#include "../src/GEBBOLIB.prw"
 
 User Function T_GeExp_MIG()
     Local lOk := .T.

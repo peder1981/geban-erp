@@ -36,11 +36,16 @@
 #
 # Rode SEMPRE num banco de teste dedicado, nunca em producao.
 set -uo pipefail
+
+# Emuladores SEFAZ usam certificado proprio: os testes DF-e precisam
+# desta variavel para aceitar a conexao HTTPS (ver T_GEBDFE.prw).
+export ADVPP_HTTP_INSECURE=1
 cd "$(dirname "$0")/.."
 
 PADRAO=${1:-}
-PASS=0; FAIL=0; ERRO=0
+PASS=0; FAIL=0; ERRO=0; SKIP=0
 declare -a FALHAS=()
+declare -a PULADOS=()
 
 for f in tests/T_*.prw; do
     nome=$(basename "$f" .prw)
@@ -51,10 +56,12 @@ for f in tests/T_*.prw; do
 
     # Veredito = ultima ocorrencia de "T_ALGO PASS|FAIL" (formatos vistos:
     # "T_X PASS", "T_X: PASS", "T_X PASS algo"). FAIL no fim vence PASS.
-    verdict=$(printf '%s' "$out" | grep -oE "T_[A-Za-z0-9_]+:? (PASS|FAIL)" | tail -1 | awk '{print $NF}')
+    verdict=$(printf '%s' "$out" | grep -oE "T_[A-Za-z0-9_]+:? (PASS|FAIL|SKIP)" | tail -1 | awk '{print $NF}')
 
     if [ "$verdict" = "PASS" ]; then
         PASS=$((PASS+1))
+    elif [ "$verdict" = "SKIP" ]; then
+        SKIP=$((SKIP+1)); PULADOS+=("$nome")
     elif [ "$verdict" = "FAIL" ]; then
         FAIL=$((FAIL+1)); FALHAS+=("$nome")
     elif [ $rc -ne 0 ]; then
@@ -65,8 +72,12 @@ for f in tests/T_*.prw; do
 done
 
 echo "=============================================="
-echo "RESULTADO: $PASS PASS, $FAIL FAIL, $ERRO erro(s)"
+echo "RESULTADO: $PASS PASS, $FAIL FAIL, $ERRO erro(s), $SKIP SKIP"
 if [ ${#FALHAS[@]} -gt 0 ]; then
     printf '  - %s\n' "${FALHAS[@]}"
+fi
+if [ ${#PULADOS[@]} -gt 0 ]; then
+    echo "pulados (dependencia de ambiente ausente):"
+    printf '  - %s\n' "${PULADOS[@]}"
 fi
 [ $FAIL -eq 0 ] && [ $ERRO -eq 0 ]
