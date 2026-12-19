@@ -77,3 +77,33 @@ O trabalho funcional (confirmação + levantamento + critérios) está feito nes
 **validação em runtime (AC-3/AC-4)** continua pendente do ambiente do [JMP-679](/JMP/issues/JMP-679).
 A issue **não** é marcada `done` (não há evidência de compilação/teste no stack certo); segue
 `in_progress` aguardando o apontamento do lxc106 pelo CTO/operador.
+
+## Runbook de validação 1-shot (AC-3/AC-4) — quando o lxc106 estiver acessível
+
+Pré-condição: chave SSH dedicada ao lxc106 provisionada (mesmo padrão do lxc109 em
+`/var/lib/paperclip/keys/lxc109`) e a interação `lxc106` da [JMP-672](/JMP/issues/JMP-672)
+resolvida. Os placeholders de topo (usuário/repo no lxc106) são o que a [JMP-679](/JMP/issues/JMP-679)
+deve apontar; o resto é mecânico.
+
+```bash
+# 1) acessar (chave do lxc106, mesmo padrão do lxc109)
+KEY=/var/lib/paperclip/keys/lxc106          # a ser provisionada pelo operador
+ssh -i "$KEY" -o StrictHostKeyChecking=no <usuario-advplc>@192.168.2.106
+
+# 2) no lxc106: garantir o código da issue
+cd <repo-no-lxc106>
+git fetch origin
+git checkout -B paperclip/jmp-675-calendario-transicao origin/paperclip/jmp-675-calendario-transicao
+
+# 3) AC-3 — compilação (0 erros)
+advplc check src/GEBFIS_MIG.prw --include src 2>&1 | tee /tmp/jmp675-check.log
+echo "COMPILE_RC=${PIPESTATUS[0]}"
+
+# 4) AC-4 — runtime (Postgres de teste do lxc106 via GEBAN_PG_*)
+bash tests/run-all.sh 2>&1 | tee /tmp/jmp675-tests.log
+grep -E "T_GEBFIS_MIG" /tmp/jmp675-tests.log
+```
+
+**Aceite:** `COMPILE_RC=0` **E** `T_GEBFIS_MIG: PASS`. Anexe os dois logs (`/tmp/jmp675-check.log`,
+`/tmp/jmp675-tests.log`) à entrega. Só com isso a issue pode virar `done` (regra de validação do
+operador). Enquanto o lxc106 não estiver acessível, a issue segue `blocked`.
