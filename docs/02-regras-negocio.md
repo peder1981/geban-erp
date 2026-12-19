@@ -68,6 +68,25 @@ A Reforma chegou às Bananias como chega a chuva: todo mundo sabia que vinha, ni
 - **Créditos que andam** (`GEBFCRE`, GF6): `cTipo` = `TRANSF` (transfere o crédito para outro período/estabelecimento) ou `RESSARC` (pede o dinheiro de volta); miss ou valor inválido ⇒ `TRANSF`. Crédito não some: ou transfere, ou ressarce, ou é glosado (seção 10).
 - **Split de pagamento** (`GEBFSPL`): divide `nTotal` em `nPartes`, última parcela ajusta o resíduo para a soma fechar no centavo. É o famoso "passa metade no Pix, metade no cartão" — agora com exatidão contábil.
 
+### 3.1 Calendário de transição 2026-2033 (referência, não trava cadastro)
+
+GF2 continua de **cadastro livre** — é por isso que `GEBRESTALISC` aceita qualquer alíquota de 0 a 100% com qualquer vigência: já dá pra cadastrar valores diferentes por período, sem travar nada (é assim nas Bananias como no Brasil real). O que faltava era **avisar** quando o cadastrado destoa do que a lei manda para aquele ano. Isso agora existe em `GEBFIS_MIG.prw`:
+
+- **`GEBFFASE(dData)`** → `{cFase, nSubIBS, nSubCBS}`: classifica uma data na fase do cronograma **constitucional** da transição (EC 132/2023, que inseriu os arts. 125-137 no ADCT; regulamentado pela LC 214/2025). `nSubIBS`/`nSubCBS` são o % já substituído, por lei, do ICMS/ISS (pelo IBS) e do PIS/COFINS (pela CBS):
+
+  | Ano | `cFase` | CBS vs PIS/COFINS | IBS vs ICMS/ISS | Base legal |
+  |---|---|---|---|---|
+  | 2026 | `TESTE` | teste, **0,9%** (compensável do PIS/COFINS devido) | teste, **0,1%** (compensável do ICMS/ISS devido) | LC 214/2025, art. 346 (CBS) e art. 343 (IBS) |
+  | 2027-2028 | `CBSPLENA` | **plena** — PIS/COFINS extintos | ainda em teste (0,1%) | EC 132/2023 (ADCT) |
+  | 2029 | `TRANS` | plena | ICMS/ISS a 9/10; IBS entra com 10% | ADCT art. 128 (EC 132/2023) |
+  | 2030 | `TRANS` | plena | ICMS/ISS a 8/10; IBS com 20% | idem |
+  | 2031 | `TRANS` | plena | ICMS/ISS a 7/10; IBS com 30% | idem |
+  | 2032 | `TRANS` | plena | ICMS/ISS a 6/10; IBS com 40% | idem |
+  | 2033 em diante | `PLENA` | plena | ICMS/ISS **extintos**; IBS pleno | ADCT art. 128 (EC 132/2023) |
+
+- **`GEBFALR(cNCM, dData)`** → array de texto (vazio = nada a dizer): lê a alíquota vigente da NCM (`ALIQF`, a mesma leitura que a emissão usa) e confere contra `GEBFFASE`. Hoje aponta três descompassos: (1) alíquota acima do teto nacional de teste em 2026; (2) CBS zerada a partir de 2027 (quando devia estar plena); (3) IBS zerado a partir de 2033 (quando ICMS/ISS já estariam extintos). **É alerta, não glosa** — não impede `GEBRESTALISC` de gravar, nem `ALIQF`/`CALCIBS` de calcular; serve pra quem cadastra a alíquota enxergar se esqueceu de atualizar a vigência na virada do ano.
+- **Fora do escopo desta função (de propósito)**: a alíquota de referência *efetiva* por ente federativo (quanto de IBS cada estado/município vai cobrar de fato) é calculada e publicada pelo Comitê Gestor do IBS, e na data deste documento ainda não há integração com uma fonte oficial consultável em tempo real — ver a issue de integração com o Comitê Gestor. Por isso `GEBFALR` compara contra os **marcos e tetos que já estão na lei** (datas e frações fixas), não contra um valor de alíquota efetiva que ainda pode mudar. Quando/se essa integração existir, dá pra somar um terceiro nível de verificação aqui (desvio percentual contra o valor oficial).
+
 ---
 
 ## 4. Emissão — EMISSAO configurável (`GEBFIS_EMI.prw`)

@@ -21,16 +21,24 @@
     Migracao idempotente do fiscal GEBAN (schema de empresa). Cria
     GF1-GF6 via GEBDBTableEnsure. CALCIBS calcula IBS/CBS sobre uma
     base (pura, sem SQL). ALIQF busca a aliquota vigente em GF2 por
-    NCM+data.
+    NCM+data. GEBFFASE classifica uma data na fase do cronograma
+    constitucional de transicao do IBS/CBS (EC 132/2023, ADCT arts.
+    125-137; LC 214/2025 arts. 343 e 346): TESTE (2026), CBSPLENA
+    (2027-2028), TRANS (2029-2032, ICMS/ISS cedendo 10% a.a. ao IBS)
+    ou PLENA (2033+). GEBFALR compara o cadastro vigente em GF2
+    (ALIQF) contra essa fase e devolve avisos em texto -- array
+    vazio se nada chamar atencao. Nenhuma das duas trava cadastro ou
+    emissao: sao so' referencia (GF2 continua de cadastro livre, por
+    desenho -- ver docs/02, sec. 3.1).
     @type Modulo de migracao (por empresa)
     @author Peder Munksgaard
     @since 23/09/2026
     @param nBase Base de calculo (CALCIBS)
     @param nAliqIBS Aliquota IBS em % (CALCIBS)
     @param nAliqCBS Aliquota CBS em % (CALCIBS)
-    @param cNCM NCM buscado em GF2 (ALIQF)
-    @param dData Data de vigencia YYYYMMDD ou Date (ALIQF)
-    @return .T. se migracao OK, .F. se falhar (GEBFMIG); array {nIBS, nCBS} (CALCIBS/ALIQF)
+    @param cNCM NCM buscado em GF2 (ALIQF/GEBFALR)
+    @param dData Data de vigencia YYYYMMDD ou Date (ALIQF/GEBFFASE/GEBFALR)
+    @return .T. se migracao OK, .F. se falhar (GEBFMIG); array {nIBS, nCBS} (CALCIBS/ALIQF); array {cFase, nSubIBS, nSubCBS} (GEBFFASE); array de texto (GEBFALR)
 /*/
 User Function GEBFMIG()
     Local aArea := GetArea()
@@ -110,6 +118,124 @@ User Function ALIQF(cNCM, dData)
         RestArea(aArea)
     EndIf
 Return {nIBS, nCBS}
+
+/*/{Protheus.doc} GEBFFASE
+    Classifica uma data na fase do cronograma constitucional de
+    transicao do IBS/CBS (EC 132/2023, ADCT arts. 125-137; LC
+    214/2025 arts. 343 e 346). Pura referencia: nao le banco, nao
+    trava cadastro nem emissao. nSubIBS/nSubCBS sao o % ja
+    substituido, por lei, do ICMS/ISS (pelo IBS) e do PIS/COFINS
+    (pela CBS) -- TESTE (2026, IBS 0,1%/CBS 0,9%, substituicao real
+    0%), CBSPLENA (2027-2028, CBS 100%), TRANS (2029-2032, IBS
+    ganha 10 p.p. ao ano sobre o ICMS/ISS) ou PLENA (2033+, ICMS/ISS
+    extintos).
+    @type Funcao de referencia (reforma tributaria)
+    @author Peder Munksgaard
+    @since 19/12/2026
+    @param dData Data YYYYMMDD ou Date
+    @return Array {cFase, nSubIBS, nSubCBS}
+/*/
+User Function GEBFFASE(dData)
+    Local cData := ""
+    Local cAno := ""
+    Local cFase := ""
+    Local nSubIBS := 0
+    Local nSubCBS := 0
+
+    If dData == Nil
+        dData := ""
+    EndIf
+    If ValType(dData) == "D"
+        cData := DToS(dData)
+    Else
+        cData := dData
+    EndIf
+    cAno := PadR(cData, 4)
+    cAno := SubStr(cAno, 1, 4)
+
+    If cAno <= "2026"
+        cFase := "TESTE"
+        nSubIBS := 0
+        nSubCBS := 0
+    ElseIf cAno == "2027" .Or. cAno == "2028"
+        cFase := "CBSPLENA"
+        nSubIBS := 0
+        nSubCBS := 100
+    ElseIf cAno == "2029"
+        cFase := "TRANS"
+        nSubIBS := 10
+        nSubCBS := 100
+    ElseIf cAno == "2030"
+        cFase := "TRANS"
+        nSubIBS := 20
+        nSubCBS := 100
+    ElseIf cAno == "2031"
+        cFase := "TRANS"
+        nSubIBS := 30
+        nSubCBS := 100
+    ElseIf cAno == "2032"
+        cFase := "TRANS"
+        nSubIBS := 40
+        nSubCBS := 100
+    Else
+        cFase := "PLENA"
+        nSubIBS := 100
+        nSubCBS := 100
+    EndIf
+Return {cFase, nSubIBS, nSubCBS}
+
+/*/{Protheus.doc} GEBFALR
+    Compara a aliquota vigente da NCM em GF2 (ALIQF) contra a fase
+    do cronograma de transicao (GEBFFASE) e devolve avisos em texto
+    -- array vazio quando nao ha nada a dizer. E' so' alerta: nunca
+    bloqueia GEBRESTALISC nem ALIQF/CALCIBS (docs/02, sec. 3.1).
+    @type Funcao de referencia (reforma tributaria)
+    @author Peder Munksgaard
+    @since 19/12/2026
+    @param cNCM NCM/NBS cadastrado em GF2
+    @param dData Data YYYYMMDD ou Date
+    @return Array de texto com os avisos encontrados (vazio = sem ressalva)
+/*/
+User Function GEBFALR(cNCM, dData)
+    Local cData := ""
+    Local aFase := {}
+    Local aAliq := {}
+    Local aAviso := {}
+
+    If cNCM == Nil
+        cNCM := ""
+    EndIf
+    If dData == Nil
+        dData := ""
+    EndIf
+    If ValType(dData) == "D"
+        cData := DToS(dData)
+    Else
+        cData := dData
+    EndIf
+
+    aFase := GEBFFASE(cData)
+    aAliq := ALIQF(cNCM, cData)
+
+    // Teto nacional de teste (2026): IBS 0,1% / CBS 0,9% (LC 214/2025
+    // arts. 343/346). Cadastro acima disso nesta janela pode ser a
+    // aliquota cheia aplicada cedo demais.
+    If aFase[1] == "TESTE" .And. (aAliq[1] > 0.1 .Or. aAliq[2] > 0.9)
+        AAdd(aAviso, "fase de teste (" + SubStr(cData, 1, 4) + "): aliquota cadastrada acima do teto nacional de teste (IBS 0,1% / CBS 0,9%, LC 214/2025 arts. 343/346) -- confirme se nao e' a aliquota cheia adiantada")
+    EndIf
+
+    // A partir de 2027 a CBS substitui o PIS/COFINS integralmente
+    // (EC 132/2023). NCM com CBS zerada nessa janela perdeu cobertura.
+    If aFase[3] == 100 .And. aAliq[2] == 0
+        AAdd(aAviso, "a partir de 2027 a CBS substitui o PIS/COFINS integralmente -- NCM " + cNCM + " sem CBS vigente em " + cData)
+    EndIf
+
+    // A partir de 2033 o ICMS/ISS esta extinto (ADCT art. 128): IBS
+    // zerado pode ser lacuna de cadastro (vigencia nao renovada).
+    If aFase[1] == "PLENA" .And. aAliq[1] == 0
+        AAdd(aAviso, "a partir de 2033 o ICMS/ISS esta extinto e o IBS deveria estar pleno -- NCM " + cNCM + " sem IBS vigente em " + cData)
+    EndIf
+Return aAviso
 
 Static Function CriaGF1()
 Return GEBDBTableEnsure("GF1", ;

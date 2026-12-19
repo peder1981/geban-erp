@@ -73,6 +73,50 @@ User Function T_GEBFIS_MIG()
         lOk := .F.
     EndIf
 
+    // GEBFFASE: classifica a data no cronograma constitucional da
+    // transicao (EC 132/2023, ADCT arts. 125-137; LC 214/2025 arts.
+    // 343/346). Pura, sem SQL.
+    aRes := GEBFFASE("20260615")
+    If aRes[1] != "TESTE" .Or. aRes[2] != 0 .Or. aRes[3] != 0
+        lOk := .F.
+    EndIf
+    aRes := GEBFFASE("20270101")
+    If aRes[1] != "CBSPLENA" .Or. aRes[2] != 0 .Or. aRes[3] != 100
+        lOk := .F.
+    EndIf
+    aRes := GEBFFASE("20290101")
+    If aRes[1] != "TRANS" .Or. aRes[2] != 10 .Or. aRes[3] != 100
+        lOk := .F.
+    EndIf
+    aRes := GEBFFASE("20320101")
+    If aRes[1] != "TRANS" .Or. aRes[2] != 40 .Or. aRes[3] != 100
+        lOk := .F.
+    EndIf
+    aRes := GEBFFASE("20330101")
+    If aRes[1] != "PLENA" .Or. aRes[2] != 100 .Or. aRes[3] != 100
+        lOk := .F.
+    EndIf
+
+    // GEBFALR: alerta de referencia, nunca trava. NCM "12345678" tem
+    // 8,5%/0,9% vigente em 2026 (cadastrado acima) -- acima do teto
+    // de teste (IBS 0,1%/CBS 0,9%) -> aviso.
+    aRes := GEBFALR("12345678", "20260615")
+    If Len(aRes) == 0
+        lOk := .F.
+    EndIf
+    // Mesma NCM em 2027 (CBS plena): sem vigencia cadastrada nesse
+    // ano -> ALIQF = {0,0} -> aviso de CBS zerada pos-2027.
+    aRes := GEBFALR("12345678", "20270101")
+    If Len(aRes) == 0
+        lOk := .F.
+    EndIf
+    // NCM sem nenhum cadastro em GF2, data dentro da vigencia de
+    // teste (2026): aliquota {0,0} nao ultrapassa o teto -> sem aviso.
+    aRes := GEBFALR("00000000", "20260615")
+    If Len(aRes) != 0
+        lOk := .F.
+    EndIf
+
     TCSqlExec("DROP SCHEMA IF EXISTS emp_test_fis CASCADE")
 
     If lOk
