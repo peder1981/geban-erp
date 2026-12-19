@@ -33,8 +33,10 @@ serviço/produto ou `cDoc` (sem produto físico).
 Uma única rotina dona da gravação de crédito amplo + dedup:
 `GEBFISCRED(cOrig, cTipo, cNCM, cNBS, nAliqIBS, nAliqCBS, nBase, dData)`.
 - Insumo: chamada dentro do `GEBCPXENT` (`GEBCPX.prw:393-408`), substituindo o
-  insert de GCQ7 atual — preenche `GCQ7_TIPO='I'`, `GCQ7_ORIG=cChaveNF|prod`
-  (`cChaveNF` é o último parâmetro de `GEBCPXENT` `:275`), `GCQ7_NCM=cNCM`
+  insert de GCQ7 atual — preenche `GCQ7_TIPO='I'`, `GCQ7_ORIG=GCQ7_NF|GCQ7_PROD`
+  (número da NF + item; **não** a chave de 44 dígitos — ver changeset §1, senão o
+  backfill legacy gera codificação mista e quebra a dedup import+manual),
+  `GCQ7_NCM=cNCM`
   (busca atual em GF1) e `GCQ7_ALIQ_IBS/CBS` = alíquotas de `ALIQF`.
 - Despesa/serviço: chamada no `GEBFXDESP` (`GEBFNX.prw:441`), após o título
   `aT` ser criado, quando a classificação fiscal indicar crédito — preenche
@@ -88,8 +90,8 @@ dedup nas linhas antigas.
 ### Dedup / risco de dupla contagem na GF5 (secção 2 do levantamento)
 - **Índice único** em `(GCQ7_FILIAL, GCQ7_ORIG)` impede o mesmo documento por
   dois fluxos (distribuição `GEBDFE_DIST.prw:370` **e** lançamento manual
-  `GEBFXDESP`). Insumo: `GCQ7_ORIG = cChaveNF|prod` (único por documento-item,
-  pois uma NF-e tem vários itens). Despesa/serviço: `GCQ7_ORIG = cDoc`.
+  `GEBFXDESP`). Insumo: `GCQ7_ORIG = GCQ7_NF|GCQ7_PROD` (único por documento-item,
+  pois uma NF-e tem vários itens; **não** a chave de 44 dígitos). Despesa/serviço: `GCQ7_ORIG = cDoc`.
 - **Frete**: base do insumo segue `nVal+nFr` (atual); despesa/serviço usa a
   base do valor da despesa **sem somar frete à parte** (evita duplicar o
   componente de frete já embutido no crédito de mercadoria).
@@ -119,6 +121,12 @@ dedup nas linhas antigas.
 - Estorno de GCQ7 em devolução/cancelamento (issue própria, pré-existente).
 - Distribuição de NFS-e recebida (futura).
 - Tabela de NBS no lado tomador (classificação manual nesta fase).
+
+## Apêndice p/ o Dev (changeset + matriz de aceite)
+`2026-12-19-credito-amplo-ibscbs-changeset-e-testes.md` (mesma pasta) traz:
+esquema real verificado, DDL + backfill + índice único **parcial** na ordem exata
+de deploy (JMP-680), e a matriz T1–T10 de aceite executável em runtime — a
+"evidência de runtime" que o Dev reporta, linha a linha, no ambiente do JMP-679.
 
 ## Dependência de validação
 Exige ambiente advplc/Postgres de teste do geban-erp (JMP-679) para compilar
