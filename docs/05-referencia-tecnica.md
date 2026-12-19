@@ -58,7 +58,7 @@ Function` (externa) vs `Static Function` (interna); sem `IIF()`, sem `Function` 
 SonarQube: CA4000/CA1002/CA1000/CA1004 e segurança CA2050–CA2052. Toda API externa deve
 ser validada antes do uso; toda geração fecha com gap analysis.
 
-## 4. Inventário de tabelas (123 tabelas)
+## 4. Inventário de tabelas (125 tabelas)
 
 Gerado por `scripts/doc-tabelas.py` a partir das definições nos fontes (`CREATE TABLE`,
 `BOTAB`, `SNTab` e `ALTER TABLE ... ADD COLUMN`). Toda tabela tem ainda `R_E_C_N_O_`
@@ -134,11 +134,12 @@ ficam no schema `public`; as demais, no schema de cada empresa.
 | `GEX` | Expansão | Sessão ativa (linha temporária) | `GEX_EMPRESA`, `GEX_FILIAL`, `GEX_USUARIO` |
 | `GE_REST_RL` | Rest_Web | — | `RL_KEY`, `RL_CNT`, `RL_MIN` |
 | `GF1` | Fiscal | Produtos/serviços | `GF1_FILIAL`, `GF1_COD`, `GF1_NCM`, `GF1_DESC` |
-| `GF2` | Fiscal | Alíquotas com vigência por NCM | `GF2_FILIAL`, `GF2_NCM`, `GF2_IBS`, `GF2_CBS`, `GF2_INI`, `GF2_FIM` |
+| `GF2` | Fiscal | Alíquotas e cClassTrib com vigência por NCM | `GF2_FILIAL`, `GF2_NCM`, `GF2_IBS`, `GF2_CBS`, `GF2_INI`, `GF2_FIM`, `GF2_CCLTR` |
 | `GF3` | Fiscal | Header da nota (`CHAVE`, `TIPO`, `STATUS`, `EMIS`, `BASE`, `IBS`, `CBS`) / itens | `GF3_FILIAL`, `GF3_CHAVE`, `GF3_TIPO`, `GF3_STATUS`, `GF3_BASE`, `GF3_IBS`, `GF3_CBS`, `GF3_EMIS` |
 | `GF4` | Fiscal | Header da nota (`CHAVE`, `TIPO`, `STATUS`, `EMIS`, `BASE`, `IBS`, `CBS`) / itens | `GF4_FILIAL`, `GF4_CHAVE`, `GF4_ITEM`, `GF4_PROD`, `GF4_QTD`, `GF4_PRECO`, `GF4_BASE`, `GF4_IBS`, `GF4_CBS` |
 | `GF5` | Fiscal | Apuração por competência | `GF5_FILIAL`, `GF5_COMP`, `GF5_DEB`, `GF5_CRED`, `GF5_SALDO`, `GF5_REGIME` |
 | `GF6` | Fiscal | Créditos (`TRANSF`/`RESSARC`) | `GF6_FILIAL`, `GF6_COMP`, `GF6_ORIG`, `GF6_VALOR`, `GF6_TIPO` |
+| `GF7` | Fiscal | Alíquota do Imposto Seletivo com vigência por NCM (lista restrita, LC 214/2025) | `GF7_FILIAL`, `GF7_NCM`, `GF7_ALIQ`, `GF7_INI`, `GF7_FIM` |
 | `GFN1` | Financeiro | Contas (`CONTA`, `NOME`, `SALDO`) | `GFN1_FILIAL`, `GFN1_CONTA`, `GFN1_NOME`, `GFN1_SALDO` |
 | `GFN2` | Financeiro | Receber / pagar (`DOC`, `VALOR`, `SALDO`, `VENC`, `ABERTO/RECEBIDA/PAGA`) | `GFN2_FILIAL`, `GFN2_DOC`, `GFN2_CLI`, `GFN2_VALOR`, `GFN2_SALDO`, `GFN2_VENC`, `GFN2_STATUS` |
 | `GFN3` | Financeiro | Receber / pagar (`DOC`, `VALOR`, `SALDO`, `VENC`, `ABERTO/RECEBIDA/PAGA`) | `GFN3_FILIAL`, `GFN3_DOC`, `GFN3_FORN`, `GFN3_VALOR`, `GFN3_SALDO`, `GFN3_VENC`, `GFN3_STATUS` |
@@ -190,6 +191,7 @@ ficam no schema `public`; as demais, no schema de cada empresa.
 | `SCH_LOG` | Nucleo | — | `SCH_LFILIAL`, `SCH_LROTINA`, `SCH_LDATA`, `SCH_LHORA`, `SCH_LSTATUS`, `SCH_LMSG` |
 | `SEC_ADMIN_SESSION` | Segurança | Monitor / sessões admin | `SEC_AST_TOKEN`, `SEC_AST_USUARIO`, `SEC_AST_EMPRESA`, `SEC_AST_FILIAL`, `SEC_AST_IP`, `SEC_AST_LOGINEM`, `SEC_AST_ULTIMAACAO`, `SEC_AST_ROTINA`, `SEC_AST_MEMORIA` |
 | `SEC_PERM` | Segurança | RBAC (`PERFIL`, `MENU`, `ITEM`, `PERMITE`) | `SEC_PERM_FILIAL`, `SEC_PERM_PERFIL`, `SEC_PERM_MENU`, `SEC_PERM_ITEM`, `SEC_PERM_EMPRESA`, `SEC_PERM_PERMITE` |
+| `X2_FILIAL_COMPART` | Nucleo | — | `TABELA`, `NIVEL` |
 
 ## 5. Infra de dados e segurança (funções-base)
 
@@ -377,7 +379,8 @@ chama a mesma função de negócio da API REST, com a permissão conferida antes
   (`GEBTUITROCASENHA`: política e confirmação; outro usuário só via `GEBSECPODE`;
   ninguém muda o próprio perfil; derruba as sessões do alvo).
 
-## 8. Referência completa de funções por arquivo (635 funções)
+## 8. Referência completa de funções por arquivo (637 funções)
+## 8. Referência completa de funções por arquivo (658 funções)
 
 Gerada por `scripts/doc-funcoes.py` a partir dos fontes: assinatura exata da
 declaração e propósito da primeira linha do `Protheus.doc` (ou do comentário
@@ -392,7 +395,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GBAUDINIC` | `GBAUDINIC()` | — |
 | `GBAUDLOG` | `GBAUDLOG(cTabela, cAcao, cRegistro, cUsuario, cEmpresa, cFilial)` | — |
 
-**`src/GEBDB_CORE.prw`** — 6 funções
+**`src/GEBDB_CORE.prw`** — 7 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
@@ -401,6 +404,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBDBTableExistsHere` | `GEBDBTableExistsHere(cTabela)` | schema do tenant -- mascarando a necessidade de cria-la ali. |
 | `GEBDBColumnExists` | `GEBDBColumnExists(cTabela, cColuna)` | GEBDBColumnExists(cTabela, cColuna) -> .T./.F. |
 | `GEBDBTableEnsure` | `GEBDBTableEnsure(cTabela, cDDL, aColsObrigatorias)` | as que faltarem (tabela ja existente) sao adicionadas como TEXT. |
+| `GEBDBSeqFix` | `GEBDBSeqFix()` | livre, sem impacto funcional). |
 | `GEBDBMoedaFix` | `GEBDBMoedaFix()` | Migracao: rodar uma vez por empresa (ver docs/07-runbook.md), nao a cada login. |
 
 **`src/GEBDB_TENANT.prw`** — 7 funções
@@ -501,13 +505,17 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBFEMI` | `GEBFEMI(cChave, cCod, nQtd, nPreco)` | — |
 | `GEBFSPL` | `GEBFSPL(nTotal, nPartes)` | — |
 
-**`src/GEBFIS_MIG.prw`** — 3 funções
+**`src/GEBFIS_MIG.prw`** — 5 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
 | `GEBFMIG` | `GEBFMIG()` | — |
 | `CALCIBS` | `CALCIBS(nBase, nAliqIBS, nAliqCBS)` | — |
 | `ALIQF` | `ALIQF(cNCM, dData)` | — |
+| `GEBFFASE` | `GEBFFASE(dData)` | Classifica uma data na fase do cronograma constitucional de transicao do IBS/CBS (EC 132/2023, ADCT arts. |
+| `GEBFALR` | `GEBFALR(cNCM, dData)` | Compara a aliquota vigente da NCM em GF2 (ALIQF) contra a fase do cronograma de transicao (GEBFFASE) e devolve avisos em texto -- array vazio quando nao ha nada a dizer. |
+| `CALCIS` | `CALCIS(nBase, nAliqIS)` | — |
+| `ALIQIS` | `ALIQIS(cNCM, dData)` | — |
 
 **`src/GEBRET.prw`** — 5 funções
 
@@ -531,7 +539,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBSNPRD` | `GEBSNPRD(cProd, cAtiv, cST, cMono)` | Liga um produto (GF1) a uma atividade e marca ST e monofasico (S/N). |
 | `GEBSNEXP` | `GEBSNEXP(cChave, cExp)` | Marca (S) ou desmarca (N) uma nota (GF3_CHAVE) como exportacao. |
 | `GEBSNFER` | `GEBSNFER(cData, cDesc)` | Cadastra um feriado (municipal/estadual/bancario) AAAAMMDD para o vencimento do DAS. |
-| `GEBSNFOL` | `GEBSNFOL(cComp, nFolha, nRecExt, cAtiv)` | Informa a folha de salarios (com pro-labore e encargos, para o Fator R) e a receita de fora do Decomplexus de uma competencia. |
+| `GEBSNFOL` | `GEBSNFOL(cComp, nFolha, nRecExt, cAtiv)` | Informa a folha de salarios (com pro-labore e encargos, para o Fator R) e a receita de fora do GEBAN de uma competencia. |
 | `GEBSNAPU` | `GEBSNAPU(cComp)` | Apura o Simples Nacional da competencia, grava GSN2 (resumo) e GSN4 (por atividade/tipo/tributo), refazendo o mes. |
 | `GEBSNVENC` | `GEBSNVENC(cComp, nDia)` | Vencimento de tributo da competencia: dia nDia (padrao 20; 1 a 28) do mes seguinte; sabado, domingo e feriado passam para o proximo dia util. |
 | `GEBSNEXTRATO` | `GEBSNEXTRATO(cComp)` | Relatorio: extrato da apuracao de uma competencia (resumo, receita por atividade/tipo com a reparticao por tributo, totais por tributo e situacao da guia). |
@@ -955,7 +963,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBESTENDTRF` | `GEBESTENDTRF(cProd, cLocal, cLote, cOrig, cDest, nQtd, cData)` | Muda um lote de endereco dentro do armazem (nao mexe no custo). |
 | `GEBESTLOTES` | `GEBESTLOTES(cProd, cLocal, cData)` | Relatorio: saldo por lote/serie e endereco (com validade e dias para vencer). |
 | `GEBESTVENCER` | `GEBESTVENCER(nDias, cData)` | Relatorio: lotes vencidos ou vencendo em ate nDias a partir de cData. |
-| `GEBESTFECHA` | `GEBESTFECHA(cComp)` | Fechamento mensal do estoque (como a virada de saldo SB9): grava o saldo de cada produto/armazem no fim da competencia (GES7, pelo kardex) e bloqueia movimentos com... |
+| `GEBESTFECHA` | `GEBESTFECHA(cComp)` | Fechamento mensal do estoque (como a virada de saldo SB9): grava o saldo de cada produto/armazem no fim da competencia (GES7, pelo kardex) e bloqueia movimentos com data ate... |
 | `GEBESTREABRE` | `GEBESTREABRE(cComp)` | Reabre a ultima competencia fechada. |
 | `GEBESTFECHREL` | `GEBESTFECHREL(cComp)` | Relatorio: fechamento da competencia por produto/armazem (saldo do fechamento anterior, entradas, saidas e saldo final, em quantidade e valor) com a conferencia inicial +... |
 | `GEBESTVALLOTE` | `GEBESTVALLOTE(cProd, cLocal, cTipo, nQtd, aDet, cDocRef, cData)` | Produto sem controle devolve .T. |
@@ -1046,7 +1054,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBLOJGER` | `GEBLOJGER(cIni, cFim, cAgrupa)` | Relatorio gerencial da loja no periodo, agrupado por DIA (padrao), CAIXA, OPERADOR ou VENDEDOR. |
 | `GEBLOJCOMIS` | `GEBLOJCOMIS(cIni, cFim)` | Relatorio: comissao por vendedor no periodo. |
 
-**`src/GEBPDV_API.prw`** — 39 funções
+**`src/GEBPDV_API.prw`** — 43 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
@@ -1058,11 +1066,12 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBPDVCUPOMGET` | `GEBPDVCUPOMGET(cUsuario, cCupom)` | Busca cupom por ID (segunda via) via API REST. |
 | `GEBPDVCUPCANC` | `GEBPDVCUPCANC(cUsuario, aBody)` | Cancela cupom via API REST. |
 | `GEBPDVPRODUTBUSC` | `GEBPDVPRODUTBUSC(cUsuario, cCodigo)` | Busca produto por codigo ou codigo de barras via API REST. |
+| `GEBPDVPRODLST` | `GEBPDVPRODLST(cUsuario)` | Lista o catalogo de produtos para o grid de quick-pick do PDV. |
 | `GEBPDVRELGER` | `GEBPDVRELGER(cUsuario, aBody)` | Relatorio gerencial da loja via API REST. |
 | `GEBPDVRELCOM` | `GEBPDVRELCOM(cUsuario, aBody)` | Relatorio de comissao por vendedor via API REST. |
-| `GEBPDVPERIFLIST` | `GEBPDVPERIFLIST(cUsuario, cTipo)` | Lista periféricos configurados via API REST. |
-| `GEBPDVPERIFREG` | `GEBPDVPERIFREG(cUsuario, aBody)` | Registra periférico via API REST. |
-| `GEBPDVPERIFDEL` | `GEBPDVPERIFDEL(cUsuario, nId)` | Remove periférico via API REST. |
+| `GEBPDVPERIFLIST` | `GEBPDVPERIFLIST(cUsuario, cTipo)` | Lista perifï¿½ricos configurados via API REST. |
+| `GEBPDVPERIFREG` | `GEBPDVPERIFREG(cUsuario, aBody)` | Registra perifï¿½rico via API REST. |
+| `GEBPDVPERIFDEL` | `GEBPDVPERIFDEL(cUsuario, nId)` | Remove perifï¿½rico via API REST. |
 | `GEBPDVSANGRIA` | `GEBPDVSANGRIA(cUsuario, aBody)` | Sangria ou suprimento de caixa via API REST. |
 | `GEBPDVRELGERCSV` | `GEBPDVRELGERCSV(cUsuario, aBody)` | Relatorio gerencial exportado como CSV. |
 | `GEBPDVRELCOMCSV` | `GEBPDVRELCOMCSV(cUsuario, aBody)` | Relatorio de comissao exportado como CSV. |
@@ -1071,6 +1080,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBPDVCRYWALLST` | `GEBPDVCRYWALLST(cUsuario)` | — |
 | `GEBPDVCRYPREV` | `GEBPDVCRYPREV(cUsuario, cMoeda, nBRL)` | Previa do pagamento crypto: cotacao + URI do QR para o caixa exibir antes de finalizar. |
 | `GEBPDVCRYWAL` | `GEBPDVCRYWAL(cUsuario, aBody)` | Cadastra/altera a wallet de uma moeda (CONFIG). |
+| `GEBPDVCRYCONF` | `GEBPDVCRYCONF(cUsuario, cMoeda, cEndereco, nFatias, nDesde)` | Confirma pagamento crypto on-chain (GET /api/pdv/crypto/confirma? moeda=XOTVS&endereco=<64hex>&fatias=<n>&desde=<altura>). |
 | `GEBPDVORCNOV` | `GEBPDVORCNOV(cUsuario, aBody)` | Salva o carrinho como orcamento via API REST (POST /api/pdv/orcamento). |
 | `GEBPDVORCLST` | `GEBPDVORCLST(cUsuario, cStatus)` | Lista orcamentos por status (GET /api/pdv/orcamentos?status=ABERTO). |
 | `GEBPDVORCFIN` | `GEBPDVORCFIN(cUsuario, aBody)` | Finaliza um orcamento no caixa (POST /api/pdv/orcamento/finalizar). |
@@ -1086,6 +1096,8 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBPDVRELVENDAS` | `GEBPDVRELVENDAS(cUsuario, cData, cCaixa)` | Relatorio de vendas do dia (GET /api/pdv/relatorio/vendas?data=&caixa=). |
 | `GEBPDVRELTEF` | `GEBPDVRELTEF(cUsuario, cData)` | Relatorio de transacoes TEF do dia (GET /api/pdv/relatorio/tef?data=). |
 | `GEBPDVTEFCFG` | `GEBPDVTEFCFG(cUsuario, aBody)` | Configura o provedor TEF (POST /api/pdv/tef/config). |
+| `GEBPDVTEFCFGGET` | `GEBPDVTEFCFGGET(cUsuario)` | Le a configuracao TEF vigente (GET /api/pdv/tef/config) para a tela abrir preenchida ï¿½ antes so' existia POST e os campos apareciam vazios mesmo com TEF configurado (achado... |
+| `GEBPDVPIXPREV` | `GEBPDVPIXPREV(cUsuario, nBRL)` | Previa PIX (GET /api/pdv/pix/previa?valor=N): devolve o BR Code (copia-e-cola) + chave + txid para o caixa exibir o QR ï¿½ mesmo papel de /crypto/previa. |
 | `GEBPDVTEFRES` | `GEBPDVTEFRES(cUsuario)` | Desfaz transacao TEF pendente (POST /api/pdv/tef/desfazer). |
 | `GEBPDVNFETRANSMITE` | `GEBPDVNFETRANSMITE(cUsuario)` | Transmite as NFC-e emitidas em contingencia (POST /api/pdv/nfce/transmitir). |
 | `GEBRESTPDV` | `GEBRESTPDV(cMetodo, cResto, aParams, cUsuario)` | Dispatcher unico das rotas /pdv/*: o wrapper HTTP (GEBWAPI_PDV*) autentica via GEBPDV_AUTH e delega ao GEBREST (rate limit + RBAC); aqui o metodo+caminho casa com a tabela... |
@@ -1219,20 +1231,22 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBSECRBACLIST` | `GEBSECRBACLIST(cPerfil)` | — |
 | `GEBSECRBACLISTEMP` | `GEBSECRBACLISTEMP(cPerfil, cEmpresa)` | cEmpresa "*" lista so' as globais. |
 
-**`src/GEBSEC_TOKEN.prw`** — 2 funções
+**`src/GEBSEC_TOKEN.prw`** — 4 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
 | `GEBSECTOKEN` | `GEBSECTOKEN(cUsuario, cEmpresa, cFilial, cIP)` | — |
 | `GEBSECTOKENDEL` | `GEBSECTOKENDEL(cToken)` | Invalida token (soft-delete). |
+| `GEBSECTOKENPQV` | `GEBSECTOKENPQV(cToken)` | enforce  -> exige "base.sig" com PQCVerify valido |
+| `GEBSECPQSIG` | `GEBSECPQSIG(oReq)` | enforce  -> exige header presente e valido (uso interno proxy-only) |
 
-### GEB_TUI (interface X-Polio)
+### GEB_TUI (interface PO-UI)
 
 **`src/GEBTUI.prw`** — 9 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
-| `GEBTUI` | `GEBTUI()` | Interface do Decomplexus em componentes X-Polio (PoApp): login (com troca de senha obrigatoria/expirada), empresa e filial, menu lateral com os modulos permitidos e uma pagina por... |
+| `GEBTUI` | `GEBTUI()` | Interface do Decomplexus em componentes X-Polio (PoApp): login (com troca de senha obrigatoria/expirada), empresa e filial, menu lateral com os modulos permitidos e uma pagina... |
 | `GEBTUIBRWAPP` | `GEBTUIBRWAPP(bBloco)` | Desvia GEBTUIBRW para um bloco {/cAlias, cTitulo/ ...} (Nil = FWMBrowse). |
 | `GEBTUIEMPRESAS` | `GEBTUIEMPRESAS(cUsu)` | Lista empresas do catalogo para o menu (pares {cod, nome}). |
 | `GEBTUIFILIAL` | `GEBTUIFILIAL(cUsu, cEmp)` | Filiais do usuario na empresa, {{rotulo, codigo}} ("" = matriz). |
@@ -1307,7 +1321,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBRESTUNILST` | `GEBRESTUNILST(cUsuario)` | Endpoint GET /unidades. |
 | `GEBRESTUNILSC` | `GEBRESTUNILSC(cUsuario, aBody)` | Endpoint POST /unidades. |
 
-**`src/GEBWEB.prw`** — 40 funções
+**`src/GEBWEB.prw`** — 44 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
@@ -1322,6 +1336,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBWAPI_PDVCUPOMNOV` | `GEBWAPI_PDVCUPOMNOV(oReq)` | — |
 | `GEBWAPI_PDVCUPOMGET` | `GEBWAPI_PDVCUPOMGET(oReq)` | — |
 | `GEBWAPI_PDVCUPCANC` | `GEBWAPI_PDVCUPCANC(oReq)` | — |
+| `GEBWAPI_PDVPRODLST` | `GEBWAPI_PDVPRODLST(oReq)` | — |
 | `GEBWAPI_PDVPRODUTBUSC` | `GEBWAPI_PDVPRODUTBUSC(oReq)` | — |
 | `GEBWAPI_PDVRELGER` | `GEBWAPI_PDVRELGER(oReq)` | — |
 | `GEBWAPI_PDVRELGERCSV` | `GEBWAPI_PDVRELGERCSV(oReq)` | — |
@@ -1334,6 +1349,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBWAPI_PDVCRYWALLST` | `GEBWAPI_PDVCRYWALLST(oReq)` | — |
 | `GEBWAPI_PDVCRYPREV` | `GEBWAPI_PDVCRYPREV(oReq)` | — |
 | `GEBWAPI_PDVCRYWAL` | `GEBWAPI_PDVCRYWAL(oReq)` | — |
+| `GEBWAPI_PDVCRYCONF` | `GEBWAPI_PDVCRYCONF(oReq)` | — |
 | `GEBWAPI_PDVORCNOV` | `GEBWAPI_PDVORCNOV(oReq)` | — |
 | `GEBWAPI_PDVORCLST` | `GEBWAPI_PDVORCLST(oReq)` | — |
 | `GEBWAPI_PDVORCFIN` | `GEBWAPI_PDVORCFIN(oReq)` | — |
@@ -1348,6 +1364,8 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBWAPI_PDVCADVEND` | `GEBWAPI_PDVCADVEND(oReq)` | — |
 | `GEBWAPI_PDVRELVEN` | `GEBWAPI_PDVRELVEN(oReq)` | — |
 | `GEBWAPI_PDVRELTEF` | `GEBWAPI_PDVRELTEF(oReq)` | — |
+| `GEBWAPI_PDVPIXPREV` | `GEBWAPI_PDVPIXPREV(oReq)` | — |
+| `GEBWAPI_PDVTEFCFGGET` | `GEBWAPI_PDVTEFCFGGET(oReq)` | — |
 | `GEBWAPI_PDVTEFCFG` | `GEBWAPI_PDVTEFCFG(oReq)` | — |
 | `GEBWAPI_PDVTEFRES` | `GEBWAPI_PDVTEFRES(oReq)` | — |
 | `GEBWAPI_PDVNFETR` | `GEBWAPI_PDVNFETR(oReq)` | — |
@@ -1420,7 +1438,7 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 
 ### OUTROS
 
-**`src/GEBCRY.prw`** — 8 funções
+**`src/GEBCRY.prw`** — 12 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
@@ -1428,16 +1446,36 @@ logo acima). Só `User Function` (as `Static Function` são internas ao fonte).
 | `GEBCRYMOEDAS` | `GEBCRYMOEDAS()` | Lista fechada de moedas aceitas: {moeda, id CoinGecko, contrato ERC-20}. |
 | `GEBCRYWAL` | `GEBCRYWAL(cMoeda, cEndereco, cAtivo)` | Cadastra/altera a wallet de uma moeda. |
 | `GEBCRYWALLST` | `GEBCRYWALLST()` | Lista as wallets da filial (ativas primeiro). |
-| `GEBCRYCOT` | `GEBCRYCOT(cMoedas)` | Cotacao BRL das moedas informadas (ou das que tem wallet ativa) via CoinGecko. |
+| `GEBCRYCOT` | `GEBCRYCOT(cMoedas)` | Cotacao BRL das moedas informadas (ou das que tem wallet ativa) via CoinGecko; moedas sem id na lista (XOTVS) usam a paridade manual GE4 CRY_<MOEDA>_BRL. |
 | `GEBCRYQRCODE` | `GEBCRYQRCODE(cMoeda, nBRL)` | Monta o pagamento crypto: wallet ativa da moeda + cotacao BRL do valor. |
 | `GEBCRYPAGA` | `GEBCRYPAGA(cCupom, cMoeda, cEndereco, nBRL, nQtd, nCot)` | Grava o pagamento crypto do cupom em GCK2 (auditoria/segunda via). |
 | `GEBCRYPAGOS` | `GEBCRYPAGOS(cCupom)` | Pagamentos crypto de um cupom (para a segunda via). |
+| `GEBCRYCFG` | `GEBCRYCFG(nBRL, cNo)` | Configura a paridade XOTVS (R$ por 1 XOTVS, GE4 CRY_XOTVS_BRL) e a URL do no consultado na confirmacao de pagamento (GE4 CRY_XOTVS_NO; vazio mantem a vigente/padrao). |
+| `GEBCRYXNO` | `GEBCRYXNO()` | URL base do no XOTVS (GE4 CRY_XOTVS_NO, padrao o no publico), sem barra final. |
+| `GEBCRYXSTATUS` | `GEBCRYXSTATUS()` | Altura do topo do no XOTVS (GET /status); -1 se o no nao responder. |
+| `GEBCRYXCONF` | `GEBCRYXCONF(cEndereco, nFatias, nDesde)` | Confere um pagamento XOTVS no no configurado (GE4 CRY_XOTVS_NO): procura nos UTXOs do endereco uma saida com valor >= nFatias minerada na altura >= nDesde (capture a altura na... |
 
 **`src/GEBDEMO.prw`** — 1 funções
 
 | Função | Assinatura | Propósito |
 |---|---|---|
 | `GEBDEMOENSURE` | `GEBDEMOENSURE()` | — |
+
+**`src/GEBI18N.prw`** — 5 funções
+
+| Função | Assinatura | Propósito |
+|---|---|---|
+| `GEBLANG` | `GEBLANG(oApp)` | Idioma corrente da sessao (2 letras): "pt" (default), "en" ou "es". |
+| `GEBT` | `GEBT(oApp, cTxt)` | Traduz uma string pt-BR para o idioma da sessao. |
+| `GEBTOPTS` | `GEBTOPTS(oApp, aOpts)` | Traduz os rotulos de uma lista de opcoes {{rotulo, valor}, ...} no formato dos PoSelect/PoRadioGroup. |
+| `GEBTUILANGS` | `GEBTUILANGS()` | Lista de idiomas do seletor do po-page-login (prop "languages"). |
+| `GEBTUILIT` | `GEBTUILIT(oApp)` | Literals do po-page-login no idioma da sessao. |
+
+**`src/GEBPIX.prw`** — 1 funções
+
+| Função | Assinatura | Propósito |
+|---|---|---|
+| `GEBPIXBRCODE` | `GEBPIXBRCODE(cChave, nValor, cTxid)` | — |
 
 **`src/GESSAR.prw`** — 8 funções
 
@@ -1831,6 +1869,9 @@ Situações em GDF5: `AUTORIZADA`, `CONTINGENCIA`, `REJEITADA`, `REJEITADA_CONTI
   - título `DIFAL-<UF>-<n>` e `SN_FORA`.
 - **ST e CST 20:** perfil fiscal com `RED_BC`, `MVA`, `ALIQ_ST` e `RED_BC_ST` (tabela GDFA).
 - **IBS/CBS:** `GEBDFETRIB`; parâmetros `DFE_IBSCBS`, `DFE_IBSCBS_CST`, `DFE_CCLASSTRIB`, `DFE_IBS_MUN_PCT`. Na NFS-e, o equivalente opt-in é `DFE_NFSE_IBSCBS` (ver §13.3 — reaproveita `ALIQF`/`GF2` pelo NBS do serviço, `DFEIbsCbs` de `GEBDFE_XML.prw`; produção restrita/piloto, NT 004/SE-CGNFSE v2.00).
+- **IBS/CBS:** `GEBDFETRIB`; parâmetros `DFE_IBSCBS`, `DFE_IBSCBS_CST`, `DFE_CCLASSTRIB` (fallback para NCM sem GF2), `DFE_IBS_MUN_PCT`. cClassTrib por NCM: `GF2_CCLTR` (cadastro via `POST /aliquotas`, `GEBRESTALISC`), lido por `ALIQF` (3º item do retorno).
+- **IBS/CBS:** `GEBDFETRIB`; parâmetros `DFE_IBSCBS`, `DFE_IBSCBS_CST`, `DFE_CCLASSTRIB`, `DFE_IBS_MUN_PCT`.
+- **Imposto Seletivo (IS, LC 214/2025, Livro II):** `GEBDFETRIB`; parâmetro `DFE_IS` (padrão `N` — lista restrita de NCM, diferente do IBS/CBS que é regra geral), `DFE_IS_CST`, `DFE_CCLASSTRIBIS`. Alíquota por NCM com vigência em `GF7` (`ALIQIS`/`CALCIS`, `src/GEBFIS_MIG.prw`); grupo `IS` e total `ISTot` no XML (`src/GEBDFE_XML.prw`).
 - **IBPT:**
   - tabela GDFB, importada por `GEBDFEIBPTIMP(conteudo, uf)`, `POST dfe/ibpt` (`uf`, `conteudo`) ou item 4 da página;
   - versão gravada em `DFE_IBPT_VERSAO_<UF>`.

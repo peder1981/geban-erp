@@ -112,8 +112,9 @@ User Function T_GEBAN_DEMO()
 
     // Ambiente demo: empresa 99 provisionada e com a massa semeada.
     If !GEBDBSchemaExists("99")
-        ConOut("T_GEBAN_DEMO FAIL (schema emp_99 inexistente — rode scripts/geban-demo.sh up + seed)")
-        Return .F.
+        ConOut("T_GEBAN_DEMO SKIP (schema emp_99 inexistente -- ambiente demo nao semeado; rode scripts/geban-demo.sh up + seed)")
+        ConOut("T_GEBAN_DEMO SKIP")
+        Return .T.
     EndIf
     If !GEBDBSetTenant("99")
         ConOut("T_GEBAN_DEMO FAIL (GEBDBSetTenant 99)")

@@ -377,6 +377,7 @@ User Function GEBDFENFE(oP)
     oNF["INFCPL"] := AllTrim("Documento " + BOCOL(oP["DOC"]) + " " + BOPARM("DFE_NFE_INFCPL", ""))
     aTrib := GEBDFETRIB(aIt, oE["UF"], oE["CRT"], aNow[1])
     oNF["IBSCBS"] := aTrib[1]
+    oNF["IS"] := aTrib[3]
     If !(aTrib[2] == "") .And. cFin == "1"
         oNF["INFCPL"] := oNF["INFCPL"] + ". " + aTrib[2]
     EndIf

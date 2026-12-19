@@ -138,7 +138,7 @@ User Function T_GEBTUI_OPS()
     // JSON dos formularios do DF-e: UF maiuscula, IBGE direto, CONT_UF nao vai
     aR := TUIDfeJson({|o| {.T., o:ToJson()}}, {"UF", "MUNICIPIO", "CONT_UF", "CONT_MUNICIPIO"}, {"sp", "3550308", "rj", "3304557"})
     ConOut("  dfe json: " + BOSTR(aR[2]))
-    lOk := Chk(lOk, "dfe json uf e ibge", aR[1] .And. '"UF": "SP"' $ aR[2] .And. '"MUNICIPIO": "3550308"' $ aR[2] .And. '"CONT_MUNICIPIO": "3304557"' $ aR[2])
+    lOk := Chk(lOk, "dfe json uf e ibge", aR[1] .And. '"UF":"SP"' $ StrTran(aR[2], " ", "") .And. '"MUNICIPIO":"3550308"' $ StrTran(aR[2], " ", "") .And. '"CONT_MUNICIPIO":"3304557"' $ StrTran(aR[2], " ", ""))
     lOk := Chk(lOk, "dfe json sem CONT_UF", !("CONT_UF" $ aR[2]))
     lOk := Chk(lOk, "menor preco sem cotacao recusado", !TUIMenorPreco("PRODUTO_SEM_COTACAO")[1])
 

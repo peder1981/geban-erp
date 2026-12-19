@@ -51,6 +51,17 @@ User Function GEBCPXMIG()
     // GCQ7: IBS/CBS de cada item da entrada (credito da apuracao).
     lOk := lOk .And. BOTAB("GCQ7", "GCQ7_NF TEXT NOT NULL, GCQ7_FORN TEXT NOT NULL, GCQ7_PROD TEXT NOT NULL, GCQ7_DATA TEXT NOT NULL, " + ;
         "GCQ7_BASE NUMERIC(18,2) NOT NULL, GCQ7_IBS NUMERIC(18,2) NOT NULL, GCQ7_CBS NUMERIC(18,2) NOT NULL", "GCQ7_NF")
+    // Credito amplo IBS/CBS (JMP-676): origem (insumo/despesa/servico), chave de
+    // dedup do documento e aliquotas aplicadas (auditoria).
+    lOk := lOk .And. TCSqlExec("ALTER TABLE GCQ7 ADD COLUMN IF NOT EXISTS GCQ7_TIPO CHAR(1) NOT NULL DEFAULT 'I'")
+    lOk := lOk .And. TCSqlExec("ALTER TABLE GCQ7 ADD COLUMN IF NOT EXISTS GCQ7_ORIG TEXT NOT NULL DEFAULT ''")
+    lOk := lOk .And. TCSqlExec("ALTER TABLE GCQ7 ADD COLUMN IF NOT EXISTS GCQ7_NCM TEXT")
+    lOk := lOk .And. TCSqlExec("ALTER TABLE GCQ7 ADD COLUMN IF NOT EXISTS GCQ7_NBS TEXT")
+    lOk := lOk .And. TCSqlExec("ALTER TABLE GCQ7 ADD COLUMN IF NOT EXISTS GCQ7_ALIQ_IBS NUMERIC(8,4) NOT NULL DEFAULT 0")
+    lOk := lOk .And. TCSqlExec("ALTER TABLE GCQ7 ADD COLUMN IF NOT EXISTS GCQ7_ALIQ_CBS NUMERIC(8,4) NOT NULL DEFAULT 0")
+    // backfill: linhas legacy (insumo, anteriores ao credito amplo) ainda sem ORIG.
+    lOk := lOk .And. TCSqlExec("UPDATE GCQ7 SET GCQ7_ORIG = GCQ7_NF || '|' || GCQ7_PROD WHERE GCQ7_ORIG = ''")
+    lOk := lOk .And. TCSqlExec("CREATE UNIQUE INDEX IF NOT EXISTS GCQ7_FILIAL_ORIG_UK ON GCQ7 (GCQ7_FILIAL, GCQ7_ORIG) WHERE D_E_L_E_T_ = ' '")
     lOk := lOk .And. BOTAB("GCQ1", "GCQ1_NUM TEXT NOT NULL, GCQ1_PROD TEXT NOT NULL, GCQ1_QTD NUMERIC(18,4) NOT NULL, " + ;
         "GCQ1_NECESS TEXT NOT NULL, GCQ1_SOLIC TEXT NOT NULL, GCQ1_STATUS TEXT NOT NULL, GCQ1_PED TEXT NOT NULL", "GCQ1_NUM")
     lOk := lOk .And. BOTAB("GCQ2", "GCQ2_PED TEXT NOT NULL, GCQ2_COND TEXT NOT NULL, GCQ2_LOCAL TEXT NOT NULL, GCQ2_EMISSAO TEXT NOT NULL, " + ;
@@ -400,10 +411,7 @@ User Function GEBCPXENT(cNF, cPed, aItens, nFrete, cData, aRet, cChaveNF)
             EndIf
             aTx := ALIQF(cNCM, cData)
             If aTx[1] + aTx[2] > 0
-                TCSqlExec("INSERT INTO GCQ7 (D_E_L_E_T_, GCQ7_FILIAL, GCQ7_NF, GCQ7_FORN, GCQ7_PROD, GCQ7_DATA, GCQ7_BASE, GCQ7_IBS, GCQ7_CBS) VALUES (' ', " + ;
-                    GEBDBQuote(FWxFilial("GCQ7")) + ", " + GEBDBQuote(cNF) + ", " + GEBDBQuote(aP[2]) + ", " + GEBDBQuote(aRec[nI][1]) + ", " + ;
-                    GEBDBQuote(cData) + ", " + BONUM(nVal + nFr, 2) + ", " + BONUM(Round((nVal + nFr) * aTx[1] / 100, 2), 2) + ", " + ;
-                    BONUM(Round((nVal + nFr) * aTx[2] / 100, 2), 2) + ")")
+                GEBFISCRED(cNF + "|" + aRec[nI][1], "I", cNF, aP[2], aRec[nI][1], cNCM, "", aTx[1], aTx[2], nVal + nFr, cData)
             EndIf
         EndIf
     Next nI

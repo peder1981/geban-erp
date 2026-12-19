@@ -36,11 +36,30 @@
 #
 # Rode SEMPRE num banco de teste dedicado, nunca em producao.
 set -uo pipefail
+
+# Emuladores SEFAZ usam certificado proprio: os testes DF-e precisam
+# desta variavel para aceitar a conexao HTTPS (ver T_GEBDFE.prw).
+export ADVPP_HTTP_INSECURE=1
 cd "$(dirname "$0")/.."
 
+# Isolamento: a suite sobe emuladores PRIVADOS em portas alternativas,
+# com a massa de distribuicao minima (SEFAZ_SEED_NOTAS=2) e estado
+# zerado a cada execucao — independe das units systemd do demo
+# (que rodam com seed=9 e estado cumulativo) e elimina a necessidade
+# de reiniciar servicos entre rodadas. Encerrados via trap na saida.
+export GEBAN_EMU_SEFAZ=${GEBAN_EMU_SEFAZ:-18776}
+export GEBAN_EMU_CIELO=${GEBAN_EMU_CIELO:-18775}
+SEFAZ_SEED_NOTAS=2 python3 tests/emuladores/sefaz_emulador.py "$GEBAN_EMU_SEFAZ" >/dev/null 2>&1 &
+EMU_SEFAZ_PID=$!
+python3 tests/emuladores/cielo_emulador.py "$GEBAN_EMU_CIELO" >/dev/null 2>&1 &
+EMU_CIELO_PID=$!
+trap "kill \"$EMU_SEFAZ_PID\" \"$EMU_CIELO_PID\" 2>/dev/null" EXIT
+sleep 2
+
 PADRAO=${1:-}
-PASS=0; FAIL=0; ERRO=0
+PASS=0; FAIL=0; ERRO=0; SKIP=0
 declare -a FALHAS=()
+declare -a PULADOS=()
 
 for f in tests/T_*.prw; do
     nome=$(basename "$f" .prw)
@@ -51,10 +70,12 @@ for f in tests/T_*.prw; do
 
     # Veredito = ultima ocorrencia de "T_ALGO PASS|FAIL" (formatos vistos:
     # "T_X PASS", "T_X: PASS", "T_X PASS algo"). FAIL no fim vence PASS.
-    verdict=$(printf '%s' "$out" | grep -oE "T_[A-Za-z0-9_]+:? (PASS|FAIL)" | tail -1 | awk '{print $NF}')
+    verdict=$(printf '%s' "$out" | grep -oE "T_[A-Za-z0-9_]+:? (PASS|FAIL|SKIP)" | tail -1 | awk '{print $NF}')
 
     if [ "$verdict" = "PASS" ]; then
         PASS=$((PASS+1))
+    elif [ "$verdict" = "SKIP" ]; then
+        SKIP=$((SKIP+1)); PULADOS+=("$nome")
     elif [ "$verdict" = "FAIL" ]; then
         FAIL=$((FAIL+1)); FALHAS+=("$nome")
     elif [ $rc -ne 0 ]; then
@@ -65,8 +86,12 @@ for f in tests/T_*.prw; do
 done
 
 echo "=============================================="
-echo "RESULTADO: $PASS PASS, $FAIL FAIL, $ERRO erro(s)"
+echo "RESULTADO: $PASS PASS, $FAIL FAIL, $ERRO erro(s), $SKIP SKIP"
 if [ ${#FALHAS[@]} -gt 0 ]; then
     printf '  - %s\n' "${FALHAS[@]}"
+fi
+if [ ${#PULADOS[@]} -gt 0 ]; then
+    echo "pulados (dependencia de ambiente ausente):"
+    printf '  - %s\n' "${PULADOS[@]}"
 fi
 [ $FAIL -eq 0 ] && [ $ERRO -eq 0 ]

@@ -429,19 +429,65 @@ User Function GEBFXMOV(cConta, cDC, nValor, cHist, cData, cCtaCtb, cCC)
     EndIf
 Return {.T., "movimentado"}
 
+/*/{Protheus.doc} GEBFISCRED
+    Credito amplo IBS/CBS (insumo/despesa/servico): grava 1 linha em GCQ7
+    por documento, com dedup por (GCQ7_FILIAL, GCQ7_ORIG) via indice unico
+    parcial (GEBCPXMIG). Dona de credito+dedup; chamadores: GEBCPXENT
+    (insumo, GEBCPX.prw) e GEBFXDESP (despesa/servico, abaixo).
+    @type Modulo fiscal
+    @author Peder Munksgaard
+    @since 19/12/2026
+    @return {lOk, cMsg, lGravada}
+/*/
+User Function GEBFISCRED(cOrig, cTipo, cNF, cForn, cProd, cNCM, cNBS, nAliqIBS, nAliqCBS, nBase, dData)
+    Local cFil := FWxFilial("GCQ7")
+    Local nIBS := 0
+    Local nCBS := 0
+
+    cOrig := BOCOL(cOrig)
+    cTipo := Upper(BOCOL(cTipo))
+    dData := BODATA(dData)
+    nAliqIBS := BOVAL(nAliqIBS)
+    nAliqCBS := BOVAL(nAliqCBS)
+    nBase := Round(BOVAL(nBase), 2)
+
+    If Len(TCSqlQuery("SELECT GCQ7_NF AS N FROM GCQ7 WHERE GCQ7_FILIAL = " + GEBDBQuote(cFil) + ;
+            " AND GCQ7_ORIG = " + GEBDBQuote(cOrig) + " AND D_E_L_E_T_ = ' '")) > 0
+        Return {.T., "dedup: credito ja registrado", .F.}
+    EndIf
+
+    nIBS := Round(nBase * nAliqIBS / 100, 2)
+    nCBS := Round(nBase * nAliqCBS / 100, 2)
+    TCSqlExec("INSERT INTO GCQ7 (D_E_L_E_T_, GCQ7_FILIAL, GCQ7_NF, GCQ7_FORN, GCQ7_PROD, GCQ7_DATA, " + ;
+        "GCQ7_BASE, GCQ7_IBS, GCQ7_CBS, GCQ7_TIPO, GCQ7_ORIG, GCQ7_NCM, GCQ7_NBS, GCQ7_ALIQ_IBS, GCQ7_ALIQ_CBS) VALUES (' ', " + ;
+        GEBDBQuote(cFil) + ", " + GEBDBQuote(BOCOL(cNF)) + ", " + GEBDBQuote(BOCOL(cForn)) + ", " + GEBDBQuote(BOCOL(cProd)) + ", " + ;
+        GEBDBQuote(dData) + ", " + BONUM(nBase, 2) + ", " + BONUM(nIBS, 2) + ", " + BONUM(nCBS, 2) + ", " + ;
+        GEBDBQuote(cTipo) + ", " + GEBDBQuote(cOrig) + ", " + GEBDBQuote(BOCOL(cNCM)) + ", " + GEBDBQuote(BOCOL(cNBS)) + ", " + ;
+        BONUM(nAliqIBS, 4) + ", " + BONUM(nAliqCBS, 4) + ")")
+Return {.T., "credito gravado", .T.}
+
 /*/{Protheus.doc} GEBFXDESP
     Despesa a pagar: gera os titulos (GEBFXTIT P) e ja reconhece a despesa
     (FIN_DESPESA: debito cCtaDesp, padrao 4.02.006 Despesas gerais; credito
-    Fornecedores), com centro de custo ou rateio.
+    Fornecedores), com centro de custo ou rateio. Credito amplo IBS/CBS
+    (JMP-676) opcional: bloco de classificacao fiscal (cTipoFis "D"/"S",
+    cNCM/cNBS, aliquotas IBS/CBS e lExcecaoArt57) vindo dos pontos de
+    entrada (UI/API); bloco vazio (todos Nil/0) nao grava credito -
+    compativel com chamadas existentes sem o bloco.
     @type Operacao financeira
     @author Peder Munksgaard
     @since 18/10/2026
     @return {lOk, cMsg, aTitulos}
 /*/
-User Function GEBFXDESP(cDoc, cForn, nValor, cCond, cEmissao, cCtaDesp, cCC, cHist)
+User Function GEBFXDESP(cDoc, cForn, nValor, cCond, cEmissao, cCtaDesp, cCC, cHist, cTipoFis, cNCM, cNBS, nAliqIBS, nAliqCBS, lExcecaoArt57)
     Local aR := {}
     Local aT := {}
     cEmissao := BODATA(cEmissao)
+    nAliqIBS := BOVAL(nAliqIBS)
+    nAliqCBS := BOVAL(nAliqCBS)
+    If lExcecaoArt57 == Nil
+        lExcecaoArt57 := .F.
+    EndIf
     If !GEBFXMIG()
         Return {.F., "falha_tabelas", {}}
     EndIf
@@ -459,6 +505,13 @@ User Function GEBFXDESP(cDoc, cForn, nValor, cCond, cEmissao, cCtaDesp, cCC, cHi
     aR := GEBCTXLP("FIN_DESPESA", nValor, BOCOL(cDoc) + " " + BOCOL(cHist), cEmissao, BOCOL(cCtaDesp), "", cCC)
     If !aR[1]
         Return {.F., aR[2], aT[3]}
+    EndIf
+    If !lExcecaoArt57 .And. nAliqIBS + nAliqCBS > 0
+        If Upper(BOCOL(cTipoFis)) == "S"
+            GEBFISCRED(BOCOL(cDoc), "S", cDoc, cForn, cDoc, cNCM, cNBS, nAliqIBS, nAliqCBS, nValor, cEmissao)
+        Else
+            GEBFISCRED(BOCOL(cDoc), "D", cDoc, cForn, cDoc, cNCM, cNBS, nAliqIBS, nAliqCBS, nValor, cEmissao)
+        EndIf
     EndIf
 Return {.T., "despesa lancada", aT[3]}
 

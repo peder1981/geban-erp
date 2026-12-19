@@ -451,7 +451,7 @@ Static Function CryHex64(cEnd)
     EndIf
     For nI := 1 To 64
         cCh := SubStr(cEnd, nI, 1)
-        If !((cCh >= "0" .And. cCh <= "9") .Or. (cCh >= "a" .And. cCh <= "f"))
+        If !((cCh >= "0" .And. cCh <= "9") .Or. (cCh >= "a" .And. cCh <= "f") .Or. (cCh >= "A" .And. cCh <= "F"))
             Return .F.
         EndIf
     Next nI

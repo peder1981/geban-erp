@@ -221,6 +221,27 @@ User Function T_GEBDFE_XML()
     EndIf
     oNF["IBSCBS"] := Nil
 
+    // Imposto Seletivo (LC 214/2025, Livro II): grupo IS por item e total ISTot.
+    // Item 1 (800, PCTIS 12%): vIS 96.00. Item 2 (200, PCTIS 5%): vIS 10.00. Total 106.00.
+    oNF["IS"] := .T.
+    oX := oNF["ITENS"][1]
+    oX["PCTIS"] := 12
+    oX := oNF["ITENS"][2]
+    oX["PCTIS"] := 5
+    aR := GEBDFEMONTA(oNF)
+    lOk := Chk(lOk, "monta imposto seletivo", aR[1] .And. "<IS><CSTIS>000</CSTIS><cClassTribIS>000001</cClassTribIS>" $ aR[3][1] .And. ;
+        "<vBCIS>800.00</vBCIS><pIS>12.0000</pIS><vIS>96.00</vIS>" $ aR[3][1] .And. "<vBCIS>200.00</vBCIS><pIS>5.0000</pIS><vIS>10.00</vIS>" $ aR[3][1] .And. ;
+        "<ISTot><vIS>106.00</vIS></ISTot>" $ aR[3][1])
+    If aR[1]
+        aA := GEBDFEASSINA(aR[3][1], "infNFe", "NFe", cKey, cCert)
+        MemoWrite(cDir + "nfe55is.xml", aA[3])
+    EndIf
+    oNF["IS"] := Nil
+    oX := oNF["ITENS"][1]
+    oX["PCTIS"] := Nil
+    oX := oNF["ITENS"][2]
+    oX["PCTIS"] := Nil
+
     // Base dupla (LC 190): BC = (V - V x 12%) / (1 - 20%); DIFAL = BC x 20% - V x 12%.
     oNF["DIFAL"] := {20, 0, .T.}
     aR := GEBDFEMONTA(oNF)

@@ -88,25 +88,32 @@ Return AllTrim(Str(nInt)) + "." + StrZero(nCent, 2)
 
 /*/{Protheus.doc} PixAscii
     Sanitiza para o conjunto aceito nos campos textuais do BR Code:
-    A-Z, 0-9 e espaco — acentos viram a letra base, demais chars caem.
+    A-Z, 0-9 e espaco -- acentos viram a letra base, demais chars caem.
+    O runtime e' UTF-8: Chr(n) de letra acentuada gera sequencia
+    multibyte, entao a transliteracao usa StrTran sobre o caractere
+    completo ANTES do filtro byte-a-byte (mesmo padrao de GEBDFETXT);
+    o loop byte-a-byte anterior perdia as letras acentuadas ("SAO"
+    virava "SO" no BR Code).
 /*/
 Static Function PixAscii(cTxt, nMax)
     Local cOut := ""
     Local cCh := ""
     Local nI := 0
-    Local aDe := {"A","A","A","A","A","A","E","E","E","E","I","I","I","I","O","O","O","O","O","U","U","U","U","C","N"}
-    // letras acentuadas CP1252 -> base (posicoes alinhadas a aDe)
-    Local cAcc := Chr(192)+Chr(193)+Chr(194)+Chr(195)+Chr(196)+Chr(198)+ ;
-        Chr(200)+Chr(201)+Chr(202)+Chr(203)+ ;
-        Chr(204)+Chr(205)+Chr(206)+Chr(207)+ ;
-        Chr(210)+Chr(211)+Chr(212)+Chr(213)+Chr(214)+ ;
-        Chr(217)+Chr(218)+Chr(219)+Chr(220)+ ;
-        Chr(199)+Chr(209)
+    Local nJ := 0
+    Local aMap := {{192, 198, "A"}, {199, 199, "C"}, {200, 203, "E"}, {204, 207, "I"}, {209, 209, "N"}, {210, 214, "O"}, {216, 216, "O"}, ;
+        {217, 220, "U"}, {221, 221, "Y"}, {224, 230, "A"}, {231, 231, "C"}, {232, 235, "E"}, {236, 239, "I"}, {241, 241, "N"}, ;
+        {242, 246, "O"}, {248, 248, "O"}, {249, 252, "U"}, {253, 253, "Y"}, {255, 255, "Y"}}
+    If cTxt == Nil
+        Return ""
+    EndIf
+    cTxt := Upper(BOSTR(cTxt))
+    For nI := 1 To Len(aMap)
+        For nJ := aMap[nI][1] To aMap[nI][2]
+            cTxt := StrTran(cTxt, Chr(nJ), aMap[nI][3])
+        Next nJ
+    Next nI
     For nI := 1 To Len(cTxt)
-        cCh := Upper(SubStr(cTxt, nI, 1))
-        If At(cCh, cAcc) > 0
-            cCh := aDe[At(cCh, cAcc)]
-        EndIf
+        cCh := SubStr(cTxt, nI, 1)
         If (cCh >= "A" .And. cCh <= "Z") .Or. (cCh >= "0" .And. cCh <= "9") .Or. cCh == " " .Or. cCh == "*" .Or. cCh == "-" .Or. cCh == "@"
             cOut += cCh
         EndIf

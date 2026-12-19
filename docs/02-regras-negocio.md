@@ -59,6 +59,7 @@ A Reforma chegou às Bananias como chega a chuva: todo mundo sabia que vinha, ni
 - **Dois impostos novos**: `IBS` (dos estados/municípios) + `CBS` (da União), calculados por item em GF4 (`GF4_BASE`, `GF4_IBS`, `GF4_CBS`).
 - **Cálculo isolado**: `CALCIBS(nBase, nAliqIBS, nAliqCBS)` retorna `{nIBS, nCBS}` — aritmética pura, `nBase × alíquota`, sem efeito colateral. Alíquota vem de `ALIQF(cNCM, dData)`, que lê GF2 respeitando **vigência** (a alíquota que contém a data da emissão vence).
 - **Cadastro**: GF1 guarda produto/serviço (`GF1_COD`, `GF1_NCM`, `GF1_DESC` — NCM para mercadoria, NBS para serviço); GF2 guarda alíquotas com vigência. Produto desconhecido ⇒ `{0, 0}` — **miss tributa a zero**, não trava a emissão.
+- **Imposto Seletivo (IS, LC 214/2025, Livro II)**: terceiro imposto da reforma, mas de **lista restrita** (cigarros, bebidas, veículos etc.) — ao contrário do IBS/CBS, nem todo NCM é tributado. Cálculo isolado `CALCIS(nBase, nAliqIS)` (`nBase × alíquota`, sem efeito colateral); alíquota vem de `ALIQIS(cNCM, dData)`, que lê GF7 respeitando vigência (NCM sem registro ⇒ `0`, igual ao padrão de GF2/ALIQF). Entra no XML (grupo `IS`/`ISTot`) via `GEBDFETRIB` quando `DFE_IS = S` (padrão `N`). **Pendência**: ainda não entra na apuração periódica (GF5/GF6), na guia da Derrama nem na contabilização — só o cálculo e a emissão fiscal estão prontos; apuração/guia do IS ficam para um próximo item.
 - **Dois regimes, uma apuração** (`GEBFAPU`, `GEBFIS_APU.prw`):
   - `GF5_DEB` = IBS + CBS dos itens das notas **autorizadas** emitidas na competência (cancelada e em fila não contam), menos o IBS/CBS das devoluções de venda do mês (proporcional ao valor devolvido sobre a base do item na nota de origem);
   - `GF5_CRED` = IBS + CBS das entradas de compra do mês (gravados na entrada, GCQ7, pela alíquota vigente da NCM);
@@ -67,6 +68,25 @@ A Reforma chegou às Bananias como chega a chuva: todo mundo sabia que vinha, ni
   - Os créditos de GF6 (transferência/ressarcimento) continuam à parte e não abatem o saldo automaticamente.
 - **Créditos que andam** (`GEBFCRE`, GF6): `cTipo` = `TRANSF` (transfere o crédito para outro período/estabelecimento) ou `RESSARC` (pede o dinheiro de volta); miss ou valor inválido ⇒ `TRANSF`. Crédito não some: ou transfere, ou ressarce, ou é glosado (seção 10).
 - **Split de pagamento** (`GEBFSPL`): divide `nTotal` em `nPartes`, última parcela ajusta o resíduo para a soma fechar no centavo. É o famoso "passa metade no Pix, metade no cartão" — agora com exatidão contábil.
+
+### 3.1 Calendário de transição 2026-2033 (referência, não trava cadastro)
+
+GF2 continua de **cadastro livre** — é por isso que `GEBRESTALISC` aceita qualquer alíquota de 0 a 100% com qualquer vigência: já dá pra cadastrar valores diferentes por período, sem travar nada (é assim nas Bananias como no Brasil real). O que faltava era **avisar** quando o cadastrado destoa do que a lei manda para aquele ano. Isso agora existe em `GEBFIS_MIG.prw`:
+
+- **`GEBFFASE(dData)`** → `{cFase, nSubIBS, nSubCBS}`: classifica uma data na fase do cronograma **constitucional** da transição (EC 132/2023, que inseriu os arts. 125-137 no ADCT; regulamentado pela LC 214/2025). `nSubIBS`/`nSubCBS` são o % já substituído, por lei, do ICMS/ISS (pelo IBS) e do PIS/COFINS (pela CBS):
+
+  | Ano | `cFase` | CBS vs PIS/COFINS | IBS vs ICMS/ISS | Base legal |
+  |---|---|---|---|---|
+  | 2026 | `TESTE` | teste, **0,9%** (compensável do PIS/COFINS devido) | teste, **0,1%** (compensável do ICMS/ISS devido) | LC 214/2025, art. 346 (CBS) e art. 343 (IBS) |
+  | 2027-2028 | `CBSPLENA` | **plena** — PIS/COFINS extintos | ainda em teste (0,1%) | EC 132/2023 (ADCT) |
+  | 2029 | `TRANS` | plena | ICMS/ISS a 9/10; IBS entra com 10% | ADCT art. 128 (EC 132/2023) |
+  | 2030 | `TRANS` | plena | ICMS/ISS a 8/10; IBS com 20% | idem |
+  | 2031 | `TRANS` | plena | ICMS/ISS a 7/10; IBS com 30% | idem |
+  | 2032 | `TRANS` | plena | ICMS/ISS a 6/10; IBS com 40% | idem |
+  | 2033 em diante | `PLENA` | plena | ICMS/ISS **extintos**; IBS pleno | ADCT art. 128 (EC 132/2023) |
+
+- **`GEBFALR(cNCM, dData)`** → array de texto (vazio = nada a dizer): lê a alíquota vigente da NCM (`ALIQF`, a mesma leitura que a emissão usa) e confere contra `GEBFFASE`. Hoje aponta três descompassos: (1) alíquota acima do teto nacional de teste em 2026; (2) CBS zerada a partir de 2027 (quando devia estar plena); (3) IBS zerado a partir de 2033 (quando ICMS/ISS já estariam extintos). **É alerta, não glosa** — não impede `GEBRESTALISC` de gravar, nem `ALIQF`/`CALCIBS` de calcular; serve pra quem cadastra a alíquota enxergar se esqueceu de atualizar a vigência na virada do ano.
+- **Fora do escopo desta função (de propósito)**: a alíquota de referência *efetiva* por ente federativo (quanto de IBS cada estado/município vai cobrar de fato) é calculada e publicada pelo Comitê Gestor do IBS, e na data deste documento ainda não há integração com uma fonte oficial consultável em tempo real — ver a issue de integração com o Comitê Gestor. Por isso `GEBFALR` compara contra os **marcos e tetos que já estão na lei** (datas e frações fixas), não contra um valor de alíquota efetiva que ainda pode mudar. Quando/se essa integração existir, dá pra somar um terceiro nível de verificação aqui (desvio percentual contra o valor oficial).
 
 ---
 
@@ -859,8 +879,8 @@ Cartão e PIX levam o grupo `card`: TEF Cielo = integrado (`tpIntegra 1`, CNPJ d
 
 - **IBS/CBS** (NT 2025.002):
   - Com `DFE_IBSCBS = S`, cada item leva o grupo `IBSCBS`, e o total leva o `IBSCBSTot`. Por padrão ele vem ligado só no regime normal (CRT 3); no Simples a obrigação começa depois.
-  - O grupo tem CST `DFE_IBSCBS_CST` (padrão 000), cClassTrib `DFE_CCLASSTRIB` (padrão 000001) e base = valor do item.
-  - As alíquotas vêm da GF2 (alíquota vigente da NCM, a mesma da apuração). Cadastre as de 2026, CBS 0,9 e IBS 0,1.
+  - O grupo tem CST `DFE_IBSCBS_CST` (padrão 000) e base = valor do item.
+  - As alíquotas **e o cClassTrib** vêm da GF2 (vigência da NCM, a mesma da apuração): cadastre por `POST /aliquotas` com o 6º campo do body (`cClassTrib`, 6 dígitos — ex. `200001` para cesta básica nacional alíquota zero). Sem informar, grava `000001` (tributação integral sem benefício, NT 2025.002 Anexo I) — o mesmo valor que `DFE_CCLASSTRIB` usava fixo antes da NCM ter classificação própria. NCM sem vigência cadastrada ainda cai no parâmetro `DFE_CCLASSTRIB` (padrão 000001). Cadastre as alíquotas de 2026, CBS 0,9 e IBS 0,1.
   - O IBS vai para a UF; `DFE_IBS_MUN_PCT` reparte uma parte para o município.
   - Em 2026 o IBS/CBS não soma no `vNF`.
 - **Tributos aproximados** (Lei 12.741/2012):

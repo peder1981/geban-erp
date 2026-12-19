@@ -89,6 +89,7 @@ User Function T_GEBTEF()
     Local cCup := ""
     Local cId := ""
     Local nCup := 0
+    Local cEmuX := GetEnv("GEBAN_EMU_CIELO")
 
     If !GEBDBConecta()
         ConOut("T_GEBTEF FAIL (GEBDBConecta)")
@@ -145,6 +146,9 @@ User Function T_GEBTEF()
     lOk := Chk(lOk, "debito desfeito", Len(TCSqlQuery("SELECT GLJ7_ID FROM GLJ7 WHERE GLJ7_FORMA = 'DEBITO' AND GLJ7_VALOR = 9.49 AND GLJ7_STATUS = 'DESFEITA'")) == 1)
     lOk := Chk(lOk, "cancela cupom", GEBLOJCAN(cCup, "teste")[1])
     lOk := Chk(lOk, "tef estornada", BOCOL(TCSqlQuery("SELECT GLJ7_STATUS AS S FROM GLJ7 WHERE GLJ7_REF = " + GEBDBQuote(cCup))[1]:S) == "CANCELADA")
+    If cEmuX == ""
+        cEmuX := "18765"
+    EndIf
     // Provedor CIELO contra o emulador local (tests/emuladores/cielo_emulador.py, porta 18765).
     aR := GEBTEFCIELO("autorizar", '{"Payment":{"Status":3,"ReturnCode":"05","ReturnMessage":"Not Authorized"}}', "")
     lOk := Chk(lOk, "cielo resp negada", !aR[1] .And. "05" $ aR[2])
@@ -155,8 +159,8 @@ User Function T_GEBTEF()
     BOSETPARM("LOJ_TEF_PROVEDOR", "CIELO")
     lOk := Chk(lOk, "cielo sem credencial", !GEBTEFAUT("CREDITO", 10, 1, "RC0")[1])
     lOk := Chk(lOk, "cfg provedor invalido", !GEBTEFCFG("XPTO", "", "", "", "", "")[1])
-    lOk := Chk(lOk, "cfg cielo", GEBTEFCFG("cielo", "http://127.0.0.1:18765", "mid-teste", "key-teste", "", "")[1] .And. ;
-        BOPARM("LOJ_CIELO_URL", "") == "http://127.0.0.1:18765" .And. BOPARM("LOJ_CIELO_MERCHANTKEY", "") == "key-teste" .And. ;
+    lOk := Chk(lOk, "cfg cielo", GEBTEFCFG("cielo", "http://127.0.0.1:" + cEmuX, "mid-teste", "key-teste", "", "")[1] .And. ;
+        BOPARM("LOJ_CIELO_URL", "") == "http://127.0.0.1:" + cEmuX .And. BOPARM("LOJ_CIELO_MERCHANTKEY", "") == "key-teste" .And. ;
         GEBTEFCFG("", "", "", "", "", "")[2] == "TEF configurado: provedor CIELO")
     BOSETPARM("LOJ_CIELO_CARTAO", "4024007153763191")
     aR := GEBLOJVEN(cSes, {{"P1", 3}}, {{"CREDITO", 30, 2}}, "", 0)

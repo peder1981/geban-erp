@@ -100,6 +100,7 @@ User Function T_GEBDFE_NFE()
     Local cChF := ""
     Local cX := ""
     Local nI := 0
+    Local cEmuX := GetEnv("GEBAN_EMU_SEFAZ")
 
     If !GEBDBConecta()
         ConOut("T_GEBDFE_NFE FAIL (GEBDBConecta)")
@@ -115,7 +116,10 @@ User Function T_GEBDFE_NFE()
     GEBESTMOV("P1", "01", "E", 100, 20, "COMPRA", "X", "20261001")
     BOSETPARM("DFE_CERT_DIR", cDir + "/cert")
     For nI := 1 To Len(aServ)
-        BOSETPARM("DFE_URL_" + Upper(aServ[nI]), "https://127.0.0.1:18766/sefaz")
+    If cEmuX == ""
+        cEmuX := "18766"
+    EndIf
+        BOSETPARM("DFE_URL_" + Upper(aServ[nI]), "https://127.0.0.1:" + cEmuX + "/sefaz")
     Next nI
     BOSETPARM("DFE_TIMEOUT", "10")
     BOSETPARM("DFE_NFE", "S")
@@ -210,7 +214,7 @@ User Function T_GEBDFE_NFE()
     GEBFATLIB("PV000003")
     aR := GEBFATFAT("PV000003", {}, BOHOJE(), "")
     lOk := Chk(lOk, "sem resposta fica pendente", !aR[1] .And. "pendente" $ aR[2])
-    BOSETPARM("DFE_URL_NFEAUTORIZACAO", "https://127.0.0.1:18766/sefaz")
+    BOSETPARM("DFE_URL_NFEAUTORIZACAO", "https://127.0.0.1:" + cEmuX + "/sefaz")
     BOSETPARM("DFE_NFE_INFCPL", "DEMORA")
     BOSETPARM("DFE_TIMEOUT", "2")
     aR := GEBFATFAT("PV000003", {}, BOHOJE(), "")

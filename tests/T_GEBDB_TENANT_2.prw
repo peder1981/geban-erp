@@ -29,6 +29,7 @@
 #include "../src/GEBCTB_MIG.prw"
 #include "../src/GEBFIN_MIG.prw"
 #include "../src/GEBFIS_MIG.prw"
+#include "../src/GEBBOLIB.prw"
 
 /*/{Protheus.doc} T_GEBDB_TENANT_2
     Teste focado de GEBDBSchemaExists()/GEBDBSetTenant() -- valida que
