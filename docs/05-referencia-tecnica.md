@@ -1830,7 +1830,7 @@ Situações em GDF5: `AUTORIZADA`, `CONTINGENCIA`, `REJEITADA`, `REJEITADA_CONTI
   - `GEBDFEFCPPAD`, `DFE_FCP_<UF>`, `DFE_DIFAL_BASE_DUPLA_<UF>`;
   - título `DIFAL-<UF>-<n>` e `SN_FORA`.
 - **ST e CST 20:** perfil fiscal com `RED_BC`, `MVA`, `ALIQ_ST` e `RED_BC_ST` (tabela GDFA).
-- **IBS/CBS:** `GEBDFETRIB`; parâmetros `DFE_IBSCBS`, `DFE_IBSCBS_CST`, `DFE_CCLASSTRIB`, `DFE_IBS_MUN_PCT`.
+- **IBS/CBS:** `GEBDFETRIB`; parâmetros `DFE_IBSCBS`, `DFE_IBSCBS_CST`, `DFE_CCLASSTRIB`, `DFE_IBS_MUN_PCT`. Na NFS-e, o equivalente opt-in é `DFE_NFSE_IBSCBS` (ver §13.3 — reaproveita `ALIQF`/`GF2` pelo NBS do serviço, `DFEIbsCbs` de `GEBDFE_XML.prw`; produção restrita/piloto, NT 004/SE-CGNFSE v2.00).
 - **IBPT:**
   - tabela GDFB, importada por `GEBDFEIBPTIMP(conteudo, uf)`, `POST dfe/ibpt` (`uf`, `conteudo`) ou item 4 da página;
   - versão gravada em `DFE_IBPT_VERSAO_<UF>`.

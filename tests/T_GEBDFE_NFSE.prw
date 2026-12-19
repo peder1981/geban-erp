@@ -117,6 +117,21 @@ User Function T_GEBDFE_NFSE()
     GEBFATCLI("C1", "Cliente Servico", "11222333000181", "RJ", 0, "", "")
     lOk := Chk(lOk, "cadastro fiscal", GEBDFEPART(Part("C1"))[1])
 
+    // Grupo IBS/CBS na NFS-e (NT 004/SE-CGNFSE, layout RTC v2.00; opt-in
+    // DFE_NFSE_IBSCBS, igual ao padrao DFE_IBSCBS da NF-e). GF2 e'
+    // generico por codigo (NCM ou NBS): a tabela oficial de cClassTrib e'
+    // unificada entre NF-e e NFS-e (confirmado em JMP-678).
+    lOk := Chk(lOk, "servico sem nbs cadastrado (p/ teste de recusa)", ServIbsCbs("S8", "")[1])
+    BOSETPARM("DFE_NFSE_IBSCBS", "S")
+    aR := GEBDFENFSE(OpServ("S8"))
+    lOk := Chk(lOk, "sem nbs no servico recusa ibscbs", !aR[1] .And. "servico_sem_nbs_cadastrado" $ aR[2])
+    BOSETPARM("DFE_NFSE_IBSCBS", "N")
+    TCSqlExec("INSERT INTO GF2 (D_E_L_E_T_, GF2_FILIAL, GF2_NCM, GF2_IBS, GF2_CBS, GF2_INI, GF2_FIM) VALUES (' ', '      ', '115013000', 12, 3, '20200101', '20991231')")
+    lOk := Chk(lOk, "dps sem ibscbs (flag off)", !("<IBSCBS>" $ DpsTeste(.F.)) .And. 'versao="1.01"' $ DpsTeste(.F.))
+    cX := DpsTeste(.T.)
+    lOk := Chk(lOk, "dps com ibscbs (flag on)", 'versao="2.00"' $ cX .And. "<IBSCBS>" $ cX .And. "<cClassTrib>000001</cClassTrib>" $ cX .And. ;
+        "<pCBS>3.0000</pCBS>" $ cX .And. "<pIBSUF>12.0000</pIBSUF>" $ cX)
+
     // Sem inscricao municipal: recusa. Com: gera.
     lOk := Chk(lOk, "nfse sem inscricao municipal", "inscricao_municipal" $ GEBFATSERV("C1", "S1", 1500, "outubro", "", BOHOJE())[2])
     GEBDFEEMIT(Emit("1234567"))
@@ -188,6 +203,60 @@ Static Function Serv(cCod, cNac)
     o["NBS"] := "115013000"
     o["ALIQ_ISS"] := 5
 Return o
+
+Static Function ServIbsCbs(cCod, cNbs)
+    Local o := Serv(cCod, "010101")
+    o["NBS"] := cNbs
+Return GEBDFESERV(o)
+
+Static Function OpServ(cServ)
+    Local o := JsonObject():New()
+    o["ORIGEM"] := "SERV"
+    o["DOC"] := "C1"
+    o["PART"] := "C1"
+    o["SERV"] := cServ
+    o["VALOR"] := 100
+    o["DESCRICAO"] := "teste ibscbs"
+    o["COMPET"] := BOHOJE()
+    o["RETIDO"] := .F.
+Return o
+
+// Builder puro da DPS (sem rede): mesmos campos que GEBDFENFSE monta,
+// exercitando o grupo IBS/CBS (JMP-678) isoladamente.
+Static Function DpsTeste(lFlag)
+    Local oD := JsonObject():New()
+    Local aTx := {}
+    oD["ID"] := "DPSTESTE00000000000000000000000000000001"
+    oD["TPAMB"] := "2"
+    oD["DHEMI"] := "2026-12-19T10:00:00-03:00"
+    oD["SERIE"] := 1
+    oD["NDPS"] := 1
+    oD["DCOMPET"] := "20261219"
+    oD["CLOCEMI"] := "3550308"
+    oD["EMIT"] := Emit("1234567")
+    oD["CRT"] := "1"
+    oD["REGAPSN"] := "1"
+    oD["TOMA"] := Nil
+    oD["CLOCPREST"] := "3550308"
+    oD["CTRIBNAC"] := "010101"
+    oD["CTRIBMUN"] := ""
+    oD["CNBS"] := "115013000"
+    oD["XDESC"] := "Teste IBSCBS"
+    oD["VSERV"] := 1000
+    oD["VDESCINC"] := 0
+    oD["RETIDO"] := .F.
+    oD["PALIQ"] := 5
+    oD["PTOTTRIBSN"] := 0
+    oD["IBSCBS"] := lFlag
+    If lFlag
+        aTx := ALIQF("115013000", "20261219")
+        oD["PIBSUF"] := aTx[1]
+        oD["PIBSMUN"] := 0
+        oD["PCBS"] := aTx[2]
+        oD["IBSCST"] := "000"
+        oD["CCLASSTRIB"] := "000001"
+    EndIf
+Return GEBDFEDPSXML(oD)
 
 Static Function Part(cCod)
     Local o := JsonObject():New()
