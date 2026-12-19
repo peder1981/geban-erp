@@ -1,0 +1,9 @@
+GEBDBConecta: conectado em 127.0.0.1:5433/geban_test
+GEBFMIG criando GF1-GF6
+GEBDBTableEnsure: GF1 criada
+GEBDBTableEnsure: GF2 criada
+GEBDBTableEnsure: GF3 criada
+GEBDBTableEnsure: GF4 criada
+GEBDBTableEnsure: GF5 criada
+GEBDBTableEnsure: GF6 criada
+T_GEBFIS_MIG_PUBLIC: PASS

@@ -112,6 +112,7 @@ User Function T_GEBDFE()
     Local cX := ""
     Local nGLJ3 := 0
     Local nI := 0
+    Local cEmuX := GetEnv("GEBAN_EMU_SEFAZ")
 
     If !GEBDBConecta()
         ConOut("T_GEBDFE FAIL (GEBDBConecta)")
@@ -136,7 +137,10 @@ User Function T_GEBDFE()
     GEBESTMOV("P3", "", "E", 10, 1, "COMPRA", "X", "20261001")
     BOSETPARM("DFE_CERT_DIR", cDir + "/cert")
     For nI := 1 To Len(aServ)
-        BOSETPARM("DFE_URL_" + Upper(aServ[nI]), "https://127.0.0.1:18766/sefaz")
+    If cEmuX == ""
+        cEmuX := "18766"
+    EndIf
+        BOSETPARM("DFE_URL_" + Upper(aServ[nI]), "https://127.0.0.1:" + cEmuX + "/sefaz")
     Next nI
     BOSETPARM("DFE_TIMEOUT", "10")
     // Serie de NF-e propria deste teste (o emulador e' compartilhado com T_GEBDFE_NFE, mesmo CNPJ).
@@ -280,7 +284,7 @@ User Function T_GEBDFE()
         lOk := Chk(lOk, "cancelar contingencia recusado", "contingencia" $ GEBLOJCAN(cCupC, "Cliente desistiu da compra")[2])
         lOk := Chk(lOk, "roteiro mostra contingencia", Item(GEBDFEROTEIRO(.F.)[2], "9.") == "ATENCAO")
     EndIf
-    BOSETPARM("DFE_URL_NFEAUTORIZACAO", "https://127.0.0.1:18766/sefaz")
+    BOSETPARM("DFE_URL_NFEAUTORIZACAO", "https://127.0.0.1:" + cEmuX + "/sefaz")
     aR := GEBDFETRANSMITE()
     lOk := Chk(lOk, "transmite contingencia", aR[1] .And. aR[3][1] == 1)
     lOk := Chk(lOk, "contingencia autorizada", GEBDFEDOC(cChC)[1] == "AUTORIZADA" .And. ;

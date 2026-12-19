@@ -254,6 +254,7 @@ User Function GEBDFENFCE(cDoc, aItens, aPag, cCPF)
     oNF["RESPTEC"] := GEBDFERESPTEC()
     aTrib := GEBDFETRIB(aIt, oE["UF"], oE["CRT"], aNow[1])
     oNF["IBSCBS"] := aTrib[1]
+    oNF["IS"] := aTrib[3]
     If !(aTrib[2] == "")
         oNF["INFCPL"] := oNF["INFCPL"] + ". " + aTrib[2]
     EndIf
