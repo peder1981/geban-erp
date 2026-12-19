@@ -859,8 +859,8 @@ Cartão e PIX levam o grupo `card`: TEF Cielo = integrado (`tpIntegra 1`, CNPJ d
 
 - **IBS/CBS** (NT 2025.002):
   - Com `DFE_IBSCBS = S`, cada item leva o grupo `IBSCBS`, e o total leva o `IBSCBSTot`. Por padrão ele vem ligado só no regime normal (CRT 3); no Simples a obrigação começa depois.
-  - O grupo tem CST `DFE_IBSCBS_CST` (padrão 000), cClassTrib `DFE_CCLASSTRIB` (padrão 000001) e base = valor do item.
-  - As alíquotas vêm da GF2 (alíquota vigente da NCM, a mesma da apuração). Cadastre as de 2026, CBS 0,9 e IBS 0,1.
+  - O grupo tem CST `DFE_IBSCBS_CST` (padrão 000) e base = valor do item.
+  - As alíquotas **e o cClassTrib** vêm da GF2 (vigência da NCM, a mesma da apuração): cadastre por `POST /aliquotas` com o 6º campo do body (`cClassTrib`, 6 dígitos — ex. `200001` para cesta básica nacional alíquota zero). Sem informar, grava `000001` (tributação integral sem benefício, NT 2025.002 Anexo I) — o mesmo valor que `DFE_CCLASSTRIB` usava fixo antes da NCM ter classificação própria. NCM sem vigência cadastrada ainda cai no parâmetro `DFE_CCLASSTRIB` (padrão 000001). Cadastre as alíquotas de 2026, CBS 0,9 e IBS 0,1.
   - O IBS vai para a UF; `DFE_IBS_MUN_PCT` reparte uma parte para o município.
   - Em 2026 o IBS/CBS não soma no `vNF`.
 - **Tributos aproximados** (Lei 12.741/2012):

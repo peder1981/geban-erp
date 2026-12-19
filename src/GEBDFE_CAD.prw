@@ -761,8 +761,10 @@ Return Right(cD, 4) + SubStr(cD, 4, 2) + Left(cD, 2)
     Completa os itens antes do XML: tributos aproximados (Lei 12.741, tabela
     IBPT da UF do emitente: federal nacional ou importado pela origem,
     estadual e municipal) e, se DFE_IBSCBS = S (padrao: so' no regime
-    normal), o grupo IBS/CBS com as aliquotas vigentes da NCM (GF2; o IBS
-    vai para a UF, salvo DFE_IBS_MUN_PCT % para o municipio).
+    normal), o grupo IBS/CBS com as aliquotas e o cClassTrib vigentes da
+    NCM (GF2_CCLTR; o IBS vai para a UF, salvo DFE_IBS_MUN_PCT % para o
+    municipio). DFE_CCLASSTRIB continua como fallback para NCM sem GF2
+    (ALIQF retorna cClassTrib vazio quando nao ha vigencia cadastrada).
     @type Funcao fiscal
     @author Peder Munksgaard
     @since 19/10/2026
@@ -808,7 +810,10 @@ User Function GEBDFETRIB(aIt, cUF, cCRT, cData)
             aIt[nI]["PIBSMUN"] := Round(aTx[1] * nMun / 100, 4)
             aIt[nI]["PCBS"] := aTx[2]
             aIt[nI]["IBSCST"] := BOPARM("DFE_IBSCBS_CST", "000")
-            aIt[nI]["CCLASSTRIB"] := BOPARM("DFE_CCLASSTRIB", "000001")
+            // cClassTrib vem da classificacao cadastrada por NCM em GF2
+            // (GEBRESTALISC); so' cai no parametro fixo quando a NCM nao
+            // tem vigencia registrada (aTx[3] vazio).
+            aIt[nI]["CCLASSTRIB"] := IIFStr(Empty(aTx[3]), BOPARM("DFE_CCLASSTRIB", "000001"), aTx[3])
         EndIf
     Next nI
     If cFonte == ""

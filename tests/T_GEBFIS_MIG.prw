@@ -45,22 +45,33 @@ User Function T_GEBFIS_MIG()
         lOk := .F.
     EndIf
 
-    // ALIQF sem vigencia cadastrada: {0, 0}.
+    // ALIQF sem vigencia cadastrada: {0, 0, ""} (sem classificacao,
+    // pois nao ha tributo registrado para a NCM).
     aRes := ALIQF("12345678", "20260101")
-    If aRes[1] != 0 .Or. aRes[2] != 0
+    If aRes[1] != 0 .Or. aRes[2] != 0 .Or. !Empty(aRes[3])
         lOk := .F.
     EndIf
 
-    // Cadastra vigencia e confirma que ALIQF encontra.
+    // Cadastra vigencia sem GF2_CCLTR explicito: usa o DEFAULT da coluna
+    // ("000001", tributacao integral sem beneficio).
     TCSqlExec("INSERT INTO GF2 (D_E_L_E_T_, GF2_FILIAL, GF2_NCM, GF2_IBS, GF2_CBS, GF2_INI, GF2_FIM) " + ;
         "VALUES (' ', '      ', '12345678', 8.5, 0.9, '20260101', '20261231')")
     aRes := ALIQF("12345678", "20260615")
-    If aRes[1] != 8.5 .Or. aRes[2] != 0.9
+    If aRes[1] != 8.5 .Or. aRes[2] != 0.9 .Or. aRes[3] != "000001"
         lOk := .F.
     EndIf
-    // Fora da vigencia: {0, 0}.
+    // Fora da vigencia: {0, 0, ""}.
     aRes := ALIQF("12345678", "20270101")
-    If aRes[1] != 0 .Or. aRes[2] != 0
+    If aRes[1] != 0 .Or. aRes[2] != 0 .Or. !Empty(aRes[3])
+        lOk := .F.
+    EndIf
+
+    // NCM com classificacao propria (ex.: cesta basica, aliquota zero):
+    // ALIQF propaga o GF2_CCLTR cadastrado em vez do padrao fixo.
+    TCSqlExec("INSERT INTO GF2 (D_E_L_E_T_, GF2_FILIAL, GF2_NCM, GF2_IBS, GF2_CBS, GF2_INI, GF2_FIM, GF2_CCLTR) " + ;
+        "VALUES (' ', '      ', '87654321', 0, 0, '20260101', '20261231', '200001')")
+    aRes := ALIQF("87654321", "20260615")
+    If aRes[1] != 0 .Or. aRes[2] != 0 .Or. aRes[3] != "200001"
         lOk := .F.
     EndIf
 
