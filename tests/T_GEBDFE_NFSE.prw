@@ -71,6 +71,9 @@
 
 /*/{Protheus.doc} T_GEBDFE_NFSE
     NFS-e nacional de ponta a ponta contra o emulador (REST/JSON da Sefin
+    If cEmuX == ""
+        cEmuX := "18766"
+    EndIf
     Nacional na porta 18766): servico fiscal, faturamento de servico
     (NFS-e + livro + titulo), codigo de tributacao inexistente (400 E0310),
     Sefin lenta (DPS gerada sem resposta => resolver cancela), sem
@@ -88,6 +91,7 @@ User Function T_GEBDFE_NFSE()
     Local cDir := "/tmp/geban-tdfensfe-" + StrZero(Randomize(1, 999999), 6)
     Local cCh := ""
     Local cX := ""
+    Local cEmuX := GetEnv("GEBAN_EMU_SEFAZ")
 
     If !GEBDBConecta()
         ConOut("T_GEBDFE_NFSE FAIL (GEBDBConecta)")
@@ -99,8 +103,8 @@ User Function T_GEBDFE_NFSE()
     lOk := Chk(lOk, "mig", GENMIG() .And. GEBFMIG() .And. GEBFATMIG() .And. GEBDFENFSEMIG())
     GEBFNCON("CAIXA", "Caixa")
     BOSETPARM("DFE_CERT_DIR", cDir + "/cert")
-    BOSETPARM("DFE_URL_SEFIN", "https://127.0.0.1:18766/SefinNacional")
-    BOSETPARM("DFE_URL_ADN", "https://127.0.0.1:18766")
+    BOSETPARM("DFE_URL_SEFIN", "https://127.0.0.1:" + cEmuX + "/SefinNacional")
+    BOSETPARM("DFE_URL_ADN", "https://127.0.0.1:" + cEmuX)
     BOSETPARM("DFE_TIMEOUT", "10")
     BOSETPARM("DFE_NFSE", "S")
     ProcRun("mkdir", {"-p", cDir}, {|c| c})
@@ -164,7 +168,7 @@ User Function T_GEBDFE_NFSE()
     BOSETPARM("DFE_URL_SEFIN", "https://127.0.0.1:1/SefinNacional")
     aR := GEBFATSERV("C1", "S1", 300, "", "", BOHOJE())
     lOk := Chk(lOk, "sem comunicacao fica pendente", !aR[1] .And. "pendente" $ aR[2])
-    BOSETPARM("DFE_URL_SEFIN", "https://127.0.0.1:18766/SefinNacional")
+    BOSETPARM("DFE_URL_SEFIN", "https://127.0.0.1:" + cEmuX + "/SefinNacional")
     BOSETPARM("DFE_TIMEOUT", "10")
     aR := GEBDFENFSERESOLVE()
     lOk := Chk(lOk, "resolver pendentes", aR[1] .And. aR[3][1] == 1 .And. aR[3][2] == 1)

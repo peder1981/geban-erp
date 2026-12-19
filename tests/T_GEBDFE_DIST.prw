@@ -87,6 +87,7 @@ User Function T_GEBDFE_DIST()
     Local cA := ""
     Local cB := ""
     Local nI := 0
+    Local cEmuX := GetEnv("GEBAN_EMU_SEFAZ")
 
     If !GEBDBConecta()
         ConOut("T_GEBDFE_DIST FAIL (GEBDBConecta)")
@@ -101,7 +102,10 @@ User Function T_GEBDFE_DIST()
         "(' ', '      ', 'P2', '08081000', 'Maca kg')")
     BOSETPARM("DFE_CERT_DIR", cDir + "/cert")
     For nI := 1 To Len(aServ)
-        BOSETPARM("DFE_URL_" + Upper(aServ[nI]), "https://127.0.0.1:18766/sefaz")
+    If cEmuX == ""
+        cEmuX := "18766"
+    EndIf
+        BOSETPARM("DFE_URL_" + Upper(aServ[nI]), "https://127.0.0.1:" + cEmuX + "/sefaz")
     Next nI
     ProcRun("mkdir", {"-p", cDir}, {|c| c})
     Openssl({"req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", cDir + "/k.pem", "-out", cDir + "/c.pem", "-days", "60", "-subj", ;

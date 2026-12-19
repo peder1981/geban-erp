@@ -42,6 +42,20 @@ set -uo pipefail
 export ADVPP_HTTP_INSECURE=1
 cd "$(dirname "$0")/.."
 
+# Isolamento: a suite sobe emuladores PRIVADOS em portas alternativas,
+# com a massa de distribuicao minima (SEFAZ_SEED_NOTAS=2) e estado
+# zerado a cada execucao — independe das units systemd do demo
+# (que rodam com seed=9 e estado cumulativo) e elimina a necessidade
+# de reiniciar servicos entre rodadas. Encerrados via trap na saida.
+export GEBAN_EMU_SEFAZ=${GEBAN_EMU_SEFAZ:-18776}
+export GEBAN_EMU_CIELO=${GEBAN_EMU_CIELO:-18775}
+SEFAZ_SEED_NOTAS=2 python3 tests/emuladores/sefaz_emulador.py "$GEBAN_EMU_SEFAZ" >/dev/null 2>&1 &
+EMU_SEFAZ_PID=$!
+python3 tests/emuladores/cielo_emulador.py "$GEBAN_EMU_CIELO" >/dev/null 2>&1 &
+EMU_CIELO_PID=$!
+trap "kill \"$EMU_SEFAZ_PID\" \"$EMU_CIELO_PID\" 2>/dev/null" EXIT
+sleep 2
+
 PADRAO=${1:-}
 PASS=0; FAIL=0; ERRO=0; SKIP=0
 declare -a FALHAS=()
