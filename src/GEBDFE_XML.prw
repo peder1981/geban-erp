@@ -246,7 +246,9 @@ Return BOVAL(oJ[cCampo])
     ITENS [{CPROD, CEAN, XPROD, NCM, CEST, CFOP, UCOM, QCOM, VUNCOM, VDESC,
     ORIG, CSOSN|CST, PICMS, PCREDSN, PREDBC, MVA, PICMSST, PREDBCST, PISCST,
     COFINSCST, PPIS, PCOFINS, VTOTTRIB, IBSCST, CCLASSTRIB, PIBSUF, PIBSMUN,
-    PCBS}], DIFAL (opcional) {pInternaDestino, pFCP, lBaseDupla}, IBSCBS (.T.
+    PCBS, CSTIS, CCLASSTRIBIS, PCTIS}], DIFAL (opcional) {pInternaDestino,
+    pFCP, lBaseDupla}, IS (.T. emite o grupo Imposto Seletivo por item e o
+    total ISTot, LC 214/2025), IBSCBS (.T.
     emite o grupo IBS/CBS por item e o total IBSCBSTot),
     PAG [{INDPAG, TPAG, VPAG, XPAG, TPINTEGRA, CNPJCRED, TBAND, CAUT}],
     COBR (NF-e, opcional) {nFat, vOrig, vDesc, vLiq, {{nDup, dVenc, vDup}...}},
@@ -275,6 +277,8 @@ User Function GEBDFEMONTA(oNF)
     Local nTFcpD := 0
     Local nTTrib := 0
     Local aTIbs := {0, 0, 0, 0}
+    Local nTIS := 0
+    Local aIS := {}
     Local cMod := DFEJ(oNF, "MOD")
     Local cTpEmis := DFEJ(oNF, "TPEMIS")
     Local cTpAmb := DFEJ(oNF, "TPAMB")
@@ -438,6 +442,11 @@ User Function GEBDFEMONTA(oNF)
             nTDif += aD[2]
             nTFcpD += aD[3]
         EndIf
+        If oNF["IS"] == .T.
+            aIS := DFEIS(aIt[nI], nVProd - nVDesc)
+            cImp += aIS[1]
+            nTIS += aIS[2]
+        EndIf
         If oNF["IBSCBS"] == .T.
             aD := DFEIbsCbs(aIt[nI], nVProd - nVDesc)
             cImp += aD[1]
@@ -554,7 +563,7 @@ User Function GEBDFEMONTA(oNF)
         DFETag("vProd", GEBDFEN(nTProd, 2)) + DFETag("vFrete", "0.00") + DFETag("vSeg", "0.00") + DFETag("vDesc", GEBDFEN(nTDesc, 2)) + ;
         DFETag("vII", "0.00") + DFETag("vIPI", "0.00") + DFETag("vIPIDevol", "0.00") + DFETag("vPIS", GEBDFEN(nTPIS, 2)) + ;
         DFETag("vCOFINS", GEBDFEN(nTCOF, 2)) + DFETag("vOutro", "0.00") + DFETag("vNF", GEBDFEN(nVNF, 2)) + DFETotTrib(nTTrib) + "</ICMSTot>" + ;
-        DFETotIbs(oNF["IBSCBS"] == .T., aTIbs) + "</total>" + ;
+        DFETotIS(oNF["IS"] == .T., nTIS) + DFETotIbs(oNF["IBSCBS"] == .T., aTIbs) + "</total>" + ;
         "<transp>" + DFETag("modFrete", "9") + "</transp>" + DFECobr(oNF["COBR"]) + "<pag>" + cPag + "</pag>"
     If !(DFEJ(oNF, "INFCPL") == "")
         cX += "<infAdic>" + DFETag("infCpl", GEBDFETXT(DFEJ(oNF, "INFCPL"), 5000)) + "</infAdic>"
@@ -638,6 +647,21 @@ Return "<IBSCBSTot>" + DFETag("vBCIBSCBS", GEBDFEN(aT[1], 2)) + "<gIBS><gIBSUF>"
     "</gIBSMun>" + DFETag("vIBS", GEBDFEN(aT[2] + aT[3], 2)) + DFETag("vCredPres", "0.00") + DFETag("vCredPresCondSus", "0.00") + "</gIBS><gCBS>" + ;
     DFETag("vDif", "0.00") + DFETag("vDevTrib", "0.00") + DFETag("vCBS", GEBDFEN(aT[4], 2)) + DFETag("vCredPres", "0.00") + DFETag("vCredPresCondSus", "0.00") + ;
     "</gCBS></IBSCBSTot>"
+
+// Grupo Imposto Seletivo do item (LC 214/2025, Livro II): {cXml, vIS}.
+// Campos do item: CSTIS (padrao 000), CCLASSTRIBIS (padrao 000001), PCTIS
+// (aliquota em %, via ALIQIS/GF7).
+Static Function DFEIS(oI, nBase)
+    Local nIS := Round(nBase * DFEJN(oI, "PCTIS") / 100, 2)
+    Local cX := "<IS>" + DFETag("CSTIS", DFEPadrao(DFEJ(oI, "CSTIS"), "000")) + DFETag("cClassTribIS", DFEPadrao(DFEJ(oI, "CCLASSTRIBIS"), "000001")) + ;
+        DFETag("vBCIS", GEBDFEN(nBase, 2)) + DFETag("pIS", GEBDFEN(DFEJN(oI, "PCTIS"), 4)) + DFETag("vIS", GEBDFEN(nIS, 2)) + "</IS>"
+Return {cX, nIS}
+
+Static Function DFETotIS(lIs, nV)
+    If !lIs
+        Return ""
+    EndIf
+Return "<ISTot>" + DFETag("vIS", GEBDFEN(nV, 2)) + "</ISTot>"
 
 Static Function DFETotTrib(nT)
     If nT <= 0
