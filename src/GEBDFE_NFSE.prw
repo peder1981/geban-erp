@@ -118,7 +118,11 @@ Return "DPS" + cMun + cTp + PadL(GEBDFEDIG(cDoc), 14, "0") + StrZero(nSerie, 5) 
     XML da DPS (sem assinatura). oD: ID, TPAMB, DHEMI, SERIE, NDPS, DCOMPET
     (AAAAMMDD), CLOCEMI, EMIT (do GEBDFEEMITLE), CRT, REGAPSN, TOMA (DEST de
     GEBDFEPARTLE, opcional), CLOCPREST, CTRIBNAC, CTRIBMUN, CNBS, XDESC,
-    VSERV, VDESCINC, RETIDO (.T./.F.), PALIQ, PTOTTRIBSN.
+    VSERV, VDESCINC, RETIDO (.T./.F.), PALIQ, PTOTTRIBSN, IBSCBS (.T. = NT
+    004/SE-CGNFSE layout RTC v2.00, grupo gIBSCBS por NBS; default .F. =
+    layout nacional 1.01 atual, sem reforma tributaria) e, se IBSCBS = .T.,
+    IBSCST/CCLASSTRIB/PIBSUF/PIBSMUN/PCBS (preenchidos por GEBDFENFSE via
+    ALIQF pelo NBS do servico).
     @type Funcao
     @author Peder Munksgaard
     @since 19/10/2026
@@ -128,12 +132,13 @@ User Function GEBDFEDPSXML(oD)
     Local oT := oD["TOMA"]
     Local cOp := "1"
     Local cX := ""
+    Local cVersao := IIFS(oD["IBSCBS"] == .T., "2.00", "1.01")
     If oD["CRT"] == "1"
         cOp := "3"
     ElseIf oD["CRT"] == "4"
         cOp := "2"
     EndIf
-    cX := '<DPS xmlns="' + NFSE_NS + '" versao="1.01"><infDPS Id="' + oD["ID"] + '">' + NTag("tpAmb", oD["TPAMB"]) + NTag("dhEmi", oD["DHEMI"]) + ;
+    cX := '<DPS xmlns="' + NFSE_NS + '" versao="' + cVersao + '"><infDPS Id="' + oD["ID"] + '">' + NTag("tpAmb", oD["TPAMB"]) + NTag("dhEmi", oD["DHEMI"]) + ;
         NTag("verAplic", "DECOMPLEXUS_1.0") + NTag("serie", cValToChar(oD["SERIE"])) + NTag("nDPS", cValToChar(oD["NDPS"])) + ;
         NTag("dCompet", Left(oD["DCOMPET"], 4) + "-" + SubStr(oD["DCOMPET"], 5, 2) + "-" + Right(oD["DCOMPET"], 2)) + NTag("tpEmit", "1") + ;
         NTag("cLocEmi", oD["CLOCEMI"]) + "<prest>" + NTag("CNPJ", GEBDFEDIG(oE["CNPJ"]))
@@ -173,6 +178,9 @@ User Function GEBDFEDPSXML(oD)
     cX += NTag("xDescServ", GEBDFETXT(oD["XDESC"], 2000))
     If !(BOCOL(oD["CNBS"]) == "")
         cX += NTag("cNBS", oD["CNBS"])
+    EndIf
+    If oD["IBSCBS"] == .T.
+        cX += DFEIbsCbs(oD, BOVAL(oD["VSERV"]) - BOVAL(oD["VDESCINC"]))[1]
     EndIf
     cX += "</cServ></serv><valores><vServPrest>" + NTag("vServ", GEBDFEN(oD["VSERV"], 2)) + "</vServPrest>"
     If BOVAL(oD["VDESCINC"]) > 0
@@ -284,12 +292,16 @@ User Function GEBDFENFSE(oP)
     Local aNow := {}
     Local aA := {}
     Local aR := {}
+    Local aTx := {}
     Local oD := Nil
     Local oT := Nil
     Local cId := ""
     Local cXml := ""
     Local cNfse := ""
     Local cCh := ""
+    Local cCclTr := ""
+    Local lIbs := BOPARM("DFE_NFSE_IBSCBS", "N") == "S"
+    Local nMun := BOVAL(BOPARM("DFE_IBS_MUN_PCT", "0"))
     Local nSerie := BOVAL(BOPARM("DFE_SERIE_NFSE", "1"))
     Local nNum := 0
     If oE == Nil .Or. Len(aC) == 0 .Or. aC[3] < BOHOJE()
@@ -305,6 +317,9 @@ User Function GEBDFENFSE(oP)
     EndIf
     If BOVAL(oP["VALOR"]) <= 0 .Or. BOVAL(oP["VDESC"]) < 0 .Or. BOVAL(oP["VDESC"]) >= BOVAL(oP["VALOR"])
         Return {.F., "valor_ou_desconto_invalidos", {}}
+    EndIf
+    If lIbs .And. BOCOL(aSv[4]) == ""
+        Return {.F., "servico_sem_nbs_cadastrado: obrigatorio para o grupo IBS/CBS (DFE_NFSE_IBSCBS=S) do servico " + BOCOL(oP["SERV"]), {}}
     EndIf
     If !(BOCOL(oP["PART"]) == "")
         oT := GEBDFEPARTLE("C", oP["PART"])
@@ -337,6 +352,22 @@ User Function GEBDFENFSE(oP)
     oD["RETIDO"] := oP["RETIDO"] == .T.
     oD["PALIQ"] := aSv[5]
     oD["PTOTTRIBSN"] := BOVAL(BOPARM("DFE_NFSE_PTOTTRIBSN", "0"))
+    oD["IBSCBS"] := lIbs
+    If lIbs
+        aTx := ALIQF(aSv[4], DFEPad(oP["COMPET"], aNow[1]))
+        oD["PIBSUF"] := Round(aTx[1] * (100 - nMun) / 100, 4)
+        oD["PIBSMUN"] := Round(aTx[1] * nMun / 100, 4)
+        oD["PCBS"] := aTx[2]
+        oD["IBSCST"] := BOPARM("DFE_IBSCBS_CST", "000")
+        // ALIQF so' devolve o 3o item (cClassTrib por GF2_CCLTR) apos o
+        // JMP-672 (paperclip/jmp-672-cclasstrib-gf2); sem o merge, cai no
+        // parametro fixo, igual ao comportamento da NF-e antes daquele PR.
+        cCclTr := ""
+        If Len(aTx) >= 3
+            cCclTr := BOCOL(aTx[3])
+        EndIf
+        oD["CCLASSTRIB"] := IIFS(cCclTr == "", BOPARM("DFE_CCLASSTRIB", "000001"), cCclTr)
+    EndIf
     aA := GEBDFEASSINA(GEBDFEDPSXML(oD), "infDPS", "DPS", MemoRead(aC[5]), MemoRead(aC[4]))
     If !aA[1]
         Return {.F., aA[2], {}}

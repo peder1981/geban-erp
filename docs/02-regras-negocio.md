@@ -875,7 +875,7 @@ Cartão e PIX levam o grupo `card`: TEF Cielo = integrado (`tpIntegra 1`, CNPJ d
   - inscrição municipal do emitente;
   - serviço fiscal cadastrado com o código de tributação nacional de 6 dígitos (item, subitem e desdobro da LC 116) e, se houver, o código municipal (3 dígitos) e a NBS (9 dígitos);
   - `DFE_NFSE = S`.
-- **DPS** (leiaute 1.01):
+- **DPS** (leiaute 1.01; **2.00** com `DFE_NFSE_IBSCBS = S`, ver abaixo):
   - Id `DPS` + município (7) + tipo de inscrição + CNPJ (14) + série (5) + número (15).
   - O prestador vai com o regime: Simples ME/EPP = `opSimpNac 3` com `regApTribSN` (`DFE_NFSE_REGAPSN`, padrão 1); MEI = 2; regime normal = 1.
   - O tomador vem do cadastro fiscal (opcional).
@@ -883,6 +883,18 @@ Cartão e PIX levam o grupo `card`: TEF Cielo = integrado (`tpIntegra 1`, CNPJ d
   - Desconto incondicionado.
   - ISS: `tribISSQN 1`. Se retido pelo tomador, `tpRetISSQN 2` e a alíquota do serviço; senão 1, e a alíquota sai dos parâmetros municipais.
   - Tributos totais: `pTotTribSN` (`DFE_NFSE_PTOTTRIBSN`) no Simples, senão `indTotTrib 0`.
+- **IBS/CBS (reforma tributária, NT 004/SE-CGNFSE layout RTC v2.00 — ainda em
+  produção restrita/piloto, confirmado em JMP-678):** opt-in via
+  `DFE_NFSE_IBSCBS = S` (padrão `N`, não altera o leiaute 1.01 atual). Quando
+  ligado:
+  - exige NBS (9 dígitos) cadastrado no serviço fiscal (`GEBDFESERV`); sem
+    isso `GEBDFENFSE` recusa com `servico_sem_nbs_cadastrado`;
+  - alíquota e cClassTrib vêm de `ALIQF` em `GF2`, pelo código NBS do
+    serviço (a tabela oficial de classificação tributária é unificada
+    entre NCM e NBS — mesmo cadastro usado pela NF-e, `docs §21.3`);
+  - grupo `IBSCBS` dentro de `cServ` (CST `DFE_IBSCBS_CST`, padrão `000`;
+    cClassTrib da GF2 vigente, senão `DFE_CCLASSTRIB`, padrão `000001`;
+    IBS dividido UF/Município por `DFE_IBS_MUN_PCT`, igual à NF-e).
 - **Envio:** assinada como a NF-e (RSA-SHA1, C14N, namespace `http://www.sped.fazenda.gov.br/nfse`), compactada em gzip + Base64 dentro de JSON, `POST {sefin}/nfse` com o certificado A1.
   - 201: NFS-e gerada (chave de 50 posições, XML guardado).
   - 400: rejeitada, com o código e a descrição da Sefin; nada é gravado.
