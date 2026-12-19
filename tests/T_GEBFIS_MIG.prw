@@ -126,17 +126,33 @@ User Function T_GEBFIS_MIG()
     // teste (2026): aliquota {0,0} nao ultrapassa o teto -> sem aviso.
     aRes := GEBFALR("00000000", "20260615")
     If Len(aRes) != 0
+        lOk := .F.
+    EndIf
+
     // CALCIS: calculo puro do Imposto Seletivo (LC 214/2025), sem SQL.
     If CALCIS(1000, 12) != 120
+        lOk := .F.
+    EndIf
     If CALCIS(Nil, Nil) != 0
+        lOk := .F.
+    EndIf
+
     // ALIQIS sem vigencia cadastrada em GF7: 0 (NCM fora da lista restrita de IS).
     If ALIQIS("22021000", "20260101") != 0
+        lOk := .F.
+    EndIf
+
     // Cadastra vigencia de IS (ex.: bebida acucarada) e confirma que ALIQIS encontra.
     TCSqlExec("INSERT INTO GF7 (D_E_L_E_T_, GF7_FILIAL, GF7_NCM, GF7_ALIQ, GF7_INI, GF7_FIM) " + ;
         "VALUES (' ', '      ', '22021000', 12, '20260101', '20261231')")
     If ALIQIS("22021000", "20260615") != 12
+        lOk := .F.
+    EndIf
     // Fora da vigencia: 0.
     If ALIQIS("22021000", "20270101") != 0
+        lOk := .F.
+    EndIf
+
     // Isolamento por filial, mesma regra de GF2/ALIQF.
     TCSqlExec("INSERT INTO GF7 (D_E_L_E_T_, GF7_FILIAL, GF7_NCM, GF7_ALIQ, GF7_INI, GF7_FIM) " + ;
         "VALUES (' ', '999999', '22021000', 99.9, '20260101', '20261231')")
