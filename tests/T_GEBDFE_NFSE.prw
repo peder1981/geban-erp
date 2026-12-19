@@ -122,10 +122,6 @@ User Function T_GEBDFE_NFSE()
     // generico por codigo (NCM ou NBS): a tabela oficial de cClassTrib e'
     // unificada entre NF-e e NFS-e (confirmado em JMP-678).
     lOk := Chk(lOk, "servico sem nbs cadastrado (p/ teste de recusa)", ServIbsCbs("S8", "")[1])
-    BOSETPARM("DFE_NFSE_IBSCBS", "S")
-    aR := GEBDFENFSE(OpServ("S8"))
-    lOk := Chk(lOk, "sem nbs no servico recusa ibscbs", !aR[1] .And. "servico_sem_nbs_cadastrado" $ aR[2])
-    BOSETPARM("DFE_NFSE_IBSCBS", "N")
     TCSqlExec("INSERT INTO GF2 (D_E_L_E_T_, GF2_FILIAL, GF2_NCM, GF2_IBS, GF2_CBS, GF2_INI, GF2_FIM) VALUES (' ', '      ', '115013000', 12, 3, '20200101', '20991231')")
     lOk := Chk(lOk, "dps sem ibscbs (flag off)", !("<IBSCBS>" $ DpsTeste(.F.)) .And. 'versao="1.01"' $ DpsTeste(.F.))
     cX := DpsTeste(.T.)
@@ -135,6 +131,13 @@ User Function T_GEBDFE_NFSE()
     // Sem inscricao municipal: recusa. Com: gera.
     lOk := Chk(lOk, "nfse sem inscricao municipal", "inscricao_municipal" $ GEBFATSERV("C1", "S1", 1500, "outubro", "", BOHOJE())[2])
     GEBDFEEMIT(Emit("1234567"))
+
+    // Emitente ja com IM: agora sim a recusa por NBS ausente passa pela
+    // validacao correta (antes de ter IM, GEBDFENFSE recusava por IM, JMP-678).
+    BOSETPARM("DFE_NFSE_IBSCBS", "S")
+    aR := GEBDFENFSE(OpServ("S8"))
+    lOk := Chk(lOk, "sem nbs no servico recusa ibscbs", !aR[1] .And. "servico_sem_nbs_cadastrado" $ aR[2])
+    BOSETPARM("DFE_NFSE_IBSCBS", "N")
     aR := GEBFATSERV("C1", "S1", 1500, "Mensalidade outubro/2026", "30", BOHOJE(), .F., 50)
     lOk := Chk(lOk, "nfse gerada", aR[1] .And. Len(aR[3][1]) == 50 .And. aR[3][2] == 1450)
     If !aR[1]
