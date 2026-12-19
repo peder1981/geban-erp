@@ -67,6 +67,17 @@ User Function T_GEBBOLIB()
     lOk := Chk(BONUM(1.5, 3) == "1.500", "bonum 3 dec", lOk)
     lOk := Chk(BONUM("2", 0) == "2", "bonum 0 dec", lOk)
 
+    // 4b. BOSAC -- transliteracao Latin-1 para ASCII (runtime UTF-8):
+    // regressao do bug CNAB/PIX -- acentos viram ASCII, nao bytes quebrados.
+    lOk := Chk(BOSAC("abc") == "abc", "bosac ascii inalterado", lOk)
+    lOk := Chk(BOSAC("S" + Chr(195) + "O") == "SAO", "bosac A-til maiusculo", lOk)
+    lOk := Chk(BOSAC("jos" + Chr(233)) == "jose", "bosac e-agudo minusculo", lOk)
+    lOk := Chk(BOSAC("n" + Chr(227) + "o") == "nao", "bosac a-til minusculo", lOk)
+    lOk := Chk(BOSAC(Chr(199) + "edila") == "Cedila", "bosac c-cedilha", lOk)
+    lOk := Chk(BOSAC(Chr(186) + " anno") == "o anno", "bosac ordinal masc", lOk)
+    lOk := Chk(BOSAC(Nil) == "", "bosac nil", lOk)
+    lOk := Chk(Len(BOSAC("S" + Chr(195) + "O")) == 3, "bosac sem byte multibyte", lOk)
+
     // 5. BOTAB -- cria tabela padrao e e' idempotente.
     lOk := Chk(BOTAB("GXX1", "GXX1_A TEXT NOT NULL", "GXX1_A"), "botab cria", lOk)
     lOk := Chk(BOTAB("GXX1", "GXX1_A TEXT NOT NULL", "GXX1_A"), "botab idempotente", lOk)

@@ -1047,7 +1047,7 @@ Return cR
 
 // Campos do CNAB: alfanumerico (maiusculo, sem acento, completado com espacos) e numerico (zeros a esquerda).
 Static Function BCOAlf(cTxt, nTam)
-    cTxt := Upper(BOSTR(cTxt))
+    cTxt := Upper(BOSAC(BOSTR(cTxt)))
 Return Left(cTxt + Space(nTam), nTam)
 
 Static Function BCONum(cTxt, nTam)

@@ -76,6 +76,25 @@ User Function BONUM(nVal, nDec)
     EndIf
 Return AllTrim(Str(BOVAL(nVal), 20, nDec))
 
+// Texto sem acentos: translitera Latin-1 para ASCII antes de qualquer
+// filtro byte-a-byte. O runtime x-polio e UTF-8 (Chr() por codepoint),
+// entao o StrTran multibyte e obrigatorio -- filtrar byte-a-byte sem
+// transliterar corrompe caracteres acentuados (mesma familia do bug do
+// BR Code PIX). Uso: CNAB, XML DF-e e qualquer saida legada ASCII.
+User Function BOSAC(xVal)
+    Local aMap := {{192, 197, "A"}, {199, 199, "C"}, {200, 203, "E"}, {204, 207, "I"}, {209, 209, "N"}, {210, 214, "O"}, {216, 216, "O"}, ;
+        {217, 220, "U"}, {221, 221, "Y"}, {224, 229, "a"}, {231, 231, "c"}, {232, 235, "e"}, {236, 239, "i"}, {241, 241, "n"}, ;
+        {242, 246, "o"}, {248, 248, "o"}, {249, 252, "u"}, {253, 253, "y"}, {255, 255, "y"}, {186, 186, "o"}, {170, 170, "a"}, {176, 176, "o"}}
+    Local cTxt := BOSTR(xVal)
+    Local nI := 0
+    Local nJ := 0
+    For nI := 1 To Len(aMap)
+        For nJ := aMap[nI][1] To aMap[nI][2]
+            cTxt := StrTran(cTxt, Chr(nJ), aMap[nI][3])
+        Next nJ
+    Next nI
+Return cTxt
+
 User Function BOQ(oReq, cCampo)
     If oReq == Nil
         Return ""
