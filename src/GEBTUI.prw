@@ -93,7 +93,7 @@ Return .T.
 
 /*/{Protheus.doc} TUILogin
     Tela de acesso: o po-page-login nativo (cabecalho de produto, painel
-    de destaque, cartao de credenciais) com a marca oficial — antes era
+    de destaque, cartao de credenciais) com a marca oficial ï¿½ antes era
     um PoWidget improvisado ("Decomplexus - gestao empresarial").
     OnLogin e' sincrono: .F. mostra loginErrorPattern na propria tela.
     @type function
@@ -585,8 +585,11 @@ Return { ;
         {"Historico", "C", ""}, {"Data (AAAAMMDD)", "C", cHoje}, {"Conta contabil (vazio = padrao)", "C", ""}, {"Centro de custo ou rateio", "C", ""}}, ;
         {|u, a| GEBFXMOV(a[1], a[2], a[3], a[4], a[5], a[6], a[7])}, "BO", "", aFlx}, ;
     {"Financeiro", 0, 0, "Despesa a pagar", {{"Documento", "C", ""}, {"Fornecedor", "C", ""}, {"Valor", "N", 0}, {"Condicao (codigo ou dias)", "C", "0"}, ;
-        {"Emissao (AAAAMMDD)", "C", cHoje}, {"Conta de despesa (vazio = 4.02.006)", "C", ""}, {"Centro de custo ou rateio", "C", ""}, {"Historico", "C", ""}}, ;
-        {|u, a| GEBFXDESP(a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])}, "BO", "", aFlx}, ;
+        {"Emissao (AAAAMMDD)", "C", cHoje}, {"Conta de despesa (vazio = 4.02.006)", "C", ""}, {"Centro de custo ou rateio", "C", ""}, {"Historico", "C", ""}, ;
+        {"Credito IBS/CBS (vazio = nenhum)", {{"Nenhum", ""}, {"Despesa", "D"}, {"Servico", "S"}}, ""}, {"NCM (insumo/despesa)", "C", ""}, ;
+        {"NBS (servico)", "C", ""}, {"Aliquota IBS %", "N", 0}, {"Aliquota CBS %", "N", 0}, ;
+        {"Excecao art. 57 (uso/consumo pessoal)", aSN, "N"}}, ;
+        {|u, a| GEBFXDESP(a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14] == "S")}, "BO", "", aFlx}, ;
     {"Financeiro", 0, 0, "Condicao de pagamento", {{"Codigo", "C", ""}, {"Descricao", "C", ""}, {"Dias das parcelas (ex.: 30,60,90; 0 = a vista)", "C", "0"}}, ;
         {|u, a| GEBFXCOND(a[1], a[2], a[3])}, "BO", "", aFlx}, ;
     {"Financeiro", 0, 0, "Relatorio: titulos por atraso", {{"Tipo", aRP, "R"}, {"Posicao em (AAAAMMDD)", "C", cHoje}}, ;

@@ -221,7 +221,8 @@ User Function GEBBOEXEC(cMetodo, cRota, o, cUsu)
         aRes := GEBESTFECHREL(BOQ(o, "competencia"))
     ElseIf cRota == "financeiro/despesa"
         aRes := GEBFXDESP(BOQ(o, "documento"), BOQ(o, "fornecedor"), BOQN(o, "valor"), BOQ(o, "condicao"), BOQ(o, "emissao"), BOQ(o, "conta_contabil"), ;
-            BOQ(o, "centro"), BOQ(o, "historico"))
+            BOQ(o, "centro"), BOQ(o, "historico"), BOQ(o, "tipo_fiscal"), BOQ(o, "ncm"), BOQ(o, "nbs"), BOQN(o, "aliquota_ibs"), BOQN(o, "aliquota_cbs"), ;
+            BOQ(o, "excecao_art57") == "S")
     ElseIf cRota == "banco/cobranca"
         aRes := GEBBCOCFG(BOQ(o, "conta"), BOQ(o, "banco"), BOQ(o, "agencia"), BOQ(o, "agencia_dv"), BOQ(o, "conta_corrente"), BOQ(o, "conta_dv"), ;
             BOQ(o, "carteira"), BOQ(o, "codigo_empresa"), BOQ(o, "beneficiario"), BOQ(o, "cnpj"), BOQ(o, "layout"), BOQ(o, "modalidade"))
