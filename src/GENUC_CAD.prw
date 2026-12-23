@@ -25,14 +25,11 @@
     nas chamadas porque o runtime AdvPP so resolve U_ em
     StartJob/FindFunction; chamada direta U_X() da "unknown function".
     GEBAUD(cUsuario, cEvento, cMotivo) grava trilha real em GE3 com
-    filial da sessao + D_E_L_E_T_ = ' ' via DbAppend() +
-    RecLock("GE3", .T.) + atribuicoes + MsUnlock. O DbAppend() antes
-    e obrigatorio: RecLock sozinho aborta ("no current record") em
-    tabela vazia. O .T. aqui e append (registro novo),
-    nao lock indefinido: e o UNICO caminho de escrita via workarea
-    que persiste no AdvPP (probes Task 3: DbAppend puro nao gravou,
-    RecLock(.T.) sozinho so gravou em tabela nao-vazia,
-    DbAppend+RecLock(.T.) gravou em vazia e em duplo insert N=2; ver .superpowers/sdd/task-3-report.md).
+    filial da sessao + D_E_L_E_T_ = ' ' via RecLock("GE3", .T.) +
+    atribuicoes + MsUnlock. O .T. e append (registro novo), como no
+    Protheus: um DbAppend() antes incluiria um segundo registro, vazio.
+    (Ate o X-Polio 6.1.3 o RecLock(.T.) sozinho abortava em tabela vazia
+    e o DbAppend() antes era necessario; desde a 6.2.0 nao e.)
     GEBUSR(cCodUser) valida perfil em GE2: miss -> .F.; perfil CAIXA
     so autoriza se GEBCFG("PERMITE_DIRETA") == "S"; demais perfis -> .T.
     Leitura de GE2 via workarea (DbSelectArea/DbGoTop/scan/DbSkip),
@@ -74,7 +71,6 @@ User Function GEBAUD(cUsuario, cEvento, cMotivo)
     EndIf
 
     DbSelectArea("GE3")
-    DbAppend()
     RecLock("GE3", .T.)
     GE3->GE3_FILIAL := cFil
     GE3->D_E_L_E_T_ := " "

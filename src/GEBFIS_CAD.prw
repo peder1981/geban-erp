@@ -39,8 +39,8 @@
     BeginSql standalone e no-op no pre-processador; guarda de
     existencia via TCSqlQuery em pg_tables (Select() e Used()
     sao stubs que sempre retornam 0/.F.); escrita via workarea usa
-    DbAppend() + RecLock(.T.) (DbAppend puro nao persiste, RecLock
-    sozinho aborta em tabela vazia); FWxFilial retorna 6 espacos
+    RecLock(.T.), que inclui o registro (um DbAppend() antes incluiria
+    um segundo, vazio); FWxFilial retorna 6 espacos
     sem RpcSetEnv (truncarFilial preenche ate 6).
     @type Modulo de cadastros
     @author Peder Munksgaard

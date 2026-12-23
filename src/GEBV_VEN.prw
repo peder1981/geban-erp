@@ -38,7 +38,7 @@
     Notas AdvPP (balisador): log via ConOut; If Nil em vez de
     Default; GetArea-RestArea guardados; leitura via workarea;
     guarda via TCSqlQuery em pg_tables; escrita via
-    DbAppend mais RecLock ponto T e update via RecLock ponto F;
+    RecLock ponto T e update via RecLock ponto F;
     FWxFilial retorna 6 espacos sem env; sem SELECT estrela,
     sem concat SQL, sem cFilial, sem IIF; so User-Static.
     @type Modulo de venda

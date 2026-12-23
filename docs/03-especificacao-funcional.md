@@ -19,7 +19,7 @@
   `StartJob`/`FindFunction`; chamada direta `U_X()` dá `unknown function`.
 - **Toda leitura filtra `FILIAL + D_E_L_E_T_ = ' '`** via workarea (`DbSelectArea`/`DbGoTop`/scan/`DbSkip`).
   `FWxFilial()` retorna 6 espaços sem ambiente (`'      '`).
-- **Toda escrita usa `DbAppend() + RecLock(.T.) + MsUnlock()`** (insert) ou `RecLock(.F.) + MsUnlock()`
+- **Toda escrita usa `RecLock(.T.) + MsUnlock()`** (insert) ou `RecLock(.F.) + MsUnlock()`
   (update/baixa lógica `D_E_L_E_T_ := "*"`). `GetArea()`/`RestArea()` guardados (`Len(aArea) > 0`).
 - **Guarda de existência:** `TCSqlQuery("SELECT name FROM sqlite_master …")` antes de abrir a tabela
   (`DbSelectArea` em tabela ausente aborta; `Select()`/`Used()` são stubs).

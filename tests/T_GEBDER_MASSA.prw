@@ -192,7 +192,6 @@ Static Function GrvMassa(cComp, nSaldo)
     Local cFil := FWxFilial("GF5")
 
     DbSelectArea("GF5")
-    DbAppend()
     RecLock("GF5", .T.)
     GF5->GF5_FILIAL := cFil
     GF5->D_E_L_E_T_ := " "

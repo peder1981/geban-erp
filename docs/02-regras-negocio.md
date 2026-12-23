@@ -410,7 +410,7 @@ O FIN é o cofre: quatro gavetas, uma regra de ouro — **dinheiro que entra ou 
 
 ### 13.1 Contas, receber e pagar — as gavetas
 
-- **Contas (GFN1: `CONTA-NOME-SALDO`)**: `GEBFNMIG()` cria GFN1–GFN4 idempotente (retorna `.F.` se qualquer `CREATE` falhar); `GEBFNCON(cConta,cNome)` cria a conta com `SALDO 0` via `DbAppend()+RecLock(.T.)` — idempotente (conta existente ⇒ `.T.` sem duplicar), conta vazia ou GFN1 ausente ⇒ `.F.`. A `CAIXA` é conta como outra qualquer: se existir, a baixa atualiza; se não existir, a baixa antiga cria a `CAIXA` antes de baixar.
+- **Contas (GFN1: `CONTA-NOME-SALDO`)**: `GEBFNMIG()` cria GFN1–GFN4 idempotente (retorna `.F.` se qualquer `CREATE` falhar); `GEBFNCON(cConta,cNome)` cria a conta com `SALDO 0` via `RecLock(.T.)` — idempotente (conta existente ⇒ `.T.` sem duplicar), conta vazia ou GFN1 ausente ⇒ `.F.`. A `CAIXA` é conta como outra qualquer: se existir, a baixa atualiza; se não existir, a baixa antiga cria a `CAIXA` antes de baixar.
 - **Receber (GFN2)**: `GEBFNREC(cDoc,cCli,nValor,dVenc)` lança pelo financeiro (`GEBFXTIT`, com o complemento GFX2) e contabiliza D clientes / C outras receitas (`FIN_RECEITA`). Recusa (`.F.` sem gravar) se doc vazio, `nValor ≤ 0` ou `DOC` duplicado na filial. `dVenc` aceita `YYYYMMDD` ou `Date`; vazio = à vista.
 - **Pagar (GFN3)**: `GEBFNPAG(cDoc,cForn,nValor,dVenc)` — mesmas regras, contabiliza D despesas gerais / C fornecedores (`FIN_DESPESA`) e, antes de tocar o banco, passa pela guia do Mentor `GEBMNT("PAG_IMPULSIVO")`. Travado ⇒ `.F.` sem gravar nada.
 

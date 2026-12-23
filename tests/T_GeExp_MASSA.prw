@@ -316,7 +316,7 @@ User Function T_GeExp_MASSA()
         // GC2/GC3 na Fase 1) por um achado empirico desta task,
         // tambem rastreado no codigo Go do runtime AdvPP
         // (~/Projetos/AdvPP): GEBDBAI() grava em GC2/GC3 via workarea
-        // (RecLock+DbAppend, dentro de CTBLAN()/GENUC_MNT.prw:204).
+        // (RecLock ponto T, dentro de CTBLAN()/GENUC_MNT.prw).
         // RemoteSQLEngine.Append (pkg/db/remote_engine.go, ~linhas
         // 274-318) calcula o proximo R_E_C_N_O_ como (maior valor na
         // copia EM MEMORIA carregada no ultimo SelectArea) + 1 e

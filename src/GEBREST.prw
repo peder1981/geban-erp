@@ -1702,7 +1702,6 @@ User Function GEBRESTPRDLSC(cUsuario, aBody)
     EndIf
 
     DbSelectArea("GF1")
-    DbAppend()
     RecLock("GF1", .T.)
     GF1->GF1_FILIAL := cFil
     GF1->D_E_L_E_T_ := " "
@@ -2646,7 +2645,6 @@ User Function GEBRESTFILSC(cUsuario, aBody)
         Return {cStatus, cBody}
     EndIf
     DbSelectArea("GEF1")
-    DbAppend()
     RecLock("GEF1", .T.)
     GEF1->GEF1_FILIAL := cFil
     GEF1->D_E_L_E_T_ := " "
@@ -3821,7 +3819,6 @@ User Function GEBRESTUNILSC(cUsuario, aBody)
         Return {cStatus, cBody}
     EndIf
     DbSelectArea("GEU1")
-    DbAppend()
     RecLock("GEU1", .T.)
     GEU1->GEU1_FILIAL := cFil
     GEU1->D_E_L_E_T_ := " "
