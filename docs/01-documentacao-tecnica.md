@@ -50,7 +50,7 @@ A conexão (`GEBDBConecta()`, `src/GEBDB_TENANT.prw`) lê `GEBAN_PG_HOST`, `GEBA
   `GEB_DERRAMA` → `GEB_ESTOQ_VENDA` → `GEB_CONTABIL` → `GEB_FIN` → `GEB_COM` → `GEB_EXPANSAO` → `GEB_GUI`.
 - **Regras globais aplicadas em todos os fontes:** toda tabela tem `<TAB>_FILIAL` + `D_E_L_E_T_`
   (soft-delete, `' '` ativo / `'*'` baixado); `GetArea()`/`RestArea()` guardados em torno de DB;
-  `RecLock()` + `MsUnlock()`; escrita via `DbAppend()` + `RecLock(.T.)`; leitura via workarea
+  `RecLock()` + `MsUnlock()`; escrita via `RecLock(.T.)`; leitura via workarea
   (`DbSelectArea`/`DbGoTop`/scan/`DbSkip`); guardas de existência via `GEBDBTableExists()`/
   `GEBDBTableExistsHere()` (`src/GEBDB_CORE.prw`, sobre `pg_tables`/`information_schema` do
   Postgres); sem `IIF()`, sem `Function` bare, sem `SELECT *`, sem concatenar SQL,
@@ -285,7 +285,7 @@ pelo `o script de publicacao` antes de publicar.
 - `GENMIG()` → `.T.`/`.F.` — cria GE1–GE5 no schema corrente, idempotente (propaga `TCSqlExec`).
 - `GEBCFG(cChave)` → modo do evento em GE4 ou `""` (GE4 ausente incluído).
 - `GEBAUD(cUsuario, cEvento, cMotivo)` → `.T.` — trilha real em GE3 (filial + `D_E_L_E_T_`;
-  `DbAppend()` **antes** de `RecLock("GE3", .T.)` — obrigatório em tabela vazia).
+  `RecLock("GE3", .T.)` inclui o registro; um `DbAppend()` antes incluiria um segundo, vazio).
 - `GEBUSR(cCodUser)` → `.T.` autorizado / `.F.` miss; `CAIXA` exige `PERMITE_DIRETA == "S"`.
 - `GEBCAD()` → `.T.` — ponto de entrada dos cadastros; `CADMenu()` Empresas/Usuários/Auditoria
   (stubs `BrowseDef` futuro).
@@ -426,7 +426,7 @@ pelo `o script de publicacao` antes de publicar.
 ## 6. Padrões de código (obrigatórios, verificados nos 84 fontes)
 
 `totvs.ch` único · `User`/`Static` só · `If Nil` p/ defaults · `GetArea`/`RestArea` guardados ·
-alias literal · workarea p/ leitura · `DbAppend()+RecLock(.T.)+MsUnlock()` p/ insert ·
+alias literal · workarea p/ leitura · `RecLock(.T.)+MsUnlock()` p/ insert ·
 `RecLock(.F.)` p/ update · `D_E_L_E_T_=' '` + filial em todo acesso · guarda `GEBDBTableExists()`/
 `GEBDBTableExistsHere()` antes de `DbSelectArea` · SQL só literal (`TCSqlExec`/`TCSqlQuery`, sem `+`, sem `*`) ·
 `ConOut()` p/ log · sem `IIF`/`cFilial`/UI-em-transação · chamadas sem `U_`.
@@ -443,7 +443,7 @@ alias literal · workarea p/ leitura · `DbAppend()+RecLock(.T.)+MsUnlock()` p/ 
 | 4 | `GetArea()` retorna `""` sem workarea aberta; `RestArea("")` **aborta** | Guarda `If Len(aArea) > 0` em **todas** as saídas | ex. `src/GEBSEC_LOGIN.prw` |
 | 5 | `BeginSql` standalone é **no-op** no pré-processador (`preprocessor.go:345`, vira atribuição de string) | Leitura via workarea (`DbSelectArea`/`DbGoTop`/scan/`DbSkip`); SQL só via `TCSqlExec`/`TCSqlQuery` literais | ex. `src/GENUC_MIG.prw:75-90`, `src/GEBFIS_APU.prw` `SomaGF4()`, `src/GEBCPX.prw` `CPXPendentes()` |
 | 6 | `Select()` e `Used()` são **stubs** (sempre `0`/`.F.`); `DbSelectArea` em tabela ausente **aborta** | Guarda de existência via `TCSqlQuery` antes de abrir — originalmente `SELECT name FROM sqlite_master …` (evidência da era SQLite); após a migração para Postgres (Fase 1c), o guard vive centralizado em `GEBDBTableExists()`/`GEBDBTableExistsHere()` (`src/GEBDB_CORE.prw`, sobre `pg_tables`/`information_schema`) | ex. `src/GENUC_MIG.prw:67-73`, `src/GEBFIS_EMI.prw:110-125`, `src/GEBDB_CORE.prw` |
-| 7 | Escrita via workarea: `DbAppend()` puro **não persiste**; `RecLock()` sozinho **aborta** ("no current record") em tabela vazia | `DbAppend()` + `RecLock(alias, .T.)` + atribuições + `MsUnlock()` — único caminho que persiste (probes Task 3: gravou em vazia e em duplo insert N=2) | ex. `src/GENUC_CAD.prw:60-70`, `src/GENUC_MNT.prw:103-112` |
+| 7 | Até o X-Polio 6.1.3: `RecLock()` sozinho **abortava** ("no current record") em tabela vazia e exigia `DbAppend()` antes. Desde a 6.2.0, `DbAppend()` e `RecLock(alias, .T.)` incluem um registro cada, como no Protheus: o par grava dois, um vazio | `RecLock(alias, .T.)` + atribuições + `MsUnlock()`, sem `DbAppend()` antes | ex. `src/GENUC_CAD.prw:73-82`, `src/GENUC_MNT.prw:117-124` |
 | 8 | Colunas `EMPRESA` adicionadas via `ALTER TABLE` **não aparecem no workarea** do AdvPP (`GEX->EMPRESA` retorna Nil) | Uso de `TCSqlQuery` para consultas que filtram por EMPRESA em `GEBEXP_CTX.prw`; workarea usado SOMENTE para tabelas criadas no mesmo módulo (`GEX`, `GEH`) | `src/GEBEXP_CTX.prw:55-73` (validação via `TCSqlQuery`); workarea só em `GEBEXPIST`/`GEBEXPCONTEXT` (GEX criada localmente) |
 | 9 | `SET ORDER TO` em tabelas com `EMPRESA` recém-adicionada pode retornar ordem incorreta no migration | Uso de `DbSetOrder(1)` apenas nos relatórios de núcleo (`GEBEXP_REL_NUC.prw`); migração `GEBEXP_MIG` usa `TCSqlExec` sem workarea | `src/GEBEXP_REL_NUC.prw:40`, `src/GEBEXP_MIG.prw` |
 

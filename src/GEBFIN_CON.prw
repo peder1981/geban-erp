@@ -37,8 +37,8 @@
     ValType == "D"); gravada como texto em GFN2_VENC/GFN3_VENC.
     Notas AdvPP (balisador): log via ConOut; If Nil em vez de
     Default; GetArea/RestArea guardados; leitura via workarea;
-    guarda via TCSqlQuery em pg_tables; escrita via DbAppend
-    mais RecLock ponto T; FWxFilial retorna 6 espacos sem env;
+    guarda via TCSqlQuery em pg_tables; escrita via RecLock
+    ponto T; FWxFilial retorna 6 espacos sem env;
     sem SELECT estrela, sem concat SQL, sem cFilial, sem IIF;
     so User/Static.
     @type Modulo de lancamentos

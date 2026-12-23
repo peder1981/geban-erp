@@ -26,17 +26,17 @@
     resolve U_ em StartJob/FindFunction; chamada direta U_X() da
     "unknown function".
     GEBCMFOR(cCod, cNome) cria o fornecedor em GCP1 com CNPJ vazio
-    via DbAppend() + RecLock(.T.); idempotente (cod existente
+    via RecLock(.T.); idempotente (cod existente
     retorna .T. sem duplicar); .F. se cod/nome vazio ou GCP1 ausente.
     GEBCMCOT(cForn, cProd, nPreco) grava a cotacao em GCP2 via
-    DbAppend() + RecLock(.T.); .F. se forn/prod vazio, preco menor
+    RecLock(.T.); .F. se forn/prod vazio, preco menor
     ou igual a zero ou GCP2 ausente.
     GEBCMMEL(cProd) varre GCP2 na filial e retorna o menor PRECO do
     produto (0 se produto vazio, GCP2 ausente ou sem cotacao).
     Notas AdvPP (balisador): log via ConOut; If Nil em vez de
     Default; GetArea/RestArea guardados; leitura via workarea;
-    guarda via TCSqlQuery em pg_tables; escrita via DbAppend
-    mais RecLock ponto T; FWxFilial retorna 6 espacos sem env;
+    guarda via TCSqlQuery em pg_tables; escrita via RecLock
+    ponto T; FWxFilial retorna 6 espacos sem env;
     sem SELECT estrela, sem concat SQL, sem cFilial, sem IIF;
     so User/Static.
     @type Modulo de fornecedor
@@ -99,7 +99,6 @@ User Function GEBCMFOR(cCod, cNome)
     EndIf
 
     DbSelectArea("GCP1")
-    DbAppend()
     RecLock("GCP1", .T.)
     GCP1->GCP1_FILIAL := cFil
     GCP1->D_E_L_E_T_ := " "
@@ -156,7 +155,6 @@ User Function GEBCMCOT(cForn, cProd, nPreco)
     EndIf
 
     DbSelectArea("GCP2")
-    DbAppend()
     RecLock("GCP2", .T.)
     GCP2->GCP2_FILIAL := cFil
     GCP2->D_E_L_E_T_ := " "

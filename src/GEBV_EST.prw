@@ -34,7 +34,7 @@
     Notas AdvPP (balisador): log via ConOut; If Nil em vez de
     Default; GetArea-RestArea guardados; leitura via workarea;
     guarda via TCSqlQuery em pg_tables; escrita via
-    DbAppend mais RecLock ponto T e update via RecLock ponto F;
+    RecLock ponto T e update via RecLock ponto F;
     FWxFilial retorna 6 espacos sem env; sem SELECT estrela,
     sem concat SQL, sem cFilial, sem IIF; so User-Static.
     @type Modulo de estoque
@@ -128,7 +128,6 @@ User Function GEBVESTGV1(cProd, nQtd)
         nSaldo := nQtd
         nMin := 10
         DbSelectArea("GV1")
-        DbAppend()
         RecLock("GV1", .T.)
         GV1->GV1_FILIAL := cFil
         GV1->D_E_L_E_T_ := " "

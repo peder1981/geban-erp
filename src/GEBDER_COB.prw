@@ -40,7 +40,7 @@
     protestou, .F. se GD1-GD3 ausentes, guia vazia ou inexistente.
     Notas AdvPP (balisador): log via ConOut; If Nil em vez de Default;
     GetArea-RestArea guardados; leitura via workarea; guarda via
-    TCSqlQuery em pg_tables; escrita via DbAppend mais RecLock(.T.);
+    TCSqlQuery em pg_tables; escrita via RecLock(.T.);
     FWxFilial retorna 6 espacos sem env; sem SELECT estrela, sem concat
     SQL, sem cFilial, sem IIF; so User-Static.
     @type Modulo de cobranca
@@ -233,7 +233,6 @@ User Function GEBDPAR(cGuia, nParc)
             EndIf
         EndIf
         DbSelectArea("GD2")
-        DbAppend()
         RecLock("GD2", .T.)
         GD2->GD2_FILIAL := cFil2
         GD2->D_E_L_E_T_ := " "
@@ -314,7 +313,6 @@ User Function GEBDPRO(cGuia)
     EndIf
 
     DbSelectArea("GD3")
-    DbAppend()
     RecLock("GD3", .T.)
     GD3->GD3_FILIAL := cFil3
     GD3->D_E_L_E_T_ := " "

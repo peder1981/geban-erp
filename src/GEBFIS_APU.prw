@@ -50,8 +50,8 @@
     BeginSql standalone e no-op no pre-processador; guarda de
     existencia via TCSqlQuery em pg_tables (Select() e Used()
     sao stubs que sempre retornam 0/.F.); escrita via workarea usa
-    DbAppend() + RecLock(.T.) (DbAppend puro nao persiste, RecLock
-    sozinho aborta em tabela vazia); FWxFilial retorna 6 espacos
+    RecLock(.T.), que inclui o registro (um DbAppend() antes incluiria
+    um segundo, vazio); FWxFilial retorna 6 espacos
     sem RpcSetEnv.
     @type Modulo de apuracao
     @author Peder Munksgaard
@@ -168,7 +168,6 @@ User Function GEBFCRE(cComp, cOrig, nValor, cTipo)
     EndIf
 
     DbSelectArea("GF6")
-    DbAppend()
     RecLock("GF6", .T.)
     GF6->GF6_FILIAL := cFil
     GF6->D_E_L_E_T_ := " "
@@ -240,7 +239,6 @@ Static Function GrvGF5(cComp, nDeb, nCred, nSaldo, cRegime)
     Local cFil := FWxFilial("GF5")
 
     DbSelectArea("GF5")
-    DbAppend()
     RecLock("GF5", .T.)
     GF5->GF5_FILIAL := cFil
     GF5->D_E_L_E_T_ := " "

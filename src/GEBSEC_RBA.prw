@@ -33,7 +33,7 @@
     antes de qualquer operacao escrita (ex: GEBGUIFIN_BAI, GEBGUICTB_DIR).
     Notas AdvPP: ConOut p/ log; GetArea/RestArea guardados;
     workarea p/ leitura de GE2/SEC_PERM; guarda de existencia via GEBDBTableExists;
-    escrito via DbAppend()+RecLock(.T.);
+    escrito via RecLock(.T.);
     sem SELECT *, sem concat SQL em queries de leitura, so literais. Portabilidade Postgres.
     @type Modulo de controle de acesso RBAC
     @author Peder Munksgaard
@@ -199,7 +199,6 @@ User Function GEBSECRBACADDEMP(cPerfil, cEmpresa, cMenu, cItem, lPermite)
         MsUnlock()
         lOk := .T.
     Else
-        DbAppend()
         RecLock("SEC_PERM", .T.)
         SEC_PERM->SEC_PERM_FILIAL  := FWxFilial("SEC_PERM")
         SEC_PERM->D_E_L_E_T_       := " "

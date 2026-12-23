@@ -31,12 +31,10 @@
     BO evita trilhas espurias em evento desconhecido (desvio do default
     B do plano, documentado no report).
     GEBFILA(cChave, cPayload) enfileira linha real em GE5 com filial da
-    sessao + D_E_L_E_T_ = ' ' + GE5_STATUS = 'PENDENTE' via DbAppend() +
-    RecLock("GE5", .T.) + atribuicoes + MsUnlock. O DbAppend() antes
-    e obrigatorio: RecLock sozinho aborta ("no current record") em
-    tabela vazia. O .T. aqui e append (registro novo), nao lock
-    indefinido: UNICO caminho de escrita via workarea que persiste no
-    AdvPP (probes Task 3, ver .superpowers/sdd/task-3-report.md).
+    sessao + D_E_L_E_T_ = ' ' + GE5_STATUS = 'PENDENTE' via
+    RecLock("GE5", .T.) + atribuicoes + MsUnlock. O .T. e append
+    (registro novo), como no Protheus: um DbAppend() antes incluiria um
+    segundo registro, vazio.
     CTBLAN(cOrigem, nValor) e partida dobrada real: le o param do
     evento em GC4 (com fallback PADRAO), grava GC2 + 2xGC3 via
     CTBGRV com TIPO AUTO e confere debito igual a credito;
@@ -117,7 +115,6 @@ User Function GEBFILA(cChave, cPayload)
     EndIf
 
     DbSelectArea("GE5")
-    DbAppend()
     RecLock("GE5", .T.)
     GE5->GE5_FILIAL := cFil
     GE5->D_E_L_E_T_ := " "
@@ -288,7 +285,6 @@ User Function CTBGRV(cOrigem, cDeb, cCred, nValor, cTipo)
     cLote := NovoLote()
 
     DbSelectArea("GC2")
-    DbAppend()
     RecLock("GC2", .T.)
     GC2->GC2_FILIAL := cFil2
     GC2->D_E_L_E_T_ := " "
@@ -302,7 +298,6 @@ User Function CTBGRV(cOrigem, cDeb, cCred, nValor, cTipo)
     DbCloseArea()
 
     DbSelectArea("GC3")
-    DbAppend()
     RecLock("GC3", .T.)
     GC3->GC3_FILIAL := cFil3
     GC3->D_E_L_E_T_ := " "
@@ -314,7 +309,6 @@ User Function CTBGRV(cOrigem, cDeb, cCred, nValor, cTipo)
     DbCloseArea()
 
     DbSelectArea("GC3")
-    DbAppend()
     RecLock("GC3", .T.)
     GC3->GC3_FILIAL := cFil3
     GC3->D_E_L_E_T_ := " "

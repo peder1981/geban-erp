@@ -45,8 +45,8 @@
     BeginSql standalone e no-op no pre-processador; guarda de
     existencia via TCSqlQuery em pg_tables (Select() e Used()
     sao stubs que sempre retornam 0/.F.); escrita via workarea usa
-    DbAppend() + RecLock(.T.) (DbAppend puro nao persiste, RecLock
-    sozinho aborta em tabela vazia); FWxFilial retorna 6 espacos
+    RecLock(.T.), que inclui o registro (um DbAppend() antes incluiria
+    um segundo, vazio); FWxFilial retorna 6 espacos
     sem RpcSetEnv.
     @type Modulo de emissao
     @author Peder Munksgaard
@@ -219,7 +219,6 @@ Static Function GrvGF3(cChave, nBase, nIBS, nCBS, cStatus)
     Local cEmis := DToS(Date())
 
     DbSelectArea("GF3")
-    DbAppend()
     RecLock("GF3", .T.)
     GF3->GF3_FILIAL := cFil
     GF3->D_E_L_E_T_ := " "
@@ -238,7 +237,6 @@ Static Function GrvGF4(cChave, cCod, nQtd, nPreco, nBase, nIBS, nCBS)
     Local cFil := FWxFilial("GF4")
 
     DbSelectArea("GF4")
-    DbAppend()
     RecLock("GF4", .T.)
     GF4->GF4_FILIAL := cFil
     GF4->D_E_L_E_T_ := " "
