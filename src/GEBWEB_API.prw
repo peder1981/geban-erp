@@ -374,8 +374,8 @@ User Function GEBWAPI_USRPOST(oReq)
     cTok := GEBWAPIFIELD(oReq, "TOKEN")
     cEmp := GEBWAPIFIELD(oReq, "EMPRESA")
     If oReq != Nil
-        If oReq:EMPRESAS != Nil
-            xEmps := oReq:EMPRESAS
+        If oReq["EMPRESAS"] != Nil
+            xEmps := oReq["EMPRESAS"]
         EndIf
     EndIf
     If xEmps == Nil
